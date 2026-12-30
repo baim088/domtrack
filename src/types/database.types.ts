@@ -1,6 +1,7 @@
 export type AccountType = "cash" | "bank" | "e_wallet";
 export type TransactionType = "income" | "expense";
 export type ContributionType = "deposit" | "withdraw";
+export type RecurringFrequency = "daily" | "weekly" | "monthly" | "yearly";
 
 export type ProfileRow = {
   id: string;
@@ -56,8 +57,42 @@ export type TransactionRow = {
   title: string;
   note: string | null;
   receipt_path: string | null;
+  recurring_id?: string | null;
+  recurring_occurrence_date?: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type RecurringTransactionRow = {
+  id: string;
+  user_id: string;
+  account_id: string;
+  category_id: string;
+  type: TransactionType;
+  title: string;
+  amount: number;
+  frequency: RecurringFrequency;
+  start_date: string;
+  end_date: string | null;
+  next_run_date: string;
+  last_run_date: string | null;
+  is_active: boolean;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RecurringTransactionWithRelations = RecurringTransactionRow & {
+  account: Pick<AccountRow, "id" | "name" | "type" | "icon" | "color"> | null;
+  category: Pick<CategoryRow, "id" | "name" | "type" | "icon" | "color"> | null;
+  generated_count: number;
+  generated_transactions: Array<{
+    id: string;
+    transaction_date: string;
+    amount: number;
+    title: string;
+  }>;
+  due_dates: string[];
 };
 
 export type TransactionWithRelations = TransactionRow & {
@@ -208,6 +243,8 @@ export type Database = {
           title: string;
           note?: string | null;
           receipt_path?: string | null;
+          recurring_id?: string | null;
+          recurring_occurrence_date?: string | null;
         };
         Update: {
           account_id?: string;
@@ -218,6 +255,8 @@ export type Database = {
           title?: string;
           note?: string | null;
           receipt_path?: string | null;
+          recurring_id?: string | null;
+          recurring_occurrence_date?: string | null;
         };
         Relationships: [
           {
@@ -320,6 +359,55 @@ export type Database = {
           is_archived?: boolean;
         };
         Relationships: [];
+      };
+      recurring_transactions: {
+        Row: RecurringTransactionRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          account_id: string;
+          category_id: string;
+          type: TransactionType;
+          title: string;
+          amount: number;
+          frequency: RecurringFrequency;
+          start_date: string;
+          end_date?: string | null;
+          next_run_date: string;
+          last_run_date?: string | null;
+          is_active?: boolean;
+          note?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          category_id?: string;
+          type?: TransactionType;
+          title?: string;
+          amount?: number;
+          frequency?: RecurringFrequency;
+          start_date?: string;
+          end_date?: string | null;
+          next_run_date?: string;
+          last_run_date?: string | null;
+          is_active?: boolean;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recurring_transactions_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recurring_transactions_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       savings_contributions: {
         Row: SavingsContributionRow;
