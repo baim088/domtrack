@@ -32,6 +32,26 @@ const NAV_ITEMS = [
   { href: "/reports", label: "Laporan", icon: BarChart3 },
 ] as const;
 
+function getInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+function getSectionLabel(pathname: string): string {
+  if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+    return "Profil";
+  }
+  const found = NAV_ITEMS.find((item) =>
+    item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`)
+  );
+  return found?.label ?? "DomTrack";
+}
+
 interface AppShellProps {
   userName: string;
   userEmail: string;
@@ -43,6 +63,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isLoggingOut, startLogout] = React.useTransition();
   const mobileMenuTriggerRef = React.useRef<HTMLButtonElement>(null);
+
+  const initials = getInitials(userName);
+  const sectionLabel = getSectionLabel(pathname);
+  const isProfileActive = pathname === "/profile" || pathname.startsWith("/profile/");
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -62,7 +86,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
       </a>
 
       <aside className="hidden md:flex md:flex-col md:border-r-[3px] md:border-[var(--border-ink)] md:bg-[var(--surface)] md:sticky md:top-0 md:h-[100dvh]">
-        <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-5 py-4">
+        <div className="flex h-[68px] shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-5">
           <Link
             href="/"
             className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
@@ -107,14 +131,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
           })}
         </nav>
 
-        <div className="border-t-2 border-[var(--border-ink)] bg-[var(--canvas)] p-4">
-          <div className="mb-3 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2">
-            <p className="truncate text-sm font-bold text-[var(--ink)]">{userName}</p>
-            <p className="truncate font-mono text-xs text-[var(--ink-muted)]">{userEmail}</p>
-          </div>
+        <div className="shrink-0 border-t-2 border-[var(--border-ink)] bg-[var(--canvas)] p-4">
           <Button
             type="button"
-            variant="secondary"
+            variant="danger"
             size="sm"
             disabled={isLoggingOut}
             onClick={handleLogout}
@@ -139,18 +159,35 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
           </span>
         </Link>
 
-        <Button
-          ref={mobileMenuTriggerRef}
-          type="button"
-          variant="secondary"
-          size="sm"
-          aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen(true)}
-        >
-          <Menu className="h-4 w-4" aria-hidden="true" />
-          Menu
-        </Button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/profile"
+            title={`${userName} (${userEmail})`}
+            aria-label={`Buka profil ${userName}`}
+            aria-current={isProfileActive ? "page" : undefined}
+            className={cn(
+              "nb-avatar-circle font-display flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+              isProfileActive
+                ? "bg-[var(--warning)]"
+                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+            )}
+          >
+            {initials}
+          </Link>
+
+          <Button
+            ref={mobileMenuTriggerRef}
+            type="button"
+            variant="secondary"
+            size="sm"
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="h-4 w-4" aria-hidden="true" />
+            Menu
+          </Button>
+        </div>
 
         <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
           <DialogPrimitive.Portal>
@@ -197,12 +234,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                   );
                 })}
               </nav>
-              <div className="border-t-2 border-[var(--border-ink)] bg-[var(--canvas)] p-4">
-                <p className="truncate text-sm font-bold">{userName}</p>
-                <p className="mb-3 truncate font-mono text-xs text-[var(--ink-muted)]">{userEmail}</p>
+              <div className="shrink-0 border-t-2 border-[var(--border-ink)] bg-[var(--canvas)] p-4">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="danger"
                   size="sm"
                   disabled={isLoggingOut}
                   onClick={handleLogout}
@@ -217,9 +252,32 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
         </DialogPrimitive.Root>
       </header>
 
-      <main id="main-content" className="min-w-0">
-        <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
-      </main>
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-[90] hidden h-[68px] shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-6 md:flex lg:px-8">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            DomTrack / <span className="text-[var(--ink)]">{sectionLabel}</span>
+          </p>
+
+          <Link
+            href="/profile"
+            title={`${userName} (${userEmail})`}
+            aria-label={`Buka profil ${userName}`}
+            aria-current={isProfileActive ? "page" : undefined}
+            className={cn(
+              "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-200 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--shadow-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+              isProfileActive
+                ? "bg-[var(--warning)]"
+                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+            )}
+          >
+            {initials}
+          </Link>
+        </header>
+
+        <main id="main-content" className="min-w-0 flex-1">
+          <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }
