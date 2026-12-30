@@ -15,7 +15,7 @@ export default function NotFound() {
             <p className="font-mono text-xs font-bold uppercase text-[var(--ink-muted)]">404</p>
             <h1 className="mt-1 text-2xl font-extrabold">Halaman Tidak Ditemukan</h1>
             <p className="mt-1 text-sm text-[var(--ink-muted)]">
-              Data atau halaman yang kamu cari tidak tersedia.
+              Wah, halaman yang kamu cari nggak ketemu nih. Yuk, kembali ke halaman utama.
             </p>
           </div>
           <Button asChild className="w-full">

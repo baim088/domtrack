@@ -20,3 +20,20 @@ export function toNumber(value: unknown): number {
   const n = typeof value === "number" ? value : Number(value ?? 0);
   return Number.isFinite(n) ? n : 0;
 }
+
+const TECHNICAL_ERROR_PATTERNS =
+  /(violates|constraint|relation|column|syntax|jwt|pgrst|postgres|schema|supabase|fetch failed|network|socket|timeout|permission denied|rls|row-level|duplicate key|invalid input|null value|unexpected)/i;
+
+export function friendlyError(
+  rawMessage: string | null | undefined,
+  fallback = "Yah, ada kendala saat memproses datamu. Coba lagi sebentar, ya."
+): string {
+  if (!rawMessage) return fallback;
+  const trimmed = rawMessage.trim();
+  if (!trimmed || TECHNICAL_ERROR_PATTERNS.test(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export const SESSION_EXPIRED_MESSAGE = "Sesi kamu telah berakhir. Silakan masuk kembali.";

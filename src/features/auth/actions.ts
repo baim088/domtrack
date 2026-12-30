@@ -42,7 +42,7 @@ export async function loginAction(
   });
 
   if (error) {
-    return { error: "Email atau password salah. Silakan periksa kembali." };
+    return { error: "Email atau kata sandi belum sesuai. Coba periksa lagi, ya." };
   }
 
   const next = String(formData.get("next") ?? "/");
@@ -85,7 +85,9 @@ export async function registerAction(
   });
 
   if (error) {
-    return { error: error.message };
+    return {
+      error: "Yah, pendaftaran belum berhasil. Pastikan email belum terdaftar lalu coba lagi, ya.",
+    };
   }
 
   if (data.session) {
@@ -94,7 +96,7 @@ export async function registerAction(
 
   return {
     success:
-      "Pendaftaran berhasil. Periksa kotak masuk email kamu untuk memverifikasi akun sebelum login.",
+      "Sip! Akunmu berhasil dibuat. Cek kotak masuk emailmu untuk verifikasi sebelum masuk, ya.",
   };
 }
 
@@ -123,11 +125,11 @@ export async function forgotPasswordAction(
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: "Yah, tautan pemulihan belum berhasil dikirim. Coba lagi sebentar, ya." };
   }
 
   return {
-    success: "Tautan atur ulang password telah dikirim ke email kamu jika akun terdaftar.",
+    success: "Sip! Tautan atur ulang kata sandi sudah dikirim kalau emailmu terdaftar.",
   };
 }
 
@@ -156,10 +158,10 @@ export async function resetPasswordAction(
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: "Yah, kata sandi belum berhasil diperbarui. Coba lagi, ya." };
   }
 
-  redirect("/login?message=Password+berhasil+diperbarui.+Silakan+masuk+kembali.");
+  redirect("/login?message=Sip!+Kata+sandi+berhasil+diperbarui.+Silakan+masuk+kembali.");
 }
 
 export async function logoutAction() {

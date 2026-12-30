@@ -20,9 +20,9 @@ export function ForgotPasswordForm() {
   return (
     <Card elevation="hero">
       <CardHeader>
-        <CardTitle className="text-2xl">Atur Ulang Password</CardTitle>
+        <CardTitle className="text-2xl">Atur Ulang Kata Sandi</CardTitle>
         <CardDescription>
-          Masukkan email terdaftar untuk menerima tautan pemulihan password.
+          Masukkan email terdaftar, nanti kami kirimkan tautan buat atur ulang kata sandimu.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -61,9 +61,9 @@ export function ForgotPasswordForm() {
         </form>
 
         <p className="mt-5 border-t-2 border-black pt-4 text-center text-sm text-[var(--ink-muted)]">
-          Ingat password kamu?{" "}
+          Sudah ingat kata sandimu?{" "}
           <Link href="/login" className="font-bold text-black underline underline-offset-4">
-            Kembali ke halaman masuk
+            Kembali masuk
           </Link>
         </p>
       </CardContent>
@@ -77,8 +77,8 @@ export function ResetPasswordForm() {
   return (
     <Card elevation="hero">
       <CardHeader>
-        <CardTitle className="text-2xl">Password Baru</CardTitle>
-        <CardDescription>Masukkan password baru minimal 8 karakter.</CardDescription>
+        <CardTitle className="text-2xl">Kata Sandi Baru</CardTitle>
+        <CardDescription>Buat kata sandi baru minimal 8 karakter, ya.</CardDescription>
       </CardHeader>
       <CardContent>
         {state.error ? (
@@ -92,7 +92,7 @@ export function ResetPasswordForm() {
 
         <form action={formAction} className="space-y-4">
           <div>
-            <Label htmlFor="password">Password Baru</Label>
+            <Label htmlFor="password">Kata Sandi Baru</Label>
             <Input
               id="password"
               name="password"
@@ -105,13 +105,13 @@ export function ResetPasswordForm() {
           </div>
 
           <div>
-            <Label htmlFor="confirmPassword">Konfirmasi Password Baru</Label>
+            <Label htmlFor="confirmPassword">Konfirmasi Kata Sandi Baru</Label>
             <Input
               id="confirmPassword"
               name="confirmPassword"
               type="password"
               required
-              placeholder="Ulangi password baru"
+              placeholder="Ulangi kata sandi baru"
               hasError={Boolean(state.fieldErrors?.confirmPassword)}
             />
             <FieldError message={state.fieldErrors?.confirmPassword?.[0]} />
@@ -119,7 +119,7 @@ export function ResetPasswordForm() {
 
           <Button type="submit" disabled={pending} className="w-full">
             <KeyRound className="h-4 w-4" />
-            {pending ? "Menyimpan password..." : "Simpan Password Baru"}
+            {pending ? "Menyimpan..." : "Simpan Kata Sandi Baru"}
           </Button>
         </form>
       </CardContent>

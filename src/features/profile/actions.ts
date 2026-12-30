@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 
 const updateProfileSchema = z.object({
@@ -20,7 +21,7 @@ export async function updateProfileAction(formData: FormData): Promise<ActionRes
 
   if (!parsed.success) {
     return {
-      error: "Periksa kembali nama lengkap yang dimasukkan.",
+      error: "Nama lengkapnya belum sesuai nih. Coba periksa lagi, ya.",
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
@@ -31,7 +32,7 @@ export async function updateProfileAction(formData: FormData): Promise<ActionRes
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sesi login telah berakhir. Silakan masuk kembali." };
+    return { error: SESSION_EXPIRED_MESSAGE };
   }
 
   const { error: upsertError } = await supabase.from("profiles").upsert(
@@ -43,7 +44,7 @@ export async function updateProfileAction(formData: FormData): Promise<ActionRes
   );
 
   if (upsertError) {
-    return { error: upsertError.message };
+    return { error: friendlyError(upsertError.message, "Yah, profil belum berhasil disimpan. Coba lagi, ya.") };
   }
 
   await supabase.auth.updateUser({
@@ -53,5 +54,5 @@ export async function updateProfileAction(formData: FormData): Promise<ActionRes
   revalidatePath("/", "layout");
   revalidatePath("/profile");
 
-  return { success: "Profil berhasil diperbarui." };
+  return { success: "Sip! Profilmu berhasil diperbarui." };
 }

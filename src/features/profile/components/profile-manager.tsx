@@ -48,11 +48,11 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
     <div className="space-y-6 nb-enter">
       <div>
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Account Profile
+          Profil Akun
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Profil Pengguna</h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Kelola identitas akun yang ditampilkan pada ruang kerja DomTrack kamu.
+          Atur nama dan informasi dasar akun DomTrack kamu di sini.
         </p>
       </div>
 
@@ -110,9 +110,9 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-muted)]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Keamanan Data
+                  Privasi Data
                 </span>
-                <span className="font-mono font-bold text-[var(--income-text)]">RLS Aktif</span>
+                <span className="font-mono font-bold text-[var(--income-text)]">Terlindungi</span>
               </div>
             </div>
           </CardContent>
@@ -146,12 +146,12 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
                   <Label htmlFor="profile-email">Alamat Email</Label>
                   <Input id="profile-email" type="email" value={email} disabled readOnly />
                   <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                    Email terhubung ke akun autentikasi Supabase.
+                    Email ini dipakai untuk masuk ke akun DomTrack kamu.
                   </p>
                 </div>
 
                 <div>
-                  <Label htmlFor="profile-currency">Mata Uang Default</Label>
+                  <Label htmlFor="profile-currency">Mata Uang Utama</Label>
                   <Input
                     id="profile-currency"
                     type="text"
@@ -160,7 +160,7 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
                     readOnly
                   />
                   <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                    Seluruh nominal ditampilkan dalam format id-ID.
+                    Semua jumlah uang ditampilkan dalam format Rupiah.
                   </p>
                 </div>
               </div>

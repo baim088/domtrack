@@ -12,6 +12,10 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  React.useEffect(() => {
+    console.error("Global error:", error);
+  }, [error]);
+
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--canvas)] p-6">
       <Card className="w-full max-w-md border-[3px]">
@@ -20,9 +24,9 @@ export default function GlobalError({
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold">Terjadi Kesalahan</h1>
+            <h1 className="text-xl font-extrabold">Ada Masalah Saat Memuat Halaman</h1>
             <p className="mt-1 text-sm text-[var(--ink-muted)]">
-              {error.message || "Gagal memuat data. Periksa koneksi atau konfigurasi Supabase kamu."}
+              Yah, data belum berhasil dimuat. Coba periksa koneksi internetmu lalu coba lagi, ya.
             </p>
           </div>
           <Button type="button" onClick={reset} className="w-full">

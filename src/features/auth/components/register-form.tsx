@@ -18,7 +18,7 @@ export function RegisterForm() {
       <CardHeader>
         <CardTitle className="text-2xl">Buat Akun DomTrack</CardTitle>
         <CardDescription>
-          Akun Tunai dan kategori dasar otomatis disiapkan setelah pendaftaran.
+          Dompet Tunai dan kategori dasar langsung kami siapkan begitu akunmu jadi.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -66,7 +66,7 @@ export function RegisterForm() {
           </div>
 
           <div>
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">Kata Sandi</Label>
             <Input
               id="password"
               name="password"
@@ -80,14 +80,14 @@ export function RegisterForm() {
           </div>
 
           <div>
-            <Label htmlFor="confirmPassword">Konfirmasi Password</Label>
+            <Label htmlFor="confirmPassword">Konfirmasi Kata Sandi</Label>
             <Input
               id="confirmPassword"
               name="confirmPassword"
               type="password"
               autoComplete="new-password"
               required
-              placeholder="Ulangi password"
+              placeholder="Ulangi kata sandi"
               hasError={Boolean(state.fieldErrors?.confirmPassword)}
             />
             <FieldError message={state.fieldErrors?.confirmPassword?.[0]} />
@@ -95,7 +95,7 @@ export function RegisterForm() {
 
           <Button type="submit" disabled={pending} className="w-full">
             <UserPlus className="h-4 w-4" />
-            {pending ? "Mendaftarkan akun..." : "Daftar"}
+            {pending ? "Lagi bikin akun..." : "Daftar"}
           </Button>
         </form>
 

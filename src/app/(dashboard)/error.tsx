@@ -21,10 +21,10 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
         <div className="mb-4 flex h-12 w-12 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger)] shadow-[3px_3px_0_var(--shadow-ink)]">
           <AlertTriangle className="h-6 w-6 text-[var(--ink)]" aria-hidden="true" />
         </div>
-        <h2 className="text-xl font-bold text-[var(--ink)]">Gagal Memuat Data Keuangan</h2>
+        <h2 className="text-xl font-bold text-[var(--ink)]">Ada Masalah Saat Memuat Data</h2>
         <p className="mt-2 max-w-md text-sm text-[var(--ink-muted)]">
-          Terjadi kendala saat mengambil data dari server. Periksa koneksi internet kamu lalu coba
-          muat ulang halaman.
+          Yah, data keuanganmu belum berhasil dimuat. Coba periksa koneksi internetmu lalu muat
+          ulang halaman, ya.
         </p>
         <div className="mt-5">
           <Button type="button" onClick={reset}>

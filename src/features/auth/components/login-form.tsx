@@ -23,7 +23,7 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
     <Card elevation="hero">
       <CardHeader>
         <CardTitle className="text-2xl">Masuk ke DomTrack</CardTitle>
-        <CardDescription>Gunakan email dan password akun kamu.</CardDescription>
+        <CardDescription>Yuk, lanjut pantau dan atur keuanganmu hari ini.</CardDescription>
       </CardHeader>
       <CardContent>
         {urlMessage ? (
@@ -60,13 +60,13 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <Label htmlFor="password" className="mb-0">
-                Password
+                Kata Sandi
               </Label>
               <Link
                 href="/forgot-password"
                 className="text-xs font-bold underline underline-offset-4 hover:text-[var(--info-text)]"
               >
-                Lupa password?
+                Lupa kata sandi?
               </Link>
             </div>
             <Input
@@ -75,14 +75,14 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
               type="password"
               autoComplete="current-password"
               required
-              placeholder="Masukkan password"
+              placeholder="Masukkan kata sandi"
               hasError={Boolean(state.fieldErrors?.password)}
             />
             <FieldError message={state.fieldErrors?.password?.[0]} />
           </div>
 
           <Button type="submit" disabled={pending} className="w-full">
-            {pending ? "Memproses masuk..." : "Masuk"}
+            {pending ? "Sebentar, lagi masuk..." : "Masuk"}
             {!pending ? <ArrowRight className="h-4 w-4" /> : null}
           </Button>
         </form>

@@ -52,7 +52,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
     title: "Aktivitas",
     items: [
       { href: "/transactions", label: "Transaksi", icon: ReceiptText },
-      { href: "/recurring", label: "Berulang", icon: Repeat },
+      { href: "/recurring", label: "Rutin", icon: Repeat },
       { href: "/transfers", label: "Transfer", icon: ArrowLeftRight },
       { href: "/debts", label: "Utang", icon: HandCoins },
     ],
@@ -74,13 +74,12 @@ const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => [...group.items]);
+const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => [
+  ...group.items,
+]);
 
 function getInitials(name: string): string {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "U";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
@@ -91,7 +90,9 @@ function getSectionLabel(pathname: string): string {
     return "Profil";
   }
   const found = ALL_NAV_ITEMS.find((item) =>
-    item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`)
+    item.href === "/"
+      ? pathname === "/"
+      : pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
   return found?.label ?? "DomTrack";
 }
@@ -110,7 +111,8 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
 
   const initials = getInitials(userName);
   const sectionLabel = getSectionLabel(pathname);
-  const isProfileActive = pathname === "/profile" || pathname.startsWith("/profile/");
+  const isProfileActive =
+    pathname === "/profile" || pathname.startsWith("/profile/");
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -140,7 +142,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
           </Link>
         </div>
 
-        <nav aria-label="Navigasi utama" className="flex-1 space-y-3.5 overflow-y-auto p-3">
+        <nav
+          aria-label="Navigasi utama"
+          className="flex-1 space-y-3.5 overflow-y-auto p-3"
+        >
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
@@ -159,7 +164,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                         "flex min-h-[38px] items-center gap-2.5 border-2 px-2.5 py-1.5 text-[13px] transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                         active
                           ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                          : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
+                          : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -188,7 +193,11 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
       </aside>
 
       <header className="sticky top-0 z-[100] flex h-14 items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[var(--surface)] px-4 md:hidden">
-        <Link href="/" aria-label="DomTrack Beranda" className="flex min-h-[44px] items-center">
+        <Link
+          href="/"
+          aria-label="DomTrack Beranda"
+          className="flex min-h-[44px] items-center"
+        >
           <DomTrackLogo size="sm" />
         </Link>
 
@@ -202,7 +211,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
               "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
               isProfileActive
                 ? "bg-[var(--primary-hover)]"
-                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
             )}
           >
             {initials}
@@ -213,7 +222,9 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
             type="button"
             variant="secondary"
             size="sm"
-            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-label={
+              mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"
+            }
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
           >
@@ -234,7 +245,9 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
               className="fixed inset-y-0 left-0 z-[300] flex w-64 max-w-[85vw] flex-col border-r-[3px] border-[var(--border-ink)] bg-[var(--surface)] focus:outline-none md:hidden"
             >
               <div className="flex h-14 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4">
-                <DialogPrimitive.Title className="sr-only">DomTrack</DialogPrimitive.Title>
+                <DialogPrimitive.Title className="sr-only">
+                  DomTrack
+                </DialogPrimitive.Title>
                 <DomTrackLogo size="sm" />
                 <DialogPrimitive.Close
                   aria-label="Tutup menu"
@@ -243,7 +256,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                   <X className="h-4 w-4" aria-hidden="true" />
                 </DialogPrimitive.Close>
               </div>
-              <nav aria-label="Navigasi mobile" className="flex-1 space-y-4 overflow-y-auto p-3.5">
+              <nav
+                aria-label="Navigasi mobile"
+                className="flex-1 space-y-4 overflow-y-auto p-3.5"
+              >
                 {NAV_GROUPS.map((group) => (
                   <div key={group.title}>
                     <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
@@ -263,10 +279,13 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                               "flex min-h-[44px] items-center gap-3 border-2 px-3 py-2 text-sm transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                               active
                                 ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold shadow-[3px_3px_0_var(--shadow-ink)]"
-                                : "border-transparent font-medium hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
+                                : "border-transparent font-medium hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
                             )}
                           >
-                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <Icon
+                              className="h-4 w-4 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>{item.label}</span>
                           </Link>
                         );
@@ -310,7 +329,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
               "nb-avatar-circle font-display flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
               isProfileActive
                 ? "bg-[var(--primary-hover)]"
-                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
             )}
           >
             {initials}
@@ -318,7 +337,9 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
         </header>
 
         <main id="main-content" className="min-w-0 flex-1">
-          <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+          <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+            {children}
+          </div>
         </main>
       </div>
     </div>
