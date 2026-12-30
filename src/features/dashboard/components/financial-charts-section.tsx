@@ -32,7 +32,7 @@ export function FinancialChartsSection({
           </div>
           <Link
             href="/reports"
-            className="group font-display inline-flex shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="group font-display inline-flex shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             Laporan
             <ArrowRight
@@ -74,7 +74,7 @@ export function FinancialChartsSection({
               <span>{expenseByCategory.length} kategori pengeluaran aktif</span>
               <Link
                 href="/reports"
-                className="group font-display inline-flex items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
+                className="group font-display inline-flex items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
               >
                 Rincian
                 <ArrowRight

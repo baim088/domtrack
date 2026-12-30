@@ -494,7 +494,7 @@ export function TransactionsManager({
                   return (
                     <tr
                       key={tx.id}
-                      className="transition-[background-color,box-shadow] duration-150 ease-out hover:bg-[var(--warning-soft)]/55 hover:shadow-[inset_4px_0_0_var(--primary)]"
+                      className="transition-[background-color,box-shadow] duration-150 ease-out hover:bg-[var(--primary-soft)]/55 hover:shadow-[inset_4px_0_0_var(--primary)]"
                     >
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
                         {formatDateID(tx.transaction_date)}

@@ -265,7 +265,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
               className={`font-display min-h-[40px] border-2 border-[var(--border-ink)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 active
                   ? "bg-[var(--primary)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                  : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
               }`}
             >
               {tab.label}
@@ -481,7 +481,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                   className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     debtType === "debt"
                       ? "bg-[var(--danger)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+                      : "bg-white text-[var(--ink)] hover:bg-[var(--primary-soft)]"
                   }`}
                 >
                   Utang (Kamu Pinjam)
@@ -493,7 +493,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                   className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     debtType === "receivable"
                       ? "bg-[var(--success)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+                      : "bg-white text-[var(--ink)] hover:bg-[var(--primary-soft)]"
                   }`}
                 >
                   Piutang (Dipinjamkan)

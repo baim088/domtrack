@@ -274,7 +274,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
               className={`font-display min-h-[42px] border-2 border-[var(--border-ink)] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 active
                   ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                  : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
               }`}
             >
               {tab.label}
@@ -308,7 +308,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                     className={`flex flex-col items-start gap-2 border-2 border-[var(--border-ink)] p-4 text-left transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                       selected
                         ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[4px_4px_0_var(--shadow-ink)]"
-                        : "bg-[var(--canvas)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
+                        : "bg-[var(--canvas)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
                     }`}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
@@ -417,7 +417,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                   <label
                     key={item.id}
                     htmlFor={item.id}
-                    className="flex items-start justify-between gap-4 border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5 transition-colors hover:bg-[var(--warning-soft)]"
+                    className="flex items-start justify-between gap-4 border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5 transition-colors hover:bg-[var(--primary-soft)]"
                   >
                     <div>
                       <p className="text-sm font-bold text-[var(--ink)]">{item.label}</p>

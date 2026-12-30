@@ -25,7 +25,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
         </div>
         <Link
           href={`/transactions?month=${month}`}
-          className="group font-display inline-flex min-h-[36px] shrink-0 items-center gap-1.5 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          className="group font-display inline-flex min-h-[36px] shrink-0 items-center gap-1.5 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
         >
           Semua Transaksi
           <ArrowRight
@@ -58,7 +58,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
               return (
                 <div
                   key={tx.id}
-                  className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--warning-soft)]/50 sm:px-5"
+                  className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:px-5"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span

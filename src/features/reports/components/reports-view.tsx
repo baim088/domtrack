@@ -152,7 +152,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                   className={`font-display min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     report.period === opt.value
                       ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
-                      : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+                      : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
                   }`}
                 >
                   {opt.label}
@@ -463,7 +463,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 breakdownTab === "expense"
                   ? "border-2 border-[var(--border-ink)] bg-[var(--danger)] text-[var(--ink)]"
-                  : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+                  : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
               }`}
             >
               Pengeluaran ({report.expenseByCategory.length})
@@ -476,7 +476,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 breakdownTab === "income"
                   ? "border-2 border-[var(--border-ink)] bg-[var(--success)] text-[var(--ink)]"
-                  : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+                  : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
               }`}
             >
               Pemasukan ({report.incomeByCategory.length})
@@ -500,7 +500,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 return (
                   <div
                     key={item.id}
-                    className="space-y-2 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--warning-soft)]/50 sm:px-5"
+                    className="space-y-2 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:px-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2.5">

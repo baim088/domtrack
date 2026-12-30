@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     suppressHydrationWarning
     className={cn(
-      "group flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-left text-base sm:text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] data-[state=open]:bg-[var(--warning-soft)] data-[state=open]:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60 disabled:hover:shadow-none [&>span]:line-clamp-1",
+      "group flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-left text-base sm:text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] data-[state=open]:bg-[var(--primary-soft)] data-[state=open]:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60 disabled:hover:shadow-none [&>span]:line-clamp-1",
       hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
       className
     )}

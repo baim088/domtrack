@@ -168,7 +168,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "expense"
               ? "border-2 border-[var(--border-ink)] bg-[var(--danger)] text-[var(--ink)]"
-              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
           }`}
         >
           Pengeluaran ({categories.filter((c) => !c.is_archived && c.type === "expense").length})
@@ -181,7 +181,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "income"
               ? "border-2 border-[var(--border-ink)] bg-[var(--success)] text-[var(--ink)]"
-              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
           }`}
         >
           Pemasukan ({categories.filter((c) => !c.is_archived && c.type === "income").length})

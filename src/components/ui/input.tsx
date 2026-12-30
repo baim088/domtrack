@@ -60,7 +60,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             suppressHydrationWarning
             aria-label={type === "month" ? "Pilih periode bulan" : "Pilih tanggal"}
             onClick={openNativePicker}
-            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--warning-soft)] disabled:pointer-events-none disabled:opacity-50"
+            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--primary-soft)] disabled:pointer-events-none disabled:opacity-50"
           >
             <Calendar className="h-4 w-4" aria-hidden="true" />
           </button>
