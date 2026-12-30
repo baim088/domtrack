@@ -1,0 +1,311 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  Plus,
+  ReceiptText,
+  Wallet,
+} from "lucide-react";
+import type { DashboardData } from "@/features/dashboard/queries";
+import {
+  formatDateID,
+  formatIDR,
+  formatMonthLabel,
+  formatSignedIDR,
+} from "@/lib/format";
+import { ACCOUNT_TYPE_LABELS, getLucideIcon } from "@/lib/icons";
+import {
+  ExpenseCategoryChart,
+  IncomeExpenseBarChart,
+} from "@/components/charts/finance-charts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Label } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/skeleton";
+
+export function DashboardView({ data }: { data: DashboardData }) {
+  const router = useRouter();
+
+  const handleMonthChange = (value: string) => {
+    if (!value) return;
+    router.push(`/?month=${value}`);
+  };
+
+  return (
+    <div className="space-y-6 nb-enter">
+      {/* Header + Period Selector */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            Ringkasan Keuangan &middot; {formatMonthLabel(data.month)}
+          </p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Dashboard</h1>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-2">
+          <div>
+            <Label htmlFor="dash-month" className="mb-1">
+              Periode
+            </Label>
+            <Input
+              id="dash-month"
+              type="month"
+              value={data.month}
+              onChange={(e) => handleMonthChange(e.target.value)}
+              className="w-44"
+            />
+          </div>
+          <Button asChild variant="secondary">
+            <Link href="/transfers">
+              <ArrowLeftRight className="h-4 w-4" />
+              Transfer
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/transactions">
+              <Plus className="h-4 w-4" />
+              Catat Transaksi
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* Asymmetric Bento KPI Section */}
+      <section aria-label="Ringkasan saldo dan arus kas" className="grid gap-4 md:grid-cols-12">
+        {/* Dominant Hero Balance Card */}
+        <Card className="border-[3px] bg-[var(--primary)] md:col-span-6">
+          <CardContent className="flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-black/80">
+                  Total Saldo Seluruh Akun
+                </p>
+                <Badge variant="default" className="bg-white">
+                  {data.accounts.length} Akun Aktif
+                </Badge>
+              </div>
+              <p className="font-money mt-2 text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+                {formatIDR(data.totalBalance)}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-black pt-3 text-xs">
+              <span className="font-bold text-black/80">
+                Arus kas bersih ({formatMonthLabel(data.month)}):
+              </span>
+              <span
+                className={`font-money border-2 border-black px-2 py-0.5 font-extrabold ${
+                  data.netCashflow >= 0 ? "bg-[var(--success-soft)]" : "bg-[var(--danger-soft)]"
+                }`}
+              >
+                {data.netCashflow >= 0 ? "+" : ""}
+                {formatIDR(data.netCashflow)}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Income + Expense Cards */}
+        <div className="grid gap-4 sm:grid-cols-2 md:col-span-6">
+          <Card className="flex flex-col justify-between">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                  Total Pemasukan
+                </p>
+                <span className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--success-soft)]">
+                  <ArrowDownLeft className="h-4 w-4 text-[var(--success)]" />
+                </span>
+              </div>
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--success)]">
+                +{formatIDR(data.periodIncome)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Periode {formatMonthLabel(data.month)}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="flex flex-col justify-between">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                  Total Pengeluaran
+                </p>
+                <span className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--danger-soft)]">
+                  <ArrowUpRight className="h-4 w-4 text-[var(--danger)]" />
+                </span>
+              </div>
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--danger)]">
+                -{formatIDR(data.periodExpense)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {data.periodIncome > 0
+                  ? `${Math.round((data.periodExpense / data.periodIncome) * 100)}% dari pemasukan`
+                  : `Periode ${formatMonthLabel(data.month)}`}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Charts Grid (Asymmetric 7/5) */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Pemasukan vs Pengeluaran</CardTitle>
+              <CardDescription>Tren 6 bulan terakhir hingga {formatMonthLabel(data.month)}</CardDescription>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/reports">Lihat Laporan</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <IncomeExpenseBarChart data={data.cashflowTrend} />
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-5">
+          <CardHeader>
+            <CardTitle>Pengeluaran per Kategori</CardTitle>
+            <CardDescription>Distribusi periode {formatMonthLabel(data.month)}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ExpenseCategoryChart items={data.expenseByCategory} />
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Bottom Row: Recent Transactions & Accounts Overview */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-8">
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Transaksi Terbaru</CardTitle>
+              <CardDescription>Aktivitas terakhir pada {formatMonthLabel(data.month)}</CardDescription>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href={`/transactions?month=${data.month}`}>Semua Transaksi</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {data.recentTransactions.length === 0 ? (
+              <EmptyState
+                icon={ReceiptText}
+                title="Belum ada transaksi di periode ini"
+                description="Mulai catat pemasukan atau pengeluaran agar ringkasan dashboard terisi otomatis."
+                action={
+                  <Button asChild size="sm">
+                    <Link href="/transactions">
+                      <Plus className="h-4 w-4" />
+                      Tambah Transaksi
+                    </Link>
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="divide-y-2 divide-black border-2 border-black">
+                {data.recentTransactions.map((tx) => {
+                  const CatIcon = getLucideIcon(tx.category?.icon);
+                  return (
+                    <div
+                      key={tx.id}
+                      className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black text-white"
+                          style={{ backgroundColor: tx.category?.color ?? "#52525B" }}
+                        >
+                          <CatIcon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-black">{tx.title}</p>
+                          <p className="truncate text-xs text-[var(--ink-muted)]">
+                            {formatDateID(tx.transaction_date)} &middot;{" "}
+                            {tx.category?.name ?? "Kategori"} &middot; {tx.account?.name ?? "Akun"}
+                          </p>
+                        </div>
+                      </div>
+                      <p
+                        className={`font-money shrink-0 text-sm font-extrabold ${
+                          tx.type === "income" ? "text-[var(--success)]" : "text-[var(--danger)]"
+                        }`}
+                      >
+                        {formatSignedIDR(tx.amount, tx.type)}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-4">
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Sumber Dana</CardTitle>
+              <CardDescription>Saldo terkini per akun</CardDescription>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/accounts">Kelola</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {data.accounts.length === 0 ? (
+              <EmptyState
+                icon={Wallet}
+                title="Belum ada akun"
+                description="Tambahkan dompet atau rekening bank kamu."
+                action={
+                  <Button asChild size="sm">
+                    <Link href="/accounts">Tambah Akun</Link>
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="space-y-2.5">
+                {data.accounts.map((acc) => {
+                  const AccIcon = getLucideIcon(acc.icon);
+                  return (
+                    <Link
+                      key={acc.id}
+                      href={`/accounts/${acc.id}`}
+                      className="flex items-center justify-between gap-3 border-2 border-black bg-[var(--canvas)] p-3 transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-white hover:shadow-[3px_3px_0_#000]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black text-white"
+                          style={{ backgroundColor: acc.color }}
+                        >
+                          <AccIcon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-black">{acc.name}</p>
+                          <p className="text-[11px] font-semibold uppercase text-[var(--ink-muted)]">
+                            {ACCOUNT_TYPE_LABELS[acc.type]}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="font-money shrink-0 text-sm font-extrabold text-black">
+                        {formatIDR(acc.current_balance)}
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+    </div>
+  );
+}

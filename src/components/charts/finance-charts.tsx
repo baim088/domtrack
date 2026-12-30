@@ -1,0 +1,201 @@
+"use client";
+
+import * as React from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { BarChart3, PieChart as PieChartIcon } from "lucide-react";
+import { formatCompactIDR, formatIDR } from "@/lib/format";
+import { EmptyState } from "@/components/ui/skeleton";
+
+export interface CashflowPoint {
+  label: string;
+  income: number;
+  expense: number;
+}
+
+export interface CategoryBreakdownItem {
+  id: string;
+  name: string;
+  color: string;
+  total: number;
+  percentage: number;
+  count: number;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    name?: string;
+    value?: number;
+    color?: string;
+  }>;
+  label?: string;
+}
+
+function BrutalistBarTooltip({ active, payload, label }: CustomTooltipProps) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="border-2 border-black bg-white p-3 text-xs shadow-[3px_3px_0_#000]">
+      <p className="mb-1.5 border-b border-black pb-1 font-bold uppercase">{label}</p>
+      <div className="space-y-1">
+        {payload.map((entry, idx) => (
+          <div key={idx} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5 font-semibold">
+              <span
+                className="inline-block h-2.5 w-2.5 border border-black"
+                style={{ backgroundColor: entry.color }}
+              />
+              {entry.name}
+            </span>
+            <span className="font-money font-bold">{formatIDR(Number(entry.value ?? 0))}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BrutalistPieTooltip({ active, payload }: CustomTooltipProps) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0];
+  return (
+    <div className="border-2 border-black bg-white p-2.5 text-xs shadow-[3px_3px_0_#000]">
+      <p className="font-bold">{item.name}</p>
+      <p className="font-money mt-0.5 font-extrabold">{formatIDR(Number(item.value ?? 0))}</p>
+    </div>
+  );
+}
+
+export function IncomeExpenseBarChart({ data }: { data: CashflowPoint[] }) {
+  const hasAnyValue = data.some((d) => d.income > 0 || d.expense > 0);
+
+  if (!hasAnyValue) {
+    return (
+      <EmptyState
+        icon={BarChart3}
+        title="Belum ada data arus kas"
+        description="Catat pemasukan atau pengeluaran pada periode ini untuk melihat grafik perbandingan."
+        className="py-10"
+      />
+    );
+  }
+
+  return (
+    <div className="h-[290px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#d4d2c7" vertical={false} />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 11, fill: "#000000", fontWeight: 600 }}
+            axisLine={{ stroke: "#000000", strokeWidth: 2 }}
+            tickLine={{ stroke: "#000000" }}
+          />
+          <YAxis
+            tickFormatter={(v) => formatCompactIDR(Number(v))}
+            tick={{ fontSize: 11, fill: "#000000", fontFamily: "var(--font-mono)" }}
+            axisLine={{ stroke: "#000000", strokeWidth: 2 }}
+            tickLine={{ stroke: "#000000" }}
+            width={68}
+          />
+          <Tooltip content={<BrutalistBarTooltip />} cursor={{ fill: "rgba(0,0,0,0.06)" }} />
+          <Bar
+            dataKey="income"
+            name="Pemasukan"
+            fill="#2E9E5B"
+            stroke="#000000"
+            strokeWidth={2}
+            radius={[0, 0, 0, 0]}
+          />
+          <Bar
+            dataKey="expense"
+            name="Pengeluaran"
+            fill="#E5534B"
+            stroke="#000000"
+            strokeWidth={2}
+            radius={[0, 0, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ExpenseCategoryChart({ items }: { items: CategoryBreakdownItem[] }) {
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        icon={PieChartIcon}
+        title="Belum ada pengeluaran"
+        description="Ringkasan pengeluaran per kategori akan muncul otomatis setelah kamu mencatat transaksi."
+        className="py-10"
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="h-[210px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={items}
+              dataKey="total"
+              nameKey="name"
+              cx="50%"
+              cy="50%"
+              innerRadius={44}
+              outerRadius={82}
+              stroke="#000000"
+              strokeWidth={2}
+            >
+              {items.map((item) => (
+                <Cell key={item.id} fill={item.color} />
+              ))}
+            </Pie>
+            <Tooltip content={<BrutalistPieTooltip />} />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="space-y-2">
+        {items.slice(0, 6).map((item) => (
+          <div key={item.id} className="space-y-1">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="flex min-w-0 items-center gap-2 font-bold">
+                <span
+                  className="inline-block h-3 w-3 shrink-0 border-2 border-black"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="truncate">{item.name}</span>
+              </span>
+              <span className="font-money shrink-0 font-bold">
+                {formatIDR(item.total)}{" "}
+                <span className="text-[var(--ink-muted)]">({item.percentage.toFixed(0)}%)</span>
+              </span>
+            </div>
+            <div className="h-2 w-full border border-black bg-[var(--surface-subtle)]">
+              <div
+                className="h-full border-r border-black"
+                style={{
+                  width: `${Math.min(100, Math.max(2, item.percentage))}%`,
+                  backgroundColor: item.color,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

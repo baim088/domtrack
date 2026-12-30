@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  /* Semantic Surface & Ink Tokens (Light Mode — Phase 1) */
+  --canvas: #f6f5f0;
+  --surface: #ffffff;
+  --surface-subtle: #eeece4;
+  --ink: #000000;
+  --ink-muted: #4b4b48;
+  --border-ink: #000000;
+  --shadow-ink: #000000;
+
+  /* Calm Neubrutalism Brand & Semantic Palette (derived from DESIGN.md) */
+  --primary: #f5dc4c;
+  --primary-hover: #e5cb39;
+  --primary-ink: #000000;
+
+  --danger: #e5534b;
+  --danger-hover: #d1433b;
+  --danger-soft: #fdeae9;
+  --danger-ink: #ffffff;
+
+  --info: #3b82d6;
+  --info-hover: #2d70c2;
+  --info-soft: #e8f1fc;
+  --info-ink: #ffffff;
+
+  --success: #2e9e5b;
+  --success-hover: #25874c;
+  --success-soft: #e7f6ed;
+  --success-ink: #ffffff;
+
+  --warning: #c97b2b;
+  --warning-soft: #fdf2e6;
+
+  /* Raw Neubrutalism Geometry: strictly 0px corner radius */
+  --radius-none: 0px;
+  --shadow-sm: 2px 2px 0 var(--shadow-ink);
+  --shadow-md: 4px 4px 0 var(--shadow-ink);
+  --shadow-lg: 6px 6px 0 var(--shadow-ink);
+
+  /* z-index contract from DESIGN.md */
+  --z-base: 0;
+  --z-sticky-nav: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 500;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-primary: var(--primary);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-success: var(--success);
+}
+
+* {
+  border-radius: 0px;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-card {
+  background-color: var(--surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-md);
+}
+
+.nb-card-heavy {
+  background-color: var(--surface);
+  border: 3px solid var(--border-ink);
+  box-shadow: var(--shadow-md);
+}
+
+.nb-interactive {
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
+}
+
+.nb-interactive:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--shadow-ink);
+}
+
+.nb-interactive:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+@keyframes nb-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.nb-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    #e2dfd4 50%,
+    var(--surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: nb-shimmer 1.4s ease-in-out infinite;
+  border: 2px solid var(--border-ink);
+}
+
+@keyframes nb-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nb-enter {
+  animation: nb-enter 320ms ease-out both;
+}
