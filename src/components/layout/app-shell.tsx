@@ -153,13 +153,13 @@ export function AppShell({
       </a>
 
       <aside className="hidden md:flex md:flex-col md:border-r-[3px] md:border-[var(--border-ink)] md:bg-[var(--surface)] md:sticky md:top-0 md:h-[100dvh]">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-3">
           <Link
             href="/"
             aria-label="DomTrack Beranda"
             className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
-            <DomTrackLogo size="sm" />
+            <DomTrackLogo size="sm" interactive />
           </Link>
         </div>
 
@@ -227,7 +227,7 @@ export function AppShell({
           aria-label="DomTrack Beranda"
           className="flex min-h-[44px] items-center"
         >
-          <DomTrackLogo size="sm" />
+          <DomTrackLogo size="sm" interactive />
         </Link>
 
         <div className="flex items-center gap-2">

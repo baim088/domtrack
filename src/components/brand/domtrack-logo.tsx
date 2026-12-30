@@ -28,12 +28,14 @@ export function DomTrackMark({ className }: DomTrackMarkProps) {
           <path d={tPath} fill="#111111" stroke="#111111" strokeWidth="11" strokeLinejoin="round" />
         </g>
 
-        <path d={dPath} fill="#C1E8FF" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
-        <path d={dHole} fill="#111111" />
-        <path d={tPath} fill="#FFFFFF" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
+        <g className="transition-transform duration-150 ease-out group-hover:-translate-x-[2px] group-hover:-translate-y-[2px] group-active:translate-x-[1.5px] group-active:translate-y-[1.5px]">
+          <path d={dPath} fill="#C1E8FF" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
+          <path d={dHole} fill="#111111" />
+          <path d={tPath} fill="#FFFFFF" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
+        </g>
       </g>
 
-      <g className="transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+      <g className="origin-[121px_22px] transition-transform duration-200 ease-out group-hover:translate-x-[3px] group-hover:-translate-y-[3px] group-hover:scale-110 group-active:scale-95">
         <path d="M 121 16 L 127 5" stroke="#EC976D" strokeWidth="6" strokeLinecap="round" />
         <path d="M 128 22 L 139 15" stroke="#EC976D" strokeWidth="6" strokeLinecap="round" />
       </g>
@@ -44,6 +46,7 @@ export function DomTrackMark({ className }: DomTrackMarkProps) {
 interface DomTrackLogoProps {
   size?: "sm" | "md" | "lg";
   subtitle?: string;
+  interactive?: boolean;
   className?: string;
 }
 
@@ -68,15 +71,30 @@ const SIZE_STYLES = {
   },
 } as const;
 
-export function DomTrackLogo({ size = "md", subtitle, className }: DomTrackLogoProps) {
+export function DomTrackLogo({
+  size = "md",
+  subtitle,
+  interactive = false,
+  className,
+}: DomTrackLogoProps) {
   const s = SIZE_STYLES[size];
   return (
-    <span className={cn("group inline-flex items-center", s.gap, className)}>
+    <span
+      className={cn(
+        "group inline-flex items-center",
+        s.gap,
+        interactive &&
+          "border-2 border-transparent px-2 py-1 transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
+        className
+      )}
+    >
       <DomTrackMark className={s.mark} />
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-display font-bold tracking-[-0.03em] text-[var(--ink)]",
+            "font-display relative font-bold tracking-[-0.03em] text-[var(--ink)]",
+            interactive &&
+              "after:absolute after:-bottom-0.5 after:left-0 after:h-[3px] after:w-full after:origin-left after:scale-x-0 after:bg-[var(--primary)] after:transition-transform after:duration-200 after:ease-out group-hover:after:scale-x-100",
             s.wordmark
           )}
         >
