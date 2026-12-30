@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
-import { toNumber } from "@/lib/utils";
+import { friendlyError, SESSION_EXPIRED_MESSAGE, toNumber } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import { recurringSchema } from "./schemas";
 import { advanceOccurrenceDate, getDueOccurrences } from "./schedule";
@@ -43,7 +43,7 @@ export async function createRecurringAction(formData: FormData): Promise<ActionR
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase.from("recurring_transactions").insert({
     user_id: user.id,
@@ -60,10 +60,17 @@ export async function createRecurringAction(formData: FormData): Promise<ActionR
     note: parsed.data.note ?? null,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(
+        error.message,
+        "Yah, jadwal transaksi rutin belum berhasil disimpan. Coba lagi, ya."
+      ),
+    };
+  }
 
   revalidateRecurringPaths();
-  return { success: "Jadwal transaksi berulang berhasil ditambahkan." };
+  return { success: "Sip! Jadwal transaksi rutin berhasil ditambahkan." };
 }
 
 export async function updateRecurringAction(
@@ -94,7 +101,7 @@ export async function updateRecurringAction(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { data: existing, error: fetchError } = await supabase
     .from("recurring_transactions")
@@ -131,10 +138,14 @@ export async function updateRecurringAction(
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, jadwal belum berhasil diperbarui. Coba lagi, ya."),
+    };
+  }
 
   revalidateRecurringPaths();
-  return { success: "Jadwal transaksi berulang berhasil diperbarui." };
+  return { success: "Sip! Jadwal transaksi rutin berhasil diperbarui." };
 }
 
 export async function toggleRecurringActiveAction(
@@ -146,7 +157,7 @@ export async function toggleRecurringActiveAction(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("recurring_transactions")
@@ -154,13 +165,17 @@ export async function toggleRecurringActiveAction(
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, status jadwal belum berhasil diubah. Coba lagi, ya."),
+    };
+  }
 
   revalidateRecurringPaths();
   return {
     success: nextActive
-      ? "Jadwal transaksi berulang diaktifkan kembali."
-      : "Jadwal transaksi berulang dijeda.",
+      ? "Sip! Jadwal transaksi rutin aktif lagi."
+      : "Oke, jadwal transaksi rutin dijeda sementara.",
   };
 }
 
@@ -170,7 +185,7 @@ export async function deleteRecurringAction(id: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("recurring_transactions")
@@ -178,11 +193,15 @@ export async function deleteRecurringAction(id: string): Promise<ActionResult> {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, jadwal belum berhasil dihapus. Coba lagi, ya."),
+    };
+  }
 
   revalidateRecurringPaths();
   return {
-    success: "Jadwal berhasil dihapus. Transaksi yang sudah tercatat tetap tersimpan aman.",
+    success: "Oke, jadwal sudah dihapus. Transaksi yang pernah tercatat tetap tersimpan aman.",
   };
 }
 
@@ -192,7 +211,7 @@ export async function processDueRecurringAction(ruleId?: string): Promise<Action
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const today = todayISO();
   let query = supabase
@@ -207,10 +226,14 @@ export async function processDueRecurringAction(ruleId?: string): Promise<Action
   }
 
   const { data: dueRules, error: fetchError } = await query;
-  if (fetchError) return { error: fetchError.message };
+  if (fetchError) {
+    return {
+      error: friendlyError(fetchError.message, "Ada masalah saat memuat jadwal rutin. Coba lagi, ya."),
+    };
+  }
 
   if (!dueRules || dueRules.length === 0) {
-    return { success: "Tidak ada jadwal jatuh tempo yang perlu dicatat saat ini." };
+    return { success: "Belum ada jadwal jatuh tempo yang perlu dicatat saat ini." };
   }
 
   let createdCount = 0;
@@ -242,7 +265,7 @@ export async function processDueRecurringAction(ruleId?: string): Promise<Action
         amount: toNumber(rule.amount),
         transaction_date: occurrenceDate,
         title: rule.title,
-        note: rule.note ?? "Dicatat otomatis dari transaksi berulang",
+        note: rule.note ?? "Dicatat otomatis dari transaksi rutin",
         recurring_id: rule.id,
         recurring_occurrence_date: occurrenceDate,
       });
@@ -253,7 +276,12 @@ export async function processDueRecurringAction(ruleId?: string): Promise<Action
           lastProcessedDate = occurrenceDate;
           continue;
         }
-        return { error: insertError.message };
+        return {
+          error: friendlyError(
+            insertError.message,
+            "Yah, transaksi rutin belum berhasil dicatat. Coba lagi, ya."
+          ),
+        };
       }
 
       createdCount += 1;
@@ -274,18 +302,25 @@ export async function processDueRecurringAction(ruleId?: string): Promise<Action
       .eq("id", rule.id)
       .eq("user_id", user.id);
 
-    if (updateError) return { error: updateError.message };
+    if (updateError) {
+      return {
+        error: friendlyError(
+          updateError.message,
+          "Jadwal berikutnya belum berhasil diperbarui. Coba lagi, ya."
+        ),
+      };
+    }
   }
 
   revalidateRecurringPaths();
 
   if (createdCount === 0 && skippedDuplicates > 0) {
     return {
-      success: "Seluruh jadwal jatuh tempo sudah tercatat sebelumnya (duplikat dicegah otomatis).",
+      success: "Sip! Semua jadwal jatuh tempo sudah tercatat sebelumnya.",
     };
   }
 
   return {
-    success: `${createdCount} transaksi berulang berhasil dicatat ke daftar transaksi.`,
+    success: `Sip! ${createdCount} transaksi rutin berhasil dicatat ke daftar transaksimu.`,
   };
 }

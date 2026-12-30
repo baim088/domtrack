@@ -81,14 +81,14 @@ export function TransfersManager({
     <div className="space-y-6">
       <div>
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Fund Transfer
+          Pindah Saldo
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-          Transfer Antar-Akun
+          Transfer Antardompet
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Transfer memindahkan saldo antar-akun milikmu dan tidak dihitung sebagai pemasukan atau
-          pengeluaran.
+          Pindahkan saldo antar dompet milikmu tanpa bikin catatan pemasukan atau pengeluaranmu ikut
+          berubah.
         </p>
       </div>
 
@@ -244,8 +244,8 @@ export function TransfersManager({
             {transfers.length === 0 ? (
               <EmptyState
                 icon={ArrowLeftRight}
-                title="Belum ada riwayat transfer"
-                description="Semua perpindahan dana antar dompet atau rekening akan tampil di sini."
+                title="Belum ada riwayat transfer nih"
+                description="Semua perpindahan saldo antar dompet atau rekeningmu bakal tercatat rapi di sini."
               />
             ) : (
               <div className="divide-y-2 divide-black">

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import { transferSchema } from "./schemas";
 import type { ActionResult } from "@/features/accounts/actions";
 
@@ -11,7 +12,7 @@ export async function createTransferAction(formData: FormData): Promise<ActionRe
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = transferSchema.safeParse({
     from_account_id: formData.get("from_account_id"),
@@ -30,14 +31,18 @@ export async function createTransferAction(formData: FormData): Promise<ActionRe
     ...parsed.data,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, transfer belum berhasil dicatat. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${parsed.data.from_account_id}`);
   revalidatePath(`/accounts/${parsed.data.to_account_id}`);
   revalidatePath("/transfers");
-  return { success: "Transfer antar-akun berhasil dicatat." };
+  return { success: "Sip! Transfer antardompet berhasil dicatat." };
 }
 
 export async function deleteTransferAction(id: string): Promise<ActionResult> {
@@ -46,7 +51,7 @@ export async function deleteTransferAction(id: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("transfers")
@@ -54,10 +59,17 @@ export async function deleteTransferAction(id: string): Promise<ActionResult> {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(
+        error.message,
+        "Yah, riwayat transfer belum berhasil dihapus. Coba lagi, ya."
+      ),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath("/transfers");
-  return { success: "Riwayat transfer dihapus dan saldo akun disesuaikan kembali." };
+  return { success: "Oke, riwayat transfer sudah dihapus dan saldo dompetmu disesuaikan lagi." };
 }

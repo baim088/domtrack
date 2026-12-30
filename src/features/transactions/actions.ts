@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import {
   RECEIPT_ALLOWED_TYPES,
@@ -41,7 +42,7 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = transactionSchema.safeParse({
     type: formData.get("type"),
@@ -77,7 +78,7 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
       });
 
     if (uploadError) {
-      return { error: `Gagal mengunggah bukti transaksi: ${uploadError.message}` };
+      return { error: "Yah, lampiran struk belum berhasil diunggah. Coba lagi, ya." };
     }
     uploadedPath = filePath;
   }
@@ -92,7 +93,12 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
     if (uploadedPath) {
       await supabase.storage.from("receipts").remove([uploadedPath]);
     }
-    return { error: error.message };
+    return {
+      error: friendlyError(
+        error.message,
+        "Yah, transaksi belum berhasil disimpan. Coba lagi, ya."
+      ),
+    };
   }
 
   revalidatePath("/");
@@ -101,7 +107,7 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${parsed.data.account_id}`);
   revalidatePath("/reports");
-  return { success: "Transaksi berhasil disimpan." };
+  return { success: "Sip! Transaksi berhasil disimpan." };
 }
 
 export async function updateTransactionAction(
@@ -113,7 +119,7 @@ export async function updateTransactionAction(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = transactionSchema.safeParse({
     type: formData.get("type"),
@@ -162,7 +168,7 @@ export async function updateTransactionAction(
       });
 
     if (uploadError) {
-      return { error: `Gagal mengunggah bukti transaksi baru: ${uploadError.message}` };
+      return { error: "Yah, lampiran struk baru belum berhasil diunggah. Coba lagi, ya." };
     }
     newlyUploadedPath = filePath;
     nextReceiptPath = filePath;
@@ -183,7 +189,12 @@ export async function updateTransactionAction(
     if (newlyUploadedPath) {
       await supabase.storage.from("receipts").remove([newlyUploadedPath]);
     }
-    return { error: error.message };
+    return {
+      error: friendlyError(
+        error.message,
+        "Yah, perubahan transaksimu belum berhasil disimpan. Coba lagi, ya."
+      ),
+    };
   }
 
   if (existing.receipt_path && (newlyUploadedPath || removeReceipt)) {
@@ -197,7 +208,7 @@ export async function updateTransactionAction(
   revalidatePath(`/accounts/${existing.account_id}`);
   revalidatePath(`/accounts/${parsed.data.account_id}`);
   revalidatePath("/reports");
-  return { success: "Transaksi berhasil diperbarui." };
+  return { success: "Sip! Transaksimu berhasil diperbarui." };
 }
 
 export async function deleteTransactionAction(id: string): Promise<ActionResult> {
@@ -206,7 +217,7 @@ export async function deleteTransactionAction(id: string): Promise<ActionResult>
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { data: existing } = await supabase
     .from("transactions")
@@ -223,7 +234,11 @@ export async function deleteTransactionAction(id: string): Promise<ActionResult>
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, transaksi belum berhasil dihapus. Coba lagi, ya."),
+    };
+  }
 
   if (existing.receipt_path) {
     await supabase.storage.from("receipts").remove([existing.receipt_path]);
@@ -235,5 +250,5 @@ export async function deleteTransactionAction(id: string): Promise<ActionResult>
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${existing.account_id}`);
   revalidatePath("/reports");
-  return { success: "Transaksi berhasil dihapus dan saldo akun disesuaikan." };
+  return { success: "Sip! Transaksi sudah dihapus dan saldo dompetmu disesuaikan." };
 }

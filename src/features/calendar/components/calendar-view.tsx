@@ -123,11 +123,11 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Financial Calendar &middot; {formatMonthLabel(data.month)}
+            Kalender Keuangan &middot; {formatMonthLabel(data.month)}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Kalender Keuangan</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Pantau riwayat transaksi, transfer, jadwal rutin, dan target tabungan berdasarkan
+            Yuk, cek semua transaksi, jadwal rutin, jatuh tempo, dan target tabunganmu berdasarkan
             tanggal.
           </p>
         </div>
@@ -442,8 +442,8 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
             {selectedEvents.length === 0 ? (
               <EmptyState
                 icon={CalendarDays}
-                title="Tanggal ini masih kosong"
-                description="Belum ada transaksi, transfer, jadwal berulang, atau target tabungan pada tanggal yang dipilih."
+                title="Belum ada aktivitas di tanggal ini"
+                description="Yuk, catat transaksi baru atau atur jadwal rutinmu supaya semua tetap tercatat rapi."
                 className="py-8"
                 action={
                   <div className="flex flex-wrap justify-center gap-2">

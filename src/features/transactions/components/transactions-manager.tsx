@@ -313,7 +313,7 @@ export function TransactionsManager({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Transaction Management
+            Kelola Transaksi
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Daftar Transaksi
@@ -460,8 +460,8 @@ export function TransactionsManager({
         hasActiveFilter ? (
           <EmptyState
             icon={Search}
-            title="Tidak ada transaksi cocok dengan filter"
-            description="Coba ubah kata kunci pencarian, periode bulan, akun, atau kategori yang dipilih."
+            title="Belum ketemu transaksi yang kamu cari"
+            description="Coba gunakan kata kunci lain atau ubah filter bulan, dompet, dan kategorinya, ya."
             action={
               <Button type="button" variant="secondary" onClick={resetFilters}>
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -472,8 +472,8 @@ export function TransactionsManager({
         ) : (
           <EmptyState
             icon={ReceiptText}
-            title="Belum ada transaksi pada periode ini"
-            description="Mulai catat pemasukan atau pengeluaran agar saldo akun dan laporan keuangan diperbarui otomatis."
+            title="Belum ada catatan nih!"
+            description="Yuk, mulai catat pemasukan dan pengeluaranmu supaya saldo dompet dan laporan langsung terupdate."
             action={
               <Button type="button" onClick={() => openCreate("expense")}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
@@ -850,7 +850,7 @@ export function TransactionsManager({
                 hasError={Boolean(feedback?.fieldErrors?.receipt)}
               />
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Format: JPG, PNG, WebP, atau PDF (maks. 5 MB). Disimpan privat di Supabase Storage.
+                Format JPG, PNG, WebP, atau PDF (maks. 5 MB). Tersimpan aman khusus untuk akunmu.
               </p>
               <FieldError message={feedback?.fieldErrors?.receipt?.[0]} />
 

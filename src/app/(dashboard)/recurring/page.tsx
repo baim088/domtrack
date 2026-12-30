@@ -5,7 +5,7 @@ import { getRecurringSummary } from "@/features/recurring/queries";
 import { RecurringManager } from "@/features/recurring/components/recurring-manager";
 
 export const metadata: Metadata = {
-  title: "Transaksi Berulang",
+  title: "Transaksi Rutin",
 };
 
 interface RecurringPageProps {

@@ -149,12 +149,11 @@ export function RecurringManager({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Recurring Transactions
+            Transaksi Rutin
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Transaksi Berulang</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Transaksi Rutin</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Jadwalkan tagihan, langganan, atau gaji rutin agar pencatatan tidak terlewat dan bebas
-            duplikat.
+            Atur tagihan, langganan, atau gaji berkala supaya nggak ada yang kelewat dicatat.
           </p>
         </div>
 
@@ -277,8 +276,8 @@ export function RecurringManager({
       {summary.rules.length === 0 ? (
         <EmptyState
           icon={Repeat}
-          title="Belum ada jadwal transaksi berulang"
-          description="Tambahkan jadwal rutin seperti gaji bulanan, sewa kos, internet, atau langganan agar pencatatan lebih teratur."
+          title="Belum ada jadwal transaksi rutin nih"
+          description="Yuk, tambahkan jadwal rutin seperti gaji bulanan, kos, internet, atau langganan biar pencatatanmu makin simpel."
           action={
             <Button type="button" onClick={openCreate}>
               <Plus className="h-4 w-4" aria-hidden="true" />
