@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
+  ArrowLeftRight,
   Calendar,
   CheckCircle2,
   History,
-  Minus,
   Pencil,
   PiggyBank,
   Plus,
@@ -45,7 +46,13 @@ import {
 import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/skeleton";
 
-export function SavingsManager({ summary }: { summary: SavingsSummary }) {
+interface SavingsManagerProps {
+  summary: SavingsSummary;
+  autoOpenNew?: boolean;
+}
+
+export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerProps) {
+  const router = useRouter();
   const [goalDialogOpen, setGoalDialogOpen] = React.useState(false);
   const [editingGoal, setEditingGoal] = React.useState<SavingGoalWithContributions | null>(null);
   const [selectedIcon, setSelectedIcon] = React.useState("wallet");
@@ -69,13 +76,21 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
       ? Math.min(100, Math.round((summary.totalSaved / summary.totalTarget) * 100))
       : 0;
 
-  const openCreateGoal = () => {
+  const openCreateGoal = React.useCallback(() => {
     setEditingGoal(null);
     setSelectedIcon("wallet");
     setSelectedColor("#8CD1B3");
     setFeedback(null);
     setGoalDialogOpen(true);
-  };
+  }, []);
+
+  const handledAutoOpenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoOpenNew || handledAutoOpenRef.current) return;
+    handledAutoOpenRef.current = true;
+    openCreateGoal();
+    router.replace("/savings", { scroll: false });
+  }, [autoOpenNew, openCreateGoal, router]);
 
   const openEditGoal = (goal: SavingGoalWithContributions) => {
     setEditingGoal(goal);
@@ -152,7 +167,7 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
         </div>
         <Button type="button" onClick={openCreateGoal}>
           <Plus className="h-4 w-4" aria-hidden="true" />
-          Target Baru
+          Tambah Target
         </Button>
       </div>
 
@@ -233,7 +248,7 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
           action={
             <Button type="button" onClick={openCreateGoal}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Buat Target Pertama
+              Tambah Target
             </Button>
           }
         />
@@ -344,18 +359,8 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
                       className="flex-1"
                       onClick={() => openContribution(goal, "deposit")}
                     >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      Tambah Dana
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled={goal.current_amount <= 0}
-                      onClick={() => openContribution(goal, "withdraw")}
-                    >
-                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                      Tarik
+                      <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      Mutasi Dana
                     </Button>
                     <Button
                       type="button"
@@ -365,7 +370,7 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
                       onClick={() => setHistoryGoal(goal)}
                     >
                       <History className="h-3.5 w-3.5" aria-hidden="true" />
-                      {goal.contribution_count}
+                      Riwayat ({goal.contribution_count})
                     </Button>
                   </div>
                 </CardContent>
@@ -502,9 +507,7 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
       <Dialog open={Boolean(contribGoal)} onOpenChange={(open) => !open && setContribGoal(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {contribType === "deposit" ? "Tambah Dana Tabungan" : "Tarik Dana Tabungan"}
-            </DialogTitle>
+            <DialogTitle>Mutasi Dana Tabungan</DialogTitle>
             <DialogDescription>
               {contribGoal?.name} &middot; Terkumpul saat ini{" "}
               {contribGoal ? formatIDR(contribGoal.current_amount) : ""}
@@ -512,6 +515,42 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
           </DialogHeader>
 
           <form onSubmit={handleContributionSubmit} className="space-y-4">
+            <div>
+              <Label>Jenis Mutasi</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  aria-pressed={contribType === "deposit"}
+                  onClick={() => setContribType("deposit")}
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                    contribType === "deposit"
+                      ? "bg-[var(--primary)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                  }`}
+                >
+                  Setoran
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={contribType === "withdraw"}
+                  disabled={(contribGoal?.current_amount ?? 0) <= 0}
+                  onClick={() => setContribType("withdraw")}
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    contribType === "withdraw"
+                      ? "bg-[var(--danger)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                  }`}
+                >
+                  Penarikan
+                </button>
+              </div>
+              {(contribGoal?.current_amount ?? 0) <= 0 ? (
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  Penarikan tersedia setelah ada dana yang terkumpul pada target ini.
+                </p>
+              ) : null}
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="contrib-amount">Nominal (IDR)</Label>
@@ -570,8 +609,8 @@ export function SavingsManager({ summary }: { summary: SavingsSummary }) {
                 {isPending
                   ? "Menyimpan..."
                   : contribType === "deposit"
-                    ? "Tambah Dana"
-                    : "Catat Penarikan"}
+                    ? "Simpan Setoran"
+                    : "Simpan Penarikan"}
               </Button>
             </div>
           </form>

@@ -46,9 +46,14 @@ import { EmptyState } from "@/components/ui/skeleton";
 interface BudgetsManagerProps {
   summary: MonthlyBudgetSummary;
   expenseCategories: CategoryRow[];
+  autoOpenNew?: boolean;
 }
 
-export function BudgetsManager({ summary, expenseCategories }: BudgetsManagerProps) {
+export function BudgetsManager({
+  summary,
+  expenseCategories,
+  autoOpenNew = false,
+}: BudgetsManagerProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<BudgetWithProgress | null>(null);
@@ -60,9 +65,24 @@ export function BudgetsManager({ summary, expenseCategories }: BudgetsManagerPro
   const availableCategories = expenseCategories.filter(
     (c) => !c.is_archived && (!budgetedIds.has(c.id) || editing?.category_id === c.id)
   );
+  const remainingUnbudgetedCount = expenseCategories.filter(
+    (c) => !c.is_archived && !budgetedIds.has(c.id)
+  ).length;
 
   const overallPercent =
     summary.totalBudget > 0 ? Math.round((summary.totalSpent / summary.totalBudget) * 100) : 0;
+
+  const handledAutoOpenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoOpenNew || handledAutoOpenRef.current) return;
+    handledAutoOpenRef.current = true;
+    if (remainingUnbudgetedCount > 0) {
+      setEditing(null);
+      setFeedback(null);
+      setDialogOpen(true);
+    }
+    router.replace(`/budgets?month=${summary.month}`, { scroll: false });
+  }, [autoOpenNew, remainingUnbudgetedCount, router, summary.month]);
 
   const openCreate = () => {
     setEditing(null);
@@ -132,19 +152,27 @@ export function BudgetsManager({ summary, expenseCategories }: BudgetsManagerPro
               className="w-44"
             />
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={isPending}
-            onClick={handleCopyPrevious}
-          >
-            <Copy className="h-4 w-4" aria-hidden="true" />
-            Salin Bulan Lalu
-          </Button>
-          <Button type="button" onClick={openCreate} disabled={availableCategories.length === 0}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Tambah Anggaran
-          </Button>
+          {summary.budgets.length > 0 && remainingUnbudgetedCount > 0 ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isPending}
+              onClick={handleCopyPrevious}
+            >
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              Salin Bulan Lalu
+            </Button>
+          ) : null}
+          {summary.budgets.length > 0 ? (
+            <Button
+              type="button"
+              onClick={openCreate}
+              disabled={remainingUnbudgetedCount === 0}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Tambah Anggaran
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -249,9 +277,13 @@ export function BudgetsManager({ summary, expenseCategories }: BudgetsManagerPro
                 <Copy className="h-4 w-4" aria-hidden="true" />
                 Salin Bulan Lalu
               </Button>
-              <Button type="button" onClick={openCreate} disabled={availableCategories.length === 0}>
+              <Button
+                type="button"
+                onClick={openCreate}
+                disabled={remainingUnbudgetedCount === 0}
+              >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Buat Anggaran
+                Tambah Anggaran
               </Button>
             </div>
           }

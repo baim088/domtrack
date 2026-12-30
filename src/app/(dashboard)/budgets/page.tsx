@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 interface BudgetsPageProps {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string; new?: string }>;
 }
 
 export default async function BudgetsPage({ searchParams }: BudgetsPageProps) {
@@ -24,5 +24,11 @@ export default async function BudgetsPage({ searchParams }: BudgetsPageProps) {
 
   const expenseCategories = categories.filter((c) => c.type === "expense");
 
-  return <BudgetsManager summary={summary} expenseCategories={expenseCategories} />;
+  return (
+    <BudgetsManager
+      summary={summary}
+      expenseCategories={expenseCategories}
+      autoOpenNew={params.new === "1"}
+    />
+  );
 }
