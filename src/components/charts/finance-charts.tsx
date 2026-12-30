@@ -46,14 +46,14 @@ interface CustomTooltipProps {
 function BrutalistBarTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="border-2 border-black bg-white p-3 text-xs shadow-[3px_3px_0_#000]">
-      <p className="mb-1.5 border-b border-black pb-1 font-bold uppercase">{label}</p>
+    <div className="border-2 border-[var(--border-ink)] bg-[var(--surface)] p-3 text-xs text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]">
+      <p className="mb-1.5 border-b border-[var(--border-ink)] pb-1 font-bold uppercase">{label}</p>
       <div className="space-y-1">
         {payload.map((entry, idx) => (
           <div key={idx} className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 font-semibold">
               <span
-                className="inline-block h-2.5 w-2.5 border border-black"
+                className="inline-block h-2.5 w-2.5 border border-[var(--border-ink)]"
                 style={{ backgroundColor: entry.color }}
               />
               {entry.name}
@@ -70,7 +70,7 @@ function BrutalistPieTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="border-2 border-black bg-white p-2.5 text-xs shadow-[3px_3px_0_#000]">
+    <div className="border-2 border-[var(--border-ink)] bg-[var(--surface)] p-2.5 text-xs text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]">
       <p className="font-bold">{item.name}</p>
       <p className="font-money mt-0.5 font-extrabold">{formatIDR(Number(item.value ?? 0))}</p>
     </div>
@@ -101,26 +101,26 @@ export function IncomeExpenseBarChart({
     <div className="w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#d4d2c7" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: "#000000", fontWeight: 600 }}
-            axisLine={{ stroke: "#000000", strokeWidth: 2 }}
-            tickLine={{ stroke: "#000000" }}
+            tick={{ fontSize: 11, fill: "var(--ink)", fontWeight: 600 }}
+            axisLine={{ stroke: "var(--border-ink)", strokeWidth: 2 }}
+            tickLine={{ stroke: "var(--border-ink)" }}
           />
           <YAxis
             tickFormatter={(v) => formatCompactIDR(Number(v))}
-            tick={{ fontSize: 11, fill: "#000000", fontFamily: "var(--font-mono)" }}
-            axisLine={{ stroke: "#000000", strokeWidth: 2 }}
-            tickLine={{ stroke: "#000000" }}
+            tick={{ fontSize: 11, fill: "var(--ink)", fontFamily: "var(--font-mono)" }}
+            axisLine={{ stroke: "var(--border-ink)", strokeWidth: 2 }}
+            tickLine={{ stroke: "var(--border-ink)" }}
             width={68}
           />
-          <Tooltip content={<BrutalistBarTooltip />} cursor={{ fill: "rgba(0,0,0,0.06)" }} />
+          <Tooltip content={<BrutalistBarTooltip />} cursor={{ fill: "var(--chart-cursor)" }} />
           <Bar
             dataKey="income"
             name="Pemasukan"
             fill="#8CD1B3"
-            stroke="#111111"
+            stroke="#171717"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
           />
@@ -128,7 +128,7 @@ export function IncomeExpenseBarChart({
             dataKey="expense"
             name="Pengeluaran"
             fill="#F29A82"
-            stroke="#111111"
+            stroke="#171717"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
           />
@@ -174,7 +174,7 @@ export function ExpenseCategoryChart({
               cy="50%"
               innerRadius={compact ? 38 : 44}
               outerRadius={compact ? 70 : 82}
-              stroke="#000000"
+              stroke="var(--border-ink)"
               strokeWidth={2}
             >
               {items.map((item) => (
@@ -192,7 +192,7 @@ export function ExpenseCategoryChart({
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="flex min-w-0 items-center gap-2 font-bold">
                 <span
-                  className="inline-block h-3 w-3 shrink-0 border-2 border-black"
+                  className="inline-block h-3 w-3 shrink-0 border-2 border-[var(--border-ink)]"
                   style={{ backgroundColor: item.color }}
                 />
                 <span className="truncate">{item.name}</span>
@@ -202,9 +202,9 @@ export function ExpenseCategoryChart({
                 <span className="text-[var(--ink-muted)]">({item.percentage.toFixed(0)}%)</span>
               </span>
             </div>
-            <div className="h-2 w-full border border-black bg-[var(--surface-subtle)]">
+            <div className="h-2 w-full border border-[var(--border-ink)] bg-[var(--surface-subtle)]">
               <div
-                className="h-full border-r border-black"
+                className="h-full border-r border-[var(--border-ink)]"
                 style={{
                   width: `${Math.min(100, Math.max(2, item.percentage))}%`,
                   backgroundColor: item.color,

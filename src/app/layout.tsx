@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
     "Catat pemasukan, pengeluaran, sumber dana, transfer antar-akun, dan laporan keuangan pribadi dalam satu tempat.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("domtrack-theme");var r=t==="dark"?"dark":t==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):"light";document.documentElement.dataset.theme=r;}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -18,6 +21,7 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -30,7 +34,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-[100dvh] bg-[var(--canvas)] text-[var(--ink)] antialiased"
       >
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

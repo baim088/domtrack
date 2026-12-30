@@ -39,7 +39,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Tutup dialog"
-        className="absolute right-3 top-3 inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]"
+        className="absolute right-3 top-3 inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary)] hover:text-[var(--primary-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </DialogPrimitive.Close>

@@ -34,8 +34,8 @@ export function DomTrackMark({ className }: DomTrackMarkProps) {
       </g>
 
       <g className="transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-        <path d="M 121 16 L 127 5" stroke="#111111" strokeWidth="6" strokeLinecap="round" />
-        <path d="M 128 22 L 139 15" stroke="#111111" strokeWidth="6" strokeLinecap="round" />
+        <path d="M 121 16 L 127 5" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
+        <path d="M 128 22 L 139 15" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
       </g>
     </svg>
   );

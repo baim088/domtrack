@@ -39,6 +39,9 @@
   --expense-text: #b53d2a;
   --info-text: #1f5e8c;
   --focus-ring: #1f5e8c;
+  --chart-grid: #d4d2c7;
+  --chart-cursor: rgba(23, 23, 23, 0.06);
+  --skeleton-mid: #e6e2d7;
 
   --radius-none: 0px;
   --shadow-sm: 2px 2px 0 var(--shadow-ink);
@@ -50,6 +53,66 @@
   --z-overlay: 200;
   --z-modal: 300;
   --z-toast: 500;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #141413;
+  --surface: #1e1e1c;
+  --surface-subtle: #282724;
+  --ink: #f4f1ea;
+  --ink-muted: #b5b0a4;
+  --border-ink: #e5e0d5;
+  --shadow-ink: #4a463d;
+
+  --primary: #f5d84b;
+  --primary-hover: #e7c834;
+  --primary-soft: #3a3317;
+  --primary-ink: #171717;
+
+  --danger: #f29a82;
+  --danger-hover: #e7866c;
+  --danger-soft: #3a1f19;
+  --danger-ink: #171717;
+
+  --info: #8ec5e8;
+  --info-hover: #78b5dc;
+  --info-soft: #172d3d;
+  --info-ink: #171717;
+
+  --success: #8cd1b3;
+  --success-hover: #78c3a3;
+  --success-soft: #173327;
+  --success-ink: #171717;
+
+  --warning: #f3c86b;
+  --warning-soft: #383016;
+
+  --income-text: #8cd1b3;
+  --expense-text: #f59c85;
+  --info-text: #8ec5e8;
+  --focus-ring: #f5d84b;
+  --chart-grid: #383630;
+  --chart-cursor: rgba(244, 241, 234, 0.08);
+  --skeleton-mid: #34322d;
+}
+
+/* Safety bridge for legacy light-only utility classes when Dark Mode is active */
+html[data-theme="dark"] .bg-white {
+  background-color: var(--surface) !important;
+}
+
+html[data-theme="dark"] .text-black {
+  color: var(--ink) !important;
+}
+
+html[data-theme="dark"] .border-black {
+  border-color: var(--border-ink) !important;
+}
+
+html[data-theme="dark"] .divide-black > :not(:last-child) {
+  border-color: var(--border-ink) !important;
 }
 
 @theme inline {
@@ -203,7 +266,7 @@ h3,
   background: linear-gradient(
     90deg,
     var(--surface-subtle) 25%,
-    #e6e2d7 50%,
+    var(--skeleton-mid) 50%,
     var(--surface-subtle) 75%
   );
   background-size: 200% 100%;
