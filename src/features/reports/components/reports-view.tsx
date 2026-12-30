@@ -11,10 +11,13 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  FileSpreadsheet,
+  FileText,
   Plus,
   ReceiptText,
 } from "lucide-react";
 import type { ReportData, ReportPeriod } from "@/features/reports/queries";
+import { exportReportToExcel, exportReportToPDF } from "@/features/reports/export";
 import { formatIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import {
@@ -91,18 +94,43 @@ export function ReportsView({ report }: { report: ReportData }) {
 
   return (
     <div className="space-y-6 nb-enter">
-      <header>
-        <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Financial Reports &middot; {report.rangeLabel}
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Laporan Keuangan</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-[var(--ink-muted)]">
-          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Ringkasan arus kas untuk <strong className="text-[var(--ink)]">{report.rangeLabel}</strong>{" "}
-            ({report.transactionCount} transaksi). Transfer antar-akun dikecualikan.
-          </span>
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            Financial Reports &middot; {report.rangeLabel}
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Laporan Keuangan</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-[var(--ink-muted)]">
+            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Ringkasan arus kas untuk{" "}
+              <strong className="text-[var(--ink)]">{report.rangeLabel}</strong> (
+              {report.transactionCount} transaksi). Transfer antar-akun dikecualikan.
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={report.transactionCount === 0}
+            onClick={() => exportReportToExcel(report)}
+          >
+            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+            Ekspor Excel
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={report.transactionCount === 0}
+            onClick={() => exportReportToPDF(report)}
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            Ekspor PDF
+          </Button>
+        </div>
       </header>
 
       <Card elevation="flat">

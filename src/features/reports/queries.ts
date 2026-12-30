@@ -7,6 +7,17 @@ import type {
 
 export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
+export interface ReportTransactionItem {
+  id: string;
+  transaction_date: string;
+  title: string;
+  type: "income" | "expense";
+  amount: number;
+  category_name: string;
+  account_name: string;
+  note: string | null;
+}
+
 export interface ReportData {
   period: ReportPeriod;
   anchorDate: string;
@@ -27,6 +38,7 @@ export interface ReportData {
   series: CashflowPoint[];
   expenseByCategory: CategoryBreakdownItem[];
   incomeByCategory: CategoryBreakdownItem[];
+  transactions: ReportTransactionItem[];
 }
 
 function toISO(d: Date): string {
@@ -175,9 +187,13 @@ export async function getFinancialReport(
   const [{ data, error }, { data: prevData, error: prevError }] = await Promise.all([
     supabase
       .from("transactions")
-      .select("id, type, amount, transaction_date, category:categories(id, name, icon, color)")
+      .select(
+        "id, type, amount, transaction_date, title, note, account:accounts(name), category:categories(id, name, icon, color)"
+      )
       .gte("transaction_date", win.startDate)
-      .lte("transaction_date", win.endDate),
+      .lte("transaction_date", win.endDate)
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false }),
     supabase
       .from("transactions")
       .select("type, amount")
@@ -273,6 +289,21 @@ export async function getFinancialReport(
         percentage: denom > 0 ? (item.total / denom) * 100 : 0,
       }));
 
+  const transactions: ReportTransactionItem[] = (data ?? []).map((row) => {
+    const cat = row.category as unknown as { name: string } | null;
+    const acc = row.account as unknown as { name: string } | null;
+    return {
+      id: row.id,
+      transaction_date: String(row.transaction_date).slice(0, 10),
+      title: row.title,
+      type: row.type as "income" | "expense",
+      amount: toNumber(row.amount),
+      category_name: cat?.name ?? "Lainnya",
+      account_name: acc?.name ?? "Dompet",
+      note: row.note ?? null,
+    };
+  });
+
   return {
     period,
     anchorDate,
@@ -293,5 +324,6 @@ export async function getFinancialReport(
     series: [...seriesMap.values()],
     expenseByCategory: toBreakdown(expenseMap, totalExpense),
     incomeByCategory: toBreakdown(incomeMap, totalIncome),
+    transactions,
   };
 }
