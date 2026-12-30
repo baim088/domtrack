@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -6,17 +9,76 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, hasError, ...props }, ref) => {
+  ({ className, type, hasError, disabled, ...props }, ref) => {
+    const innerRef = React.useRef<HTMLInputElement | null>(null);
+
+    const setRefs = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        innerRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
+
+    const isPickerInput = type === "date" || type === "month";
+
+    const openNativePicker = () => {
+      const el = innerRef.current;
+      if (!el || disabled) return;
+      el.focus();
+      if (typeof el.showPicker === "function") {
+        try {
+          el.showPicker();
+        } catch {
+          // Fallback: focusing the input still lets the user edit or open the picker
+        }
+      }
+    };
+
+    if (isPickerInput) {
+      return (
+        <div className={cn("relative w-full", className)}>
+          <input
+            ref={setRefs}
+            type={type}
+            disabled={disabled}
+            suppressHydrationWarning
+            className={cn(
+              "block min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] py-2 pl-3 pr-10 text-base leading-[24px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:not-disabled:shadow-[2px_2px_0_var(--shadow-ink)] focus:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60 sm:text-sm",
+              hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]"
+            )}
+            {...props}
+          />
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            suppressHydrationWarning
+            aria-label={type === "month" ? "Pilih periode bulan" : "Pilih tanggal"}
+            onClick={openNativePicker}
+            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--warning-soft)] disabled:pointer-events-none disabled:opacity-50"
+          >
+            <Calendar className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      );
+    }
+
     return (
       <input
         type={type}
+        disabled={disabled}
         suppressHydrationWarning
         className={cn(
           "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:not-disabled:shadow-[2px_2px_0_var(--shadow-ink)] focus:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
           hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
           className
         )}
-        ref={ref}
+        ref={setRefs}
         {...props}
       />
     );
@@ -50,7 +112,10 @@ const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLL
   ({ className, ...props }, ref) => (
     <label
       ref={ref}
-      className={cn("block text-xs font-bold uppercase tracking-[0.06em] text-[var(--ink)] mb-1.5", className)}
+      className={cn(
+        "block text-xs font-bold uppercase tracking-[0.06em] text-[var(--ink)] mb-1.5",
+        className
+      )}
       {...props}
     />
   )

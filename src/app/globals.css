@@ -146,6 +146,17 @@ body {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+input[type="date"]::-webkit-inner-spin-button,
+input[type="month"]::-webkit-inner-spin-button {
+  display: none;
+}
+
 h1,
 h2,
 h3,
