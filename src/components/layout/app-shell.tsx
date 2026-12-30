@@ -41,10 +41,18 @@ interface AppShellProps {
 export function AppShell({ userName, userEmail, children }: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [isLoggingOut, startLogout] = React.useTransition();
+  const mobileMenuTriggerRef = React.useRef<HTMLButtonElement>(null);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const handleLogout = () => {
+    startLogout(async () => {
+      await logoutAction();
+    });
   };
 
   return (
@@ -86,7 +94,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm transition-[transform,box-shadow,background-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]",
+                  "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm transition-[transform,box-shadow,background-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                   active
                     ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
                     : "border-transparent font-medium text-[var(--ink)] hover:border-[var(--border-ink)] hover:bg-[var(--surface-subtle)]"
@@ -104,12 +112,17 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
             <p className="truncate text-sm font-bold text-[var(--ink)]">{userName}</p>
             <p className="truncate font-mono text-xs text-[var(--ink-muted)]">{userEmail}</p>
           </div>
-          <form action={logoutAction}>
-            <Button type="submit" variant="secondary" size="sm" className="w-full justify-center">
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Keluar
-            </Button>
-          </form>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={isLoggingOut}
+            onClick={handleLogout}
+            className="w-full justify-center"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {isLoggingOut ? "Keluar..." : "Keluar"}
+          </Button>
         </div>
       </aside>
 
@@ -117,7 +130,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
         <Link href="/" className="flex min-h-[44px] items-center gap-2">
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--primary)] font-mono text-sm font-bold shadow-[2px_2px_0_#000]"
+            className="flex h-8 w-8 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] font-mono text-sm font-bold shadow-[2px_2px_0_var(--shadow-ink)]"
           >
             DT
           </span>
@@ -126,25 +139,29 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
           </span>
         </Link>
 
-        <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-          <DialogPrimitive.Trigger asChild>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-              aria-expanded={mobileOpen}
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-              Menu
-            </Button>
-          </DialogPrimitive.Trigger>
+        <Button
+          ref={mobileMenuTriggerRef}
+          type="button"
+          variant="secondary"
+          size="sm"
+          aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen(true)}
+        >
+          <Menu className="h-4 w-4" aria-hidden="true" />
+          Menu
+        </Button>
 
+        <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="fixed inset-0 z-[200] bg-black/50 md:hidden" />
             <DialogPrimitive.Content
               aria-label="Menu navigasi mobile"
-              className="fixed inset-y-0 left-0 z-[300] flex w-72 max-w-[85vw] flex-col border-r-[3px] border-black bg-[var(--surface)] focus:outline-none md:hidden"
+              onCloseAutoFocus={(event) => {
+                event.preventDefault();
+                mobileMenuTriggerRef.current?.focus();
+              }}
+              className="fixed inset-y-0 left-0 z-[300] flex w-72 max-w-[85vw] flex-col border-r-[3px] border-[var(--border-ink)] bg-[var(--surface)] focus:outline-none md:hidden"
             >
               <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3">
                 <DialogPrimitive.Title className="font-display text-base font-bold uppercase tracking-[0.04em]">
@@ -168,10 +185,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]",
+                        "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                         active
-                          ? "font-display border-black bg-[var(--primary)] font-bold shadow-[3px_3px_0_#000]"
-                          : "border-transparent font-medium hover:border-black hover:bg-[var(--surface-subtle)]"
+                          ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold shadow-[3px_3px_0_var(--shadow-ink)]"
+                          : "border-transparent font-medium hover:border-[var(--border-ink)] hover:bg-[var(--surface-subtle)]"
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -180,15 +197,20 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                   );
                 })}
               </nav>
-              <div className="border-t-2 border-black bg-[var(--canvas)] p-4">
+              <div className="border-t-2 border-[var(--border-ink)] bg-[var(--canvas)] p-4">
                 <p className="truncate text-sm font-bold">{userName}</p>
                 <p className="mb-3 truncate font-mono text-xs text-[var(--ink-muted)]">{userEmail}</p>
-                <form action={logoutAction}>
-                  <Button type="submit" variant="secondary" size="sm" className="w-full">
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    Keluar
-                  </Button>
-                </form>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isLoggingOut}
+                  onClick={handleLogout}
+                  className="w-full"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  {isLoggingOut ? "Keluar..." : "Keluar"}
+                </Button>
               </div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
