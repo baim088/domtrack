@@ -44,29 +44,6 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 );
 Textarea.displayName = "Textarea";
 
-export interface NativeSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  hasError?: boolean;
-}
-
-const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProps>(
-  ({ className, hasError, children, ...props }, ref) => {
-    return (
-      <select
-        ref={ref}
-        className={cn(
-          "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm font-medium text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
-          hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </select>
-    );
-  }
-);
-NativeSelect.displayName = "NativeSelect";
-
 const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
   ({ className, ...props }, ref) => (
     <label
@@ -87,4 +64,4 @@ function FieldError({ message }: { message?: string | null }) {
   );
 }
 
-export { Input, Textarea, NativeSelect, Label, FieldError };
+export { Input, Textarea, Label, FieldError };
