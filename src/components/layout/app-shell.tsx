@@ -122,10 +122,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm transition-[transform,box-shadow,background-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                  "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                   active
                     ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                    : "border-transparent font-medium text-[var(--ink)] hover:border-[var(--border-ink)] hover:bg-[var(--surface-subtle)]"
+                    : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -226,10 +226,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                        "flex min-h-[44px] items-center gap-3 border-2 px-3.5 py-2.5 text-sm transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                         active
                           ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold shadow-[3px_3px_0_var(--shadow-ink)]"
-                          : "border-transparent font-medium hover:border-[var(--border-ink)] hover:bg-[var(--surface-subtle)]"
+                          : "border-transparent font-medium hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -268,10 +268,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
             aria-label={`Buka profil ${userName}`}
             aria-current={isProfileActive ? "page" : undefined}
             className={cn(
-              "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-200 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--shadow-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+              "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
               isProfileActive
                 ? "bg-[var(--warning)]"
-                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+                : "bg-[var(--primary)] hover:bg-[var(--warning)]"
             )}
           >
             {initials}
