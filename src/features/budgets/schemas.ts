@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 export const budgetSchema = z.object({
-  category_id: z.string().uuid("Pilih kategori pengeluaran."),
+  category_id: z.string().uuid("Pilih kategori pengeluaran terlebih dulu."),
   period_month: z
     .string()
-    .regex(/^\d{4}-\d{2}$/, "Format periode bulan harus YYYY-MM."),
+    .regex(/^\d{4}-\d{2}$/, "Periode bulan belum dipilih."),
   amount: z.coerce
     .number({ message: "Batas anggaran harus berupa angka." })
-    .positive("Batas anggaran harus lebih dari 0.")
+    .positive("Batas anggaran harus lebih dari Rp0.")
     .max(999999999999, "Nominal anggaran terlalu besar."),
   warning_threshold: z.coerce
     .number({ message: "Ambang peringatan harus berupa angka." })

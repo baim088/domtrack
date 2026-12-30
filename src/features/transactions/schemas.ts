@@ -15,15 +15,15 @@ export const transactionSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Judul transaksi wajib diisi.")
-    .max(120, "Judul transaksi maksimal 120 karakter."),
+    .min(1, "Nama transaksi belum diisi.")
+    .max(120, "Nama transaksi maksimal 120 karakter."),
   amount: z.coerce
     .number({ message: "Nominal harus berupa angka." })
-    .positive("Nominal transaksi harus lebih dari 0.")
+    .positive("Jumlah uang harus lebih dari Rp0.")
     .max(999999999999, "Nominal terlalu besar."),
-  account_id: z.string().uuid("Pilih akun sumber dana."),
+  account_id: z.string().uuid("Pilih dompet terlebih dulu."),
   category_id: z.string().uuid("Pilih kategori transaksi."),
-  transaction_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid."),
+  transaction_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal transaksi belum dipilih."),
   note: z.string().trim().max(500, "Catatan maksimal 500 karakter.").optional().nullable(),
 });
 
