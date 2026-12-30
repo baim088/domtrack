@@ -7,12 +7,14 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   ArrowLeftRight,
   BarChart3,
+  CalendarDays,
   LayoutDashboard,
   LogOut,
   Menu,
   PieChart,
   PiggyBank,
   ReceiptText,
+  Repeat,
   Tags,
   Wallet,
   X,
@@ -24,6 +26,8 @@ import { Button } from "@/components/ui/button";
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transaksi", icon: ReceiptText },
+  { href: "/recurring", label: "Berulang", icon: Repeat },
+  { href: "/calendar", label: "Kalender", icon: CalendarDays },
   { href: "/budgets", label: "Anggaran", icon: PieChart },
   { href: "/savings", label: "Tabungan", icon: PiggyBank },
   { href: "/accounts", label: "Akun & Dompet", icon: Wallet },
