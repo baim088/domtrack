@@ -217,7 +217,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
         </Card>
         <Card elevation="flat">
           <CardContent className="p-4">
-            <Badge variant="warning">Aktivitas &amp; Jadwal</Badge>
+            <Badge variant="warning">Total Aktivitas</Badge>
             <p className="font-money mt-2.5 text-2xl font-extrabold text-[var(--ink)]">
               {data.totalEvents}{" "}
               <span className="text-sm font-bold text-[var(--ink-muted)]">aktivitas</span>

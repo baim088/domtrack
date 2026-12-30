@@ -385,7 +385,7 @@ export function BudgetsManager({
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <p className="text-[var(--ink-muted)]">Terpakai / Batas</p>
+                      <p className="text-[var(--ink-muted)]">Pemakaian</p>
                       <p className="font-money mt-0.5 font-bold text-[var(--ink)]">
                         {formatIDR(budget.spent_amount)} / {formatIDR(budget.amount)}
                       </p>

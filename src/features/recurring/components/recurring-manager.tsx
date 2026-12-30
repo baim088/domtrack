@@ -251,7 +251,7 @@ export function RecurringManager({
 
         <Card>
           <CardContent className="p-5">
-            <Badge variant="income">Estimasi Masuk / Bulan</Badge>
+            <Badge variant="income">Estimasi Masuk Bulanan</Badge>
             <p className="font-money mt-3 text-2xl font-extrabold text-[var(--income-text)]">
               +{formatIDR(summary.monthlyEstimatedIncome)}
             </p>
@@ -263,7 +263,7 @@ export function RecurringManager({
 
         <Card>
           <CardContent className="p-5">
-            <Badge variant="expense">Estimasi Keluar / Bulan</Badge>
+            <Badge variant="expense">Estimasi Keluar Bulanan</Badge>
             <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
               -{formatIDR(summary.monthlyEstimatedExpense)}
             </p>

@@ -341,7 +341,7 @@ export function TransactionsManager({
           <form onSubmit={handleSearchSubmit} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-12">
               <div className="sm:col-span-8">
-                <Label htmlFor="filter-search">Cari Nama / Catatan</Label>
+                <Label htmlFor="filter-search">Pencarian</Label>
                 <div className="relative">
                   <Search
                     aria-hidden="true"
@@ -840,7 +840,7 @@ export function TransactionsManager({
             </div>
 
             <div>
-              <Label htmlFor="tx-receipt">Bukti Transaksi / Struk (Opsional, maks. 5 MB)</Label>
+              <Label htmlFor="tx-receipt">Lampiran Struk (Opsional)</Label>
               <Input
                 id="tx-receipt"
                 name="receipt"
@@ -850,7 +850,7 @@ export function TransactionsManager({
                 hasError={Boolean(feedback?.fieldErrors?.receipt)}
               />
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Format: JPG, PNG, WebP, atau PDF. Disimpan privat di Supabase Storage.
+                Format: JPG, PNG, WebP, atau PDF (maks. 5 MB). Disimpan privat di Supabase Storage.
               </p>
               <FieldError message={feedback?.fieldErrors?.receipt?.[0]} />
 
