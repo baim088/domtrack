@@ -1,5 +1,6 @@
 export type AccountType = "cash" | "bank" | "e_wallet";
 export type TransactionType = "income" | "expense";
+export type ContributionType = "deposit" | "withdraw";
 
 export type ProfileRow = {
   id: string;
@@ -80,6 +81,58 @@ export type TransferRow = {
 export type TransferWithAccounts = TransferRow & {
   from_account: Pick<AccountRow, "id" | "name" | "type" | "icon" | "color"> | null;
   to_account: Pick<AccountRow, "id" | "name" | "type" | "icon" | "color"> | null;
+};
+
+export type BudgetRow = {
+  id: string;
+  user_id: string;
+  category_id: string;
+  period_month: string;
+  amount: number;
+  warning_threshold: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BudgetWithProgress = BudgetRow & {
+  category: Pick<CategoryRow, "id" | "name" | "icon" | "color" | "is_archived"> | null;
+  spent_amount: number;
+  remaining_amount: number;
+  percentage: number;
+  status: "safe" | "warning" | "exceeded";
+};
+
+export type SavingsGoalRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  target_amount: number;
+  target_date: string | null;
+  icon: string;
+  color: string;
+  note: string | null;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SavingsGoalProgressRow = SavingsGoalRow & {
+  total_deposit: number;
+  total_withdraw: number;
+  current_amount: number;
+  remaining_amount: number;
+  contribution_count: number;
+};
+
+export type SavingsContributionRow = {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  type: ContributionType;
+  amount: number;
+  contribution_date: string;
+  note: string | null;
+  created_at: string;
 };
 
 export type Database = {
@@ -218,10 +271,91 @@ export type Database = {
           },
         ];
       };
+      budgets: {
+        Row: BudgetRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          category_id: string;
+          period_month: string;
+          amount: number;
+          warning_threshold?: number;
+        };
+        Update: {
+          category_id?: string;
+          period_month?: string;
+          amount?: number;
+          warning_threshold?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      savings_goals: {
+        Row: SavingsGoalRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          target_amount: number;
+          target_date?: string | null;
+          icon?: string;
+          color?: string;
+          note?: string | null;
+          is_archived?: boolean;
+        };
+        Update: {
+          name?: string;
+          target_amount?: number;
+          target_date?: string | null;
+          icon?: string;
+          color?: string;
+          note?: string | null;
+          is_archived?: boolean;
+        };
+        Relationships: [];
+      };
+      savings_contributions: {
+        Row: SavingsContributionRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          goal_id: string;
+          type: ContributionType;
+          amount: number;
+          contribution_date?: string;
+          note?: string | null;
+        };
+        Update: {
+          type?: ContributionType;
+          amount?: number;
+          contribution_date?: string;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "savings_contributions_goal_id_fkey";
+            columns: ["goal_id"];
+            isOneToOne: false;
+            referencedRelation: "savings_goals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       account_balances: {
         Row: AccountBalanceRow;
+        Relationships: [];
+      };
+      savings_goal_progress: {
+        Row: SavingsGoalProgressRow;
         Relationships: [];
       };
     };
