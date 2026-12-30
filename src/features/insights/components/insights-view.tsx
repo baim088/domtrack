@@ -290,8 +290,8 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
             </section>
           ) : null}
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            <Card className="lg:col-span-7">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
               <CardHeader>
                 <CardTitle>Perubahan per Kategori</CardTitle>
                 <CardDescription>
@@ -363,7 +363,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
               </CardContent>
             </Card>
 
-            <Card className="lg:col-span-5">
+            <Card>
               <CardHeader>
                 <CardTitle>Kebiasaan Transaksi</CardTitle>
                 <CardDescription>
