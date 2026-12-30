@@ -1,0 +1,354 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  Check,
+  CheckCheck,
+  CheckCircle2,
+  HandCoins,
+  PieChart,
+  PiggyBank,
+  RefreshCw,
+  Repeat,
+  Settings,
+  Trash2,
+} from "lucide-react";
+import type { NotificationKind, NotificationRow } from "@/types/database.types";
+import type { ActionResult } from "@/features/accounts/actions";
+import type { NotificationsSummary } from "@/features/notifications/queries";
+import {
+  deleteNotificationAction,
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
+  refreshNotificationsAction,
+} from "@/features/notifications/actions";
+import { formatDateID } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/skeleton";
+
+type NotificationFilter = "all" | "unread" | "budget" | "schedule" | "savings";
+
+function getKindMeta(kind: NotificationKind) {
+  switch (kind) {
+    case "budget_exceeded":
+      return { label: "Anggaran", variant: "expense" as const, icon: AlertTriangle };
+    case "budget_warning":
+      return { label: "Anggaran", variant: "warning" as const, icon: PieChart };
+    case "recurring_due":
+      return { label: "Rutin", variant: "info" as const, icon: Repeat };
+    case "debt_overdue":
+      return { label: "Jatuh Tempo", variant: "expense" as const, icon: HandCoins };
+    case "debt_due":
+      return { label: "Jatuh Tempo", variant: "warning" as const, icon: HandCoins };
+    case "saving_goal_completed":
+      return { label: "Tabungan", variant: "income" as const, icon: CheckCircle2 };
+    case "saving_goal_reminder":
+    default:
+      return { label: "Tabungan", variant: "primary" as const, icon: PiggyBank };
+  }
+}
+
+export function NotificationsManager({ summary }: { summary: NotificationsSummary }) {
+  const [filter, setFilter] = React.useState<NotificationFilter>("all");
+  const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
+  const [isPending, startTransition] = React.useTransition();
+
+  const filteredItems = summary.items.filter((item) => {
+    if (filter === "unread") return !item.is_read;
+    if (filter === "budget") {
+      return item.kind === "budget_warning" || item.kind === "budget_exceeded";
+    }
+    if (filter === "schedule") {
+      return (
+        item.kind === "recurring_due" ||
+        item.kind === "debt_due" ||
+        item.kind === "debt_overdue"
+      );
+    }
+    if (filter === "savings") {
+      return (
+        item.kind === "saving_goal_reminder" || item.kind === "saving_goal_completed"
+      );
+    }
+    return true;
+  });
+
+  const handleRefresh = () => {
+    startTransition(async () => {
+      const res = await refreshNotificationsAction();
+      setFeedback(res);
+    });
+  };
+
+  const handleMarkAllRead = () => {
+    startTransition(async () => {
+      const res = await markAllNotificationsReadAction();
+      setFeedback(res);
+    });
+  };
+
+  const handleToggleRead = (item: NotificationRow) => {
+    if (summary.migrationMissing) return;
+    startTransition(async () => {
+      const res = await markNotificationReadAction(item.id, !item.is_read);
+      setFeedback(res);
+    });
+  };
+
+  const handleDelete = (item: NotificationRow) => {
+    if (summary.migrationMissing) return;
+    startTransition(async () => {
+      const res = await deleteNotificationAction(item.id);
+      setFeedback(res);
+    });
+  };
+
+  return (
+    <div className="space-y-6 nb-enter">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            Pengingat Keuangan
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Notifikasi</h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Pantau pengingat batas anggaran, transaksi rutin, jatuh tempo utang, dan target
+            tabunganmu di sini.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" disabled={isPending} onClick={handleRefresh}>
+            <RefreshCw className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} aria-hidden="true" />
+            Periksa Pengingat
+          </Button>
+          {summary.unreadCount > 0 && !summary.migrationMissing ? (
+            <Button type="button" disabled={isPending} onClick={handleMarkAllRead}>
+              <CheckCheck className="h-4 w-4" aria-hidden="true" />
+              Tandai Semua Dibaca
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {summary.migrationMissing ? (
+        <div
+          role="alert"
+          className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm"
+        >
+          <p className="font-bold">Tabel Phase 3 belum tersedia di database.</p>
+          <p className="mt-1 text-[var(--ink-muted)]">
+            Jalankan file{" "}
+            <code className="font-mono font-bold">
+              supabase/migrations/0005_phase3_notifications_preferences.sql
+            </code>{" "}
+            di Supabase SQL Editor supaya status baca dan riwayat notifikasi bisa tersimpan.
+          </p>
+        </div>
+      ) : null}
+
+      {feedback?.success ? (
+        <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
+          {feedback.success}
+        </div>
+      ) : null}
+      {feedback?.error ? (
+        <div
+          role="alert"
+          className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold"
+        >
+          {feedback.error}
+        </div>
+      ) : null}
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant={summary.unreadCount > 0 ? "primary" : "income"}>Belum Dibaca</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {summary.unreadCount}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {summary.unreadCount > 0
+                  ? "Pengingat aktif yang menunggu kamu cek"
+                  : "Semua pengingat sudah kamu baca"}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="default">Total Notifikasi</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {summary.totalCount}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Bebas duplikasi untuk kejadian yang sama
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="info">Preferensi Pengingat</Badge>
+            </div>
+            <div>
+              <p className="font-display text-base font-bold text-[var(--ink)]">
+                Atur jenis notifikasi
+              </p>
+              <Link
+                href="/settings"
+                className="group font-display mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline"
+              >
+                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                Buka Pengaturan
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div role="tablist" aria-label="Filter notifikasi" className="flex flex-wrap gap-2">
+        {(
+          [
+            { value: "all", label: `Semua (${summary.totalCount})` },
+            { value: "unread", label: `Belum Dibaca (${summary.unreadCount})` },
+            { value: "budget", label: "Anggaran" },
+            { value: "schedule", label: "Jadwal & Tagihan" },
+            { value: "savings", label: "Tabungan" },
+          ] as const
+        ).map((tab) => {
+          const active = filter === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter(tab.value)}
+              className={`font-display min-h-[40px] border-2 border-[var(--border-ink)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                active
+                  ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {filteredItems.length === 0 ? (
+        <EmptyState
+          icon={Bell}
+          title={
+            summary.totalCount === 0
+              ? "Belum ada notifikasi baru nih"
+              : "Tidak ada notifikasi di kategori ini"
+          }
+          description={
+            summary.totalCount === 0
+              ? "Semua anggaran, jadwal rutin, dan tagihanmu dalam kondisi aman. Kamu bisa klik Periksa Pengingat kapan saja."
+              : "Coba pilih filter tab lain untuk melihat riwayat pengingatmu, ya."
+          }
+        />
+      ) : (
+        <div className="space-y-3">
+          {filteredItems.map((item) => {
+            const meta = getKindMeta(item.kind);
+            const Icon = meta.icon;
+            return (
+              <Card
+                key={item.id}
+                className={item.is_read ? "opacity-80" : "border-l-[6px] border-l-[var(--primary)]"}
+              >
+                <CardContent className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)]"
+                    >
+                      <Icon className="h-5 w-5 text-[var(--ink)]" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={meta.variant}>{meta.label}</Badge>
+                        {!item.is_read ? <Badge variant="primary">Baru</Badge> : null}
+                        <span className="font-mono text-xs text-[var(--ink-muted)]">
+                          {formatDateID(item.created_at.slice(0, 10))}
+                        </span>
+                      </div>
+                      <h2 className="font-display mt-2 text-base font-bold text-[var(--ink)]">
+                        {item.title}
+                      </h2>
+                      <p className="mt-1 text-sm text-[var(--ink-muted)]">{item.message}</p>
+
+                      {item.href ? (
+                        <div className="mt-3">
+                          <Link
+                            href={item.href}
+                            className="group font-display inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline"
+                          >
+                            Lihat Detail
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {!summary.migrationMissing ? (
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={isPending}
+                        onClick={() => handleToggleRead(item)}
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        {item.is_read ? "Belum Dibaca" : "Sudah Dibaca"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        disabled={isPending}
+                        aria-label={`Hapus notifikasi ${item.title}`}
+                        onClick={() => handleDelete(item)}
+                      >
+                        <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  ) : null}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
