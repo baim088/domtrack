@@ -11,6 +11,10 @@ Aplikasi web pengelolaan keuangan pribadi berbasis **Next.js (App Router)**, **T
 - **Transfer Antar-Akun (`Transfers`)**: Pemindahan saldo antar-akun yang terpisah dari perhitungan pemasukan/pengeluaran.
 - **Laporan Keuangan Dasar (`Reports`)**: Laporan harian, mingguan, bulanan, dan tahunan dengan grafik arus kas dan rincian kategori.
 
+## Fitur Phase 2A (Financial Planning)
+- **Anggaran Bulanan (`Budgets`)**: Atur batas pengeluaran per kategori per bulan, salin anggaran dari bulan sebelumnya, progres pemakaian otomatis dari transaksi, dan indikator peringatan (`Aman`, `Hampir Habis`, `Melewati Batas`) yang tampil di halaman Anggaran dan Dashboard.
+- **Target Tabungan (`Saving Goals`)**: Buat target tabungan dengan nominal & tanggal target, catat setoran (`deposit`) dan penarikan (`withdraw`), riwayat kontribusi lengkap, serta ringkasan progres di Dashboard.
+
 ## Setup Lokal
 
 ### 1. Install Dependencies
@@ -26,14 +30,9 @@ npm install
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
-3. Buka **SQL Editor** di Supabase Dashboard, lalu jalankan isi file `supabase/migrations/0001_phase1_core.sql`.
-   Migration ini otomatis menyiapkan:
-   - Tabel `profiles`, `accounts`, `categories`, `transactions`, dan `transfers`
-   - View `account_balances` (`security_invoker = true`) untuk perhitungan saldo akurat
-   - Trigger validasi integritas kepemilikan & jenis kategori
-   - Trigger auto-seed akun `Tunai` dan kategori dasar saat user baru mendaftar
-   - Kebijakan Row Level Security (RLS) ketat per `auth.uid()`
-   - Bucket privat `receipts` beserta RLS policy Supabase Storage
+3. Buka **SQL Editor** di Supabase Dashboard, lalu jalankan migrasi secara berurutan:
+   - `supabase/migrations/0001_phase1_core.sql` (Phase 1: tabel inti, view saldo, trigger auto-seed, RLS, bucket privat `receipts`)
+   - `supabase/migrations/0002_phase2a_budgets_savings.sql` (Phase 2A: tabel `budgets`, `savings_goals`, `savings_contributions`, view `savings_goal_progress`, dan RLS)
 
 ### 3. Jalankan Aplikasi
 ```bash
