@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   FileText,
-  Filter,
   Paperclip,
   Pencil,
   Plus,
@@ -65,6 +64,8 @@ interface TransactionsManagerProps {
     categoryId: string;
     month: string;
   };
+  autoOpenNew?: boolean;
+  prefillAccountId?: string;
 }
 
 export function TransactionsManager({
@@ -72,12 +73,17 @@ export function TransactionsManager({
   accounts,
   categories,
   initialFilters,
+  autoOpenNew = false,
+  prefillAccountId,
 }: TransactionsManagerProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TransactionWithRelations | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<TransactionWithRelations | null>(null);
   const [txType, setTxType] = React.useState<TransactionType>("expense");
+  const [defaultAccountId, setDefaultAccountId] = React.useState<string | undefined>(
+    prefillAccountId
+  );
   const [removeReceipt, setRemoveReceipt] = React.useState(false);
   const [previewTx, setPreviewTx] = React.useState<TransactionWithRelations | null>(null);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
@@ -91,12 +97,22 @@ export function TransactionsManager({
 
   const activeAccounts = accounts.filter((a) => !a.is_archived);
   const matchingCategories = categories.filter((c) => !c.is_archived && c.type === txType);
+  const filterCategories =
+    typeFilter === "all" ? categories : categories.filter((c) => c.type === typeFilter);
 
+  const defaultMonth = currentMonthISO();
   const hasActiveFilter =
     Boolean(initialFilters.search.trim()) ||
     initialFilters.type !== "all" ||
     initialFilters.accountId !== "all" ||
     initialFilters.categoryId !== "all";
+  const canResetFilter =
+    hasActiveFilter ||
+    Boolean(search.trim()) ||
+    typeFilter !== "all" ||
+    accountFilter !== "all" ||
+    categoryFilter !== "all" ||
+    monthFilter !== defaultMonth;
 
   const totalIncome = transactions
     .filter((t) => t.type === "income")
@@ -105,15 +121,135 @@ export function TransactionsManager({
     .filter((t) => t.type === "expense")
     .reduce((sum, t) => sum + t.amount, 0);
 
-  const applyFilters = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const params = new URLSearchParams();
-    if (search.trim()) params.set("search", search.trim());
-    if (typeFilter !== "all") params.set("type", typeFilter);
-    if (accountFilter !== "all") params.set("accountId", accountFilter);
-    if (categoryFilter !== "all") params.set("categoryId", categoryFilter);
-    if (monthFilter) params.set("month", monthFilter);
-    router.push(`/transactions?${params.toString()}`);
+  const buildFilterUrl = React.useCallback(
+    (next: {
+      search: string;
+      type: string;
+      accountId: string;
+      categoryId: string;
+      month: string;
+    }) => {
+      const params = new URLSearchParams();
+      if (next.search.trim()) params.set("search", next.search.trim());
+      if (next.type !== "all") params.set("type", next.type);
+      if (next.accountId !== "all") params.set("accountId", next.accountId);
+      if (next.categoryId !== "all") params.set("categoryId", next.categoryId);
+      if (next.month) params.set("month", next.month);
+      const query = params.toString();
+      return query ? `/transactions?${query}` : "/transactions";
+    },
+    []
+  );
+
+  React.useEffect(() => {
+    setSearch(initialFilters.search);
+    setTypeFilter(initialFilters.type);
+    setAccountFilter(initialFilters.accountId);
+    setCategoryFilter(initialFilters.categoryId);
+    setMonthFilter(initialFilters.month);
+  }, [
+    initialFilters.search,
+    initialFilters.type,
+    initialFilters.accountId,
+    initialFilters.categoryId,
+    initialFilters.month,
+  ]);
+
+  const handledAutoOpenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoOpenNew || handledAutoOpenRef.current) return;
+    handledAutoOpenRef.current = true;
+    setEditing(null);
+    setTxType("expense");
+    setDefaultAccountId(
+      prefillAccountId && activeAccounts.some((a) => a.id === prefillAccountId)
+        ? prefillAccountId
+        : undefined
+    );
+    setRemoveReceipt(false);
+    setFeedback(null);
+    setDialogOpen(true);
+    router.replace(buildFilterUrl(initialFilters), { scroll: false });
+  }, [autoOpenNew, prefillAccountId, activeAccounts, router, buildFilterUrl, initialFilters]);
+
+  React.useEffect(() => {
+    if (search.trim() === initialFilters.search.trim()) return;
+    const timer = window.setTimeout(() => {
+      router.replace(
+        buildFilterUrl({
+          search,
+          type: typeFilter,
+          accountId: accountFilter,
+          categoryId: categoryFilter,
+          month: monthFilter,
+        }),
+        { scroll: false }
+      );
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [
+    search,
+    initialFilters.search,
+    typeFilter,
+    accountFilter,
+    categoryFilter,
+    monthFilter,
+    router,
+    buildFilterUrl,
+  ]);
+
+  const navigateFilters = (
+    overrides: Partial<{
+      search: string;
+      type: string;
+      accountId: string;
+      categoryId: string;
+      month: string;
+    }>
+  ) => {
+    const next = {
+      search,
+      type: typeFilter,
+      accountId: accountFilter,
+      categoryId: categoryFilter,
+      month: monthFilter,
+      ...overrides,
+    };
+    router.push(buildFilterUrl(next), { scroll: false });
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigateFilters({ search });
+  };
+
+  const handleMonthChange = (nextMonth: string) => {
+    const value = nextMonth || "all";
+    setMonthFilter(value);
+    navigateFilters({ month: value });
+  };
+
+  const handleTypeFilterChange = (nextType: string) => {
+    setTypeFilter(nextType);
+    let nextCategory = categoryFilter;
+    if (nextType !== "all" && categoryFilter !== "all") {
+      const selectedCat = categories.find((c) => c.id === categoryFilter);
+      if (!selectedCat || selectedCat.type !== nextType) {
+        nextCategory = "all";
+        setCategoryFilter("all");
+      }
+    }
+    navigateFilters({ type: nextType, categoryId: nextCategory });
+  };
+
+  const handleAccountFilterChange = (nextAccount: string) => {
+    setAccountFilter(nextAccount);
+    navigateFilters({ accountId: nextAccount });
+  };
+
+  const handleCategoryFilterChange = (nextCategory: string) => {
+    setCategoryFilter(nextCategory);
+    navigateFilters({ categoryId: nextCategory });
   };
 
   const resetFilters = () => {
@@ -123,12 +259,13 @@ export function TransactionsManager({
     setAccountFilter("all");
     setCategoryFilter("all");
     setMonthFilter(defMonth);
-    router.push(`/transactions?month=${defMonth}`);
+    router.push(`/transactions?month=${defMonth}`, { scroll: false });
   };
 
   const openCreate = (defaultType: TransactionType = "expense") => {
     setEditing(null);
     setTxType(defaultType);
+    setDefaultAccountId(undefined);
     setRemoveReceipt(false);
     setFeedback(null);
     setDialogOpen(true);
@@ -182,16 +319,10 @@ export function TransactionsManager({
             Daftar Transaksi
           </h1>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" onClick={() => openCreate("income")}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Pemasukan
-          </Button>
-          <Button type="button" onClick={() => openCreate("expense")}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Pengeluaran
-          </Button>
-        </div>
+        <Button type="button" onClick={() => openCreate("expense")}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Tambah Transaksi
+        </Button>
       </div>
 
       {feedback?.success ? (
@@ -207,9 +338,9 @@ export function TransactionsManager({
 
       <Card elevation="flat">
         <CardContent className="p-4">
-          <form onSubmit={applyFilters} className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-12">
-              <div className="md:col-span-4">
+          <form onSubmit={handleSearchSubmit} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-12">
+              <div className="sm:col-span-8">
                 <Label htmlFor="filter-search">Cari Nama / Catatan</Label>
                 <div className="relative">
                   <Search
@@ -227,19 +358,21 @@ export function TransactionsManager({
                 </div>
               </div>
 
-              <div className="md:col-span-2">
+              <div className="sm:col-span-4">
                 <Label htmlFor="filter-month">Periode Bulan</Label>
                 <Input
                   id="filter-month"
                   type="month"
                   value={monthFilter === "all" ? "" : monthFilter}
-                  onChange={(e) => setMonthFilter(e.target.value || "all")}
+                  onChange={(e) => handleMonthChange(e.target.value)}
                 />
               </div>
+            </div>
 
-              <div className="md:col-span-2">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
                 <Label htmlFor="filter-type">Jenis</Label>
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <Select value={typeFilter} onValueChange={handleTypeFilterChange}>
                   <SelectTrigger id="filter-type">
                     <SelectValue placeholder="Semua Jenis" />
                   </SelectTrigger>
@@ -251,9 +384,9 @@ export function TransactionsManager({
                 </Select>
               </div>
 
-              <div className="md:col-span-2">
+              <div>
                 <Label htmlFor="filter-account">Akun</Label>
-                <Select value={accountFilter} onValueChange={setAccountFilter}>
+                <Select value={accountFilter} onValueChange={handleAccountFilterChange}>
                   <SelectTrigger id="filter-account">
                     <SelectValue placeholder="Semua Akun" />
                   </SelectTrigger>
@@ -275,15 +408,15 @@ export function TransactionsManager({
                 </Select>
               </div>
 
-              <div className="md:col-span-2">
+              <div>
                 <Label htmlFor="filter-category">Kategori</Label>
-                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <Select value={categoryFilter} onValueChange={handleCategoryFilterChange}>
                   <SelectTrigger id="filter-category">
                     <SelectValue placeholder="Semua Kategori" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Kategori</SelectItem>
-                    {categories.map((cat) => (
+                    {filterCategories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         <span className="inline-flex items-center gap-2">
                           <span
@@ -312,16 +445,12 @@ export function TransactionsManager({
                   Keluar: -{formatIDR(totalExpense)}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
+              {canResetFilter ? (
                 <Button type="button" variant="secondary" size="sm" onClick={resetFilters}>
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  Reset
+                  Reset Filter
                 </Button>
-                <Button type="submit" size="sm">
-                  <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-                  Terapkan
-                </Button>
-              </div>
+              ) : null}
             </div>
           </form>
         </CardContent>
@@ -348,7 +477,7 @@ export function TransactionsManager({
             action={
               <Button type="button" onClick={() => openCreate("expense")}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Catat Transaksi
+                Tambah Transaksi
               </Button>
             }
           />
@@ -612,9 +741,10 @@ export function TransactionsManager({
               <div>
                 <Label htmlFor="tx-account">Akun Sumber Dana</Label>
                 <Select
+                  key={editing?.id ?? defaultAccountId ?? "default"}
                   name="account_id"
                   required
-                  defaultValue={editing?.account_id ?? activeAccounts[0]?.id}
+                  defaultValue={editing?.account_id ?? defaultAccountId ?? activeAccounts[0]?.id}
                 >
                   <SelectTrigger
                     id="tx-account"

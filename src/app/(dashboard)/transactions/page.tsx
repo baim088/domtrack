@@ -16,6 +16,8 @@ interface TransactionsPageProps {
     accountId?: string;
     categoryId?: string;
     month?: string;
+    new?: string;
+    prefillAccountId?: string;
   }>;
 }
 
@@ -41,6 +43,8 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
       accounts={accounts}
       categories={categories}
       initialFilters={filters}
+      autoOpenNew={params.new === "1"}
+      prefillAccountId={params.prefillAccountId}
     />
   );
 }
