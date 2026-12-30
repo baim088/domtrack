@@ -387,8 +387,8 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                 {[
                   {
                     id: "notify-budget",
-                    label: "Batas Anggaran",
-                    desc: "Ingatkan saat pemakaian kategori mendekati atau melewati batas bulanan.",
+                    label: "Anggaran & Pengeluaran Berlebih",
+                    desc: "Ingatkan saat batas anggaran hampir habis/terlewati atau pengeluaran melonjak dan melebihi pemasukan.",
                     checked: notifyBudget,
                     onChange: setNotifyBudget,
                   },

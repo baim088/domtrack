@@ -10,6 +10,8 @@ export type DateFormatPreference = "dd MMM yyyy" | "dd/MM/yyyy" | "yyyy-MM-dd";
 export type NotificationKind =
   | "budget_warning"
   | "budget_exceeded"
+  | "overspend_deficit"
+  | "overspend_spike"
   | "recurring_due"
   | "debt_due"
   | "debt_overdue"

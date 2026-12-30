@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
+import { syncNotificationsSafe } from "@/features/notifications/queries";
 import {
   RECEIPT_ALLOWED_TYPES,
   RECEIPT_MAX_BYTES,
@@ -101,12 +102,17 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
     };
   }
 
+  await syncNotificationsSafe();
+
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/transactions");
   revalidatePath("/budgets");
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${parsed.data.account_id}`);
   revalidatePath("/reports");
+  revalidatePath("/insights");
+  revalidatePath("/notifications");
   return { success: "Sip! Transaksi berhasil disimpan." };
 }
 
@@ -201,6 +207,9 @@ export async function updateTransactionAction(
     await supabase.storage.from("receipts").remove([existing.receipt_path]);
   }
 
+  await syncNotificationsSafe();
+
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/transactions");
   revalidatePath("/budgets");
@@ -208,6 +217,8 @@ export async function updateTransactionAction(
   revalidatePath(`/accounts/${existing.account_id}`);
   revalidatePath(`/accounts/${parsed.data.account_id}`);
   revalidatePath("/reports");
+  revalidatePath("/insights");
+  revalidatePath("/notifications");
   return { success: "Sip! Transaksimu berhasil diperbarui." };
 }
 

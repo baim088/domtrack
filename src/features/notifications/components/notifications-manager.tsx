@@ -9,6 +9,7 @@ import {
   Check,
   CheckCheck,
   CheckCircle2,
+  Flame,
   HandCoins,
   PieChart,
   PiggyBank,
@@ -16,6 +17,7 @@ import {
   Repeat,
   Settings,
   Trash2,
+  TrendingUp,
 } from "lucide-react";
 import type { NotificationKind, NotificationRow } from "@/types/database.types";
 import type { ActionResult } from "@/features/accounts/actions";
@@ -41,6 +43,10 @@ function getKindMeta(kind: NotificationKind) {
       return { label: "Anggaran", variant: "expense" as const, icon: AlertTriangle };
     case "budget_warning":
       return { label: "Anggaran", variant: "warning" as const, icon: PieChart };
+    case "overspend_deficit":
+      return { label: "Over-Konsumtif", variant: "expense" as const, icon: Flame };
+    case "overspend_spike":
+      return { label: "Lonjakan Belanja", variant: "warning" as const, icon: TrendingUp };
     case "recurring_due":
       return { label: "Rutin", variant: "info" as const, icon: Repeat };
     case "debt_overdue":
@@ -63,7 +69,12 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
   const filteredItems = summary.items.filter((item) => {
     if (filter === "unread") return !item.is_read;
     if (filter === "budget") {
-      return item.kind === "budget_warning" || item.kind === "budget_exceeded";
+      return (
+        item.kind === "budget_warning" ||
+        item.kind === "budget_exceeded" ||
+        item.kind === "overspend_deficit" ||
+        item.kind === "overspend_spike"
+      );
     }
     if (filter === "schedule") {
       return (
@@ -221,7 +232,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
           [
             { value: "all", label: `Semua (${summary.totalCount})` },
             { value: "unread", label: `Belum Dibaca (${summary.unreadCount})` },
-            { value: "budget", label: "Anggaran" },
+            { value: "budget", label: "Anggaran & Belanja" },
             { value: "schedule", label: "Jadwal & Tagihan" },
             { value: "savings", label: "Tabungan" },
           ] as const
@@ -308,7 +319,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                     </div>
                   </div>
 
-                  {!summary.migrationMissing ? (
+                  {!summary.migrationMissing && !item.id.startsWith("overspend-preview-") ? (
                     <div className="flex shrink-0 items-center gap-2">
                       <Button
                         type="button"

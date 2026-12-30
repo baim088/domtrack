@@ -1,5 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
-import { currentMonthISO, formatDateID, formatIDR, todayISO } from "@/lib/format";
+import {
+  currentMonthISO,
+  formatDateID,
+  formatIDR,
+  formatMonthLabel,
+  getMonthRange,
+  todayISO,
+} from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import { getMonthlyBudgets } from "@/features/budgets/queries";
 import type { NotificationKind, NotificationRow } from "@/types/database.types";
@@ -39,6 +46,12 @@ function addDaysISO(isoDate: string, days: number): string {
   return `${y}-${m}-${day}`;
 }
 
+function previousMonthISO(yearMonth: string): string {
+  const [y, m] = yearMonth.split("-").map(Number);
+  const d = new Date(y, m - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
   const supabase = await createClient();
   const {
@@ -51,6 +64,9 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
 
   const today = todayISO();
   const currentMonth = currentMonthISO();
+  const prevMonth = previousMonthISO(currentMonth);
+  const currRange = getMonthRange(currentMonth);
+  const prevRange = getMonthRange(prevMonth);
   const next7Days = addDaysISO(today, 7);
   const next14Days = addDaysISO(today, 14);
 
@@ -69,33 +85,51 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
 
   const candidates: CandidateNotification[] = [];
 
-  const [budgetSummary, recurringRes, debtRes, savingsRes] = await Promise.all([
-    prefs.notify_budget ? getMonthlyBudgets(currentMonth) : Promise.resolve(null),
-    prefs.notify_recurring
-      ? supabase
-          .from("recurring_transactions")
-          .select("id, title, amount, next_run_date")
-          .eq("user_id", user.id)
-          .eq("is_active", true)
-          .lte("next_run_date", today)
-      : Promise.resolve({ data: null, error: null }),
-    prefs.notify_debt
-      ? supabase
-          .from("debt_progress")
-          .select("id, type, person_name, title, remaining_amount, due_date, status")
-          .eq("user_id", user.id)
-          .neq("status", "paid")
-          .not("due_date", "is", null)
-          .lte("due_date", next7Days)
-      : Promise.resolve({ data: null, error: null }),
-    prefs.notify_savings
-      ? supabase
-          .from("savings_goal_progress")
-          .select("id, name, target_amount, current_amount, remaining_amount, target_date")
-          .eq("user_id", user.id)
-          .eq("is_archived", false)
-      : Promise.resolve({ data: null, error: null }),
-  ]);
+  const [budgetSummary, currTxRes, prevTxRes, recurringRes, debtRes, savingsRes] =
+    await Promise.all([
+      prefs.notify_budget ? getMonthlyBudgets(currentMonth) : Promise.resolve(null),
+      prefs.notify_budget
+        ? supabase
+            .from("transactions")
+            .select("type, amount")
+            .eq("user_id", user.id)
+            .gte("transaction_date", currRange.start)
+            .lte("transaction_date", currRange.end)
+        : Promise.resolve({ data: null, error: null }),
+      prefs.notify_budget
+        ? supabase
+            .from("transactions")
+            .select("type, amount")
+            .eq("user_id", user.id)
+            .eq("type", "expense")
+            .gte("transaction_date", prevRange.start)
+            .lte("transaction_date", prevRange.end)
+        : Promise.resolve({ data: null, error: null }),
+      prefs.notify_recurring
+        ? supabase
+            .from("recurring_transactions")
+            .select("id, title, amount, next_run_date")
+            .eq("user_id", user.id)
+            .eq("is_active", true)
+            .lte("next_run_date", today)
+        : Promise.resolve({ data: null, error: null }),
+      prefs.notify_debt
+        ? supabase
+            .from("debt_progress")
+            .select("id, type, person_name, title, remaining_amount, due_date, status")
+            .eq("user_id", user.id)
+            .neq("status", "paid")
+            .not("due_date", "is", null)
+            .lte("due_date", next7Days)
+        : Promise.resolve({ data: null, error: null }),
+      prefs.notify_savings
+        ? supabase
+            .from("savings_goal_progress")
+            .select("id, name, target_amount, current_amount, remaining_amount, target_date")
+            .eq("user_id", user.id)
+            .eq("is_archived", false)
+        : Promise.resolve({ data: null, error: null }),
+    ]);
 
   if (budgetSummary && !budgetSummary.migrationMissing) {
     for (const b of budgetSummary.budgets) {
@@ -121,6 +155,46 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
     }
   }
 
+  if (prefs.notify_budget && currTxRes.data && !currTxRes.error) {
+    let currIncome = 0;
+    let currExpense = 0;
+    for (const row of currTxRes.data) {
+      const amount = toNumber(row.amount);
+      if (row.type === "income") currIncome += amount;
+      else currExpense += amount;
+    }
+
+    const monthLabel = formatMonthLabel(currentMonth);
+
+    if (currIncome > 0 && currExpense > currIncome) {
+      const ratio = Math.round((currExpense / currIncome) * 100);
+      candidates.push({
+        dedupe_key: `overspend_deficit:${currentMonth}`,
+        kind: "overspend_deficit",
+        title: `Pengeluaran ${monthLabel} melebihi pemasukan`,
+        message: `Total pengeluaranmu sudah ${formatIDR(currExpense)} (${ratio}% dari pemasukan ${formatIDR(currIncome)}). Yuk, cek pos belanja terbesar di Insight.`,
+        href: `/insights?month=${currentMonth}`,
+      });
+    }
+
+    if (prevTxRes.data && !prevTxRes.error) {
+      const prevExpense = prevTxRes.data.reduce((sum, row) => sum + toNumber(row.amount), 0);
+      if (prevExpense > 0 && currExpense > prevExpense) {
+        const spikePercent = Math.round(((currExpense - prevExpense) / prevExpense) * 100);
+        if (spikePercent >= 25) {
+          const prevMonthLabel = formatMonthLabel(prevMonth);
+          candidates.push({
+            dedupe_key: `overspend_spike:${currentMonth}`,
+            kind: "overspend_spike",
+            title: `Pengeluaran naik ${spikePercent}% dibanding ${prevMonthLabel}`,
+            message: `Total keluar di ${monthLabel} mencapai ${formatIDR(currExpense)}, lebih tinggi ${formatIDR(currExpense - prevExpense)} dari bulan lalu (${formatIDR(prevExpense)}). Rem pelan-pelan biar akhir bulan tetap aman, ya.`,
+            href: `/insights?month=${currentMonth}`,
+          });
+        }
+      }
+    }
+  }
+
   if (recurringRes.data && !recurringRes.error) {
     for (const rule of recurringRes.data) {
       candidates.push({
@@ -138,7 +212,8 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
       if (!debt.due_date) continue;
       const rem = toNumber(debt.remaining_amount);
       if (rem <= 0) continue;
-      const label = debt.type === "debt" ? `Utang ke ${debt.person_name}` : `Piutang dari ${debt.person_name}`;
+      const label =
+        debt.type === "debt" ? `Utang ke ${debt.person_name}` : `Piutang dari ${debt.person_name}`;
       if (debt.due_date < today) {
         candidates.push({
           dedupe_key: `debt_overdue:${debt.id}:${debt.due_date}`,
@@ -185,6 +260,8 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
     }
   }
 
+  let fallbackOverspendItems: NotificationRow[] = [];
+
   if (candidates.length > 0) {
     const { error: upsertError } = await supabase.from("notifications").upsert(
       candidates.map((c) => ({
@@ -221,6 +298,44 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
         migrationMissing: true,
       };
     }
+
+    // Graceful fallback if migration 0006 check constraint hasn't been applied yet
+    if (upsertError && upsertError.code === "23514") {
+      const legacyCandidates = candidates.filter(
+        (c) => c.kind !== "overspend_deficit" && c.kind !== "overspend_spike"
+      );
+      const overspendCandidates = candidates.filter(
+        (c) => c.kind === "overspend_deficit" || c.kind === "overspend_spike"
+      );
+      if (legacyCandidates.length > 0) {
+        await supabase.from("notifications").upsert(
+          legacyCandidates.map((c) => ({
+            user_id: user.id,
+            dedupe_key: c.dedupe_key,
+            kind: c.kind,
+            title: c.title,
+            message: c.message,
+            href: c.href,
+          })),
+          {
+            onConflict: "user_id,dedupe_key",
+            ignoreDuplicates: true,
+          }
+        );
+      }
+      const nowIso = new Date().toISOString();
+      fallbackOverspendItems = overspendCandidates.map((c, idx) => ({
+        id: `overspend-preview-${idx}`,
+        user_id: user.id,
+        dedupe_key: c.dedupe_key,
+        kind: c.kind,
+        title: c.title,
+        message: c.message,
+        href: c.href,
+        is_read: false,
+        created_at: nowIso,
+      }));
+    }
   }
 
   const { data: rows, error: listError } = await supabase
@@ -235,7 +350,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
   }
   if (listError) throw new Error(listError.message);
 
-  const items = (rows ?? []) as NotificationRow[];
+  const items = [...fallbackOverspendItems, ...((rows ?? []) as NotificationRow[])];
   const unreadCount = items.filter((n) => !n.is_read).length;
 
   return {
@@ -244,6 +359,14 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
     totalCount: items.length,
     migrationMissing: false,
   };
+}
+
+export async function syncNotificationsSafe(): Promise<void> {
+  try {
+    await syncAndGetNotifications();
+  } catch {
+    // Non-blocking background sync; primary mutation already succeeded
+  }
 }
 
 export async function getUnreadNotificationCount(): Promise<number> {
