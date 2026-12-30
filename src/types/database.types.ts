@@ -2,6 +2,9 @@ export type AccountType = "cash" | "bank" | "e_wallet";
 export type TransactionType = "income" | "expense";
 export type ContributionType = "deposit" | "withdraw";
 export type RecurringFrequency = "daily" | "weekly" | "monthly" | "yearly";
+export type DebtType = "debt" | "receivable";
+export type DebtStatus = "unpaid" | "partial" | "paid";
+export type WishlistPriority = "low" | "medium" | "high";
 
 export type ProfileRow = {
   id: string;
@@ -168,6 +171,53 @@ export type SavingsContributionRow = {
   contribution_date: string;
   note: string | null;
   created_at: string;
+};
+
+export type DebtRow = {
+  id: string;
+  user_id: string;
+  type: DebtType;
+  person_name: string;
+  title: string;
+  total_amount: number;
+  transaction_date: string;
+  due_date: string | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DebtPaymentRow = {
+  id: string;
+  user_id: string;
+  debt_id: string;
+  amount: number;
+  payment_date: string;
+  note: string | null;
+  created_at: string;
+};
+
+export type DebtProgressRow = DebtRow & {
+  paid_amount: number;
+  remaining_amount: number;
+  payment_count: number;
+  status: DebtStatus;
+};
+
+export type WishlistRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  estimated_price: number;
+  priority: WishlistPriority;
+  product_url: string | null;
+  target_date: string | null;
+  savings_goal_id: string | null;
+  is_purchased: boolean;
+  purchased_at: string | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type Database = {
@@ -436,6 +486,91 @@ export type Database = {
           },
         ];
       };
+      debts: {
+        Row: DebtRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          type: DebtType;
+          person_name: string;
+          title: string;
+          total_amount: number;
+          transaction_date?: string;
+          due_date?: string | null;
+          note?: string | null;
+        };
+        Update: {
+          type?: DebtType;
+          person_name?: string;
+          title?: string;
+          total_amount?: number;
+          transaction_date?: string;
+          due_date?: string | null;
+          note?: string | null;
+        };
+        Relationships: [];
+      };
+      debt_payments: {
+        Row: DebtPaymentRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          debt_id: string;
+          amount: number;
+          payment_date?: string;
+          note?: string | null;
+        };
+        Update: {
+          amount?: number;
+          payment_date?: string;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "debt_payments_debt_id_fkey";
+            columns: ["debt_id"];
+            isOneToOne: false;
+            referencedRelation: "debts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      wishlists: {
+        Row: WishlistRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          estimated_price: number;
+          priority?: WishlistPriority;
+          product_url?: string | null;
+          target_date?: string | null;
+          savings_goal_id?: string | null;
+          is_purchased?: boolean;
+          purchased_at?: string | null;
+          note?: string | null;
+        };
+        Update: {
+          name?: string;
+          estimated_price?: number;
+          priority?: WishlistPriority;
+          product_url?: string | null;
+          target_date?: string | null;
+          savings_goal_id?: string | null;
+          is_purchased?: boolean;
+          purchased_at?: string | null;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "wishlists_savings_goal_id_fkey";
+            columns: ["savings_goal_id"];
+            isOneToOne: false;
+            referencedRelation: "savings_goals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       account_balances: {
@@ -444,6 +579,10 @@ export type Database = {
       };
       savings_goal_progress: {
         Row: SavingsGoalProgressRow;
+        Relationships: [];
+      };
+      debt_progress: {
+        Row: DebtProgressRow;
         Relationships: [];
       };
     };
