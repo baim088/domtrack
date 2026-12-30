@@ -15,8 +15,15 @@ export interface ReportData {
   endDate: string;
   totalIncome: number;
   totalExpense: number;
+  incomeCount: number;
+  expenseCount: number;
   netCashflow: number;
   transactionCount: number;
+  previousRangeLabel: string;
+  previousIncome: number;
+  previousExpense: number;
+  previousNetCashflow: number;
+  previousTransactionCount: number;
   series: CashflowPoint[];
   expenseByCategory: CategoryBreakdownItem[];
   incomeByCategory: CategoryBreakdownItem[];
@@ -26,6 +33,33 @@ function toISO(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate()
   ).padStart(2, "0")}`;
+}
+
+function shiftAnchorDate(period: ReportPeriod, anchorDate: string, delta: number): string {
+  const base = new Date(`${anchorDate}T00:00:00`);
+  const valid = Number.isNaN(base.getTime()) ? new Date() : base;
+
+  if (period === "daily") {
+    const next = new Date(valid);
+    next.setDate(valid.getDate() + delta);
+    return toISO(next);
+  }
+  if (period === "weekly") {
+    const next = new Date(valid);
+    next.setDate(valid.getDate() + delta * 7);
+    return toISO(next);
+  }
+  if (period === "yearly") {
+    const targetYear = valid.getFullYear() + delta;
+    const maxDay = new Date(targetYear, valid.getMonth() + 1, 0).getDate();
+    return toISO(new Date(targetYear, valid.getMonth(), Math.min(valid.getDate(), maxDay)));
+  }
+
+  const totalMonths = valid.getFullYear() * 12 + valid.getMonth() + delta;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = ((totalMonths % 12) + 12) % 12;
+  const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+  return toISO(new Date(targetYear, targetMonth, Math.min(valid.getDate(), maxDay)));
 }
 
 function getPeriodWindow(period: ReportPeriod, anchorDate: string) {
@@ -65,11 +99,15 @@ function getPeriodWindow(period: ReportPeriod, anchorDate: string) {
       });
     }
 
-    const fmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    const fmt = new Intl.DateTimeFormat("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
     return {
       startDate: toISO(monday),
       endDate: toISO(sunday),
-      rangeLabel: `${fmt.format(monday)} – ${fmt.format(sunday)}`,
+      rangeLabel: `${fmt.format(monday)} - ${fmt.format(sunday)}`,
       buckets,
     };
   }
@@ -92,7 +130,6 @@ function getPeriodWindow(period: ReportPeriod, anchorDate: string) {
     };
   }
 
-  // Monthly (default): grouped into weeks of the month (Minggu 1..5)
   const year = validBase.getFullYear();
   const month = validBase.getMonth();
   const lastDay = new Date(year, month + 1, 0).getDate();
@@ -100,10 +137,10 @@ function getPeriodWindow(period: ReportPeriod, anchorDate: string) {
   const endDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 
   const buckets = [
-    { key: "W1", label: "Tgl 1–7" },
-    { key: "W2", label: "Tgl 8–14" },
-    { key: "W3", label: "Tgl 15–21" },
-    { key: "W4", label: `Tgl 22–${lastDay}` },
+    { key: "W1", label: "Tgl 1-7" },
+    { key: "W2", label: "Tgl 8-14" },
+    { key: "W3", label: "Tgl 15-21" },
+    { key: "W4", label: `Tgl 22-${lastDay}` },
   ];
 
   return {
@@ -132,14 +169,24 @@ export async function getFinancialReport(
 ): Promise<ReportData> {
   const supabase = await createClient();
   const win = getPeriodWindow(period, anchorDate);
+  const prevAnchor = shiftAnchorDate(period, anchorDate, -1);
+  const prevWin = getPeriodWindow(period, prevAnchor);
 
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("id, type, amount, transaction_date, category:categories(id, name, color)")
-    .gte("transaction_date", win.startDate)
-    .lte("transaction_date", win.endDate);
+  const [{ data, error }, { data: prevData, error: prevError }] = await Promise.all([
+    supabase
+      .from("transactions")
+      .select("id, type, amount, transaction_date, category:categories(id, name, icon, color)")
+      .gte("transaction_date", win.startDate)
+      .lte("transaction_date", win.endDate),
+    supabase
+      .from("transactions")
+      .select("type, amount")
+      .gte("transaction_date", prevWin.startDate)
+      .lte("transaction_date", prevWin.endDate),
+  ]);
 
   if (error) throw new Error(error.message);
+  if (prevError) throw new Error(prevError.message);
 
   const seriesMap = new Map<string, { label: string; income: number; expense: number }>();
   for (const b of win.buckets) {
@@ -148,23 +195,38 @@ export async function getFinancialReport(
 
   let totalIncome = 0;
   let totalExpense = 0;
-  const expenseMap = new Map<string, { id: string; name: string; color: string; total: number; count: number }>();
-  const incomeMap = new Map<string, { id: string; name: string; color: string; total: number; count: number }>();
+  let incomeCount = 0;
+  let expenseCount = 0;
+  const expenseMap = new Map<
+    string,
+    { id: string; name: string; icon: string; color: string; total: number; count: number }
+  >();
+  const incomeMap = new Map<
+    string,
+    { id: string; name: string; icon: string; color: string; total: number; count: number }
+  >();
 
   for (const row of data ?? []) {
     const amount = toNumber(row.amount);
     const key = getBucketKey(period, String(row.transaction_date));
     const bucket = seriesMap.get(key);
-    const cat = row.category as unknown as { id: string; name: string; color: string } | null;
+    const cat = row.category as unknown as {
+      id: string;
+      name: string;
+      icon: string;
+      color: string;
+    } | null;
     const catId = cat?.id ?? "uncategorized";
 
     if (row.type === "income") {
       totalIncome += amount;
+      incomeCount += 1;
       if (bucket) bucket.income += amount;
       const prev = incomeMap.get(catId) ?? {
         id: catId,
         name: cat?.name ?? "Lainnya",
-        color: cat?.color ?? "#2E9E5B",
+        icon: cat?.icon ?? "tag",
+        color: cat?.color ?? "#8CD1B3",
         total: 0,
         count: 0,
       };
@@ -173,11 +235,13 @@ export async function getFinancialReport(
       incomeMap.set(catId, prev);
     } else {
       totalExpense += amount;
+      expenseCount += 1;
       if (bucket) bucket.expense += amount;
       const prev = expenseMap.get(catId) ?? {
         id: catId,
         name: cat?.name ?? "Lainnya",
-        color: cat?.color ?? "#E5534B",
+        icon: cat?.icon ?? "tag",
+        color: cat?.color ?? "#F29A82",
         total: 0,
         count: 0,
       };
@@ -187,8 +251,19 @@ export async function getFinancialReport(
     }
   }
 
+  let previousIncome = 0;
+  let previousExpense = 0;
+  for (const row of prevData ?? []) {
+    const amount = toNumber(row.amount);
+    if (row.type === "income") previousIncome += amount;
+    else previousExpense += amount;
+  }
+
   const toBreakdown = (
-    map: Map<string, { id: string; name: string; color: string; total: number; count: number }>,
+    map: Map<
+      string,
+      { id: string; name: string; icon: string; color: string; total: number; count: number }
+    >,
     denom: number
   ): CategoryBreakdownItem[] =>
     [...map.values()]
@@ -206,8 +281,15 @@ export async function getFinancialReport(
     endDate: win.endDate,
     totalIncome,
     totalExpense,
+    incomeCount,
+    expenseCount,
     netCashflow: totalIncome - totalExpense,
     transactionCount: (data ?? []).length,
+    previousRangeLabel: prevWin.rangeLabel,
+    previousIncome,
+    previousExpense,
+    previousNetCashflow: previousIncome - previousExpense,
+    previousTransactionCount: (prevData ?? []).length,
     series: [...seriesMap.values()],
     expenseByCategory: toBreakdown(expenseMap, totalExpense),
     incomeByCategory: toBreakdown(incomeMap, totalIncome),

@@ -26,6 +26,7 @@ export interface CashflowPoint {
 export interface CategoryBreakdownItem {
   id: string;
   name: string;
+  icon?: string;
   color: string;
   total: number;
   percentage: number;
