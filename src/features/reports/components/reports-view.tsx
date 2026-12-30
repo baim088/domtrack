@@ -97,15 +97,15 @@ export function ReportsView({ report }: { report: ReportData }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Financial Reports &middot; {report.rangeLabel}
+            Laporan Keuangan &middot; {report.rangeLabel}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Laporan Keuangan</h1>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-[var(--ink-muted)]">
             <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Ringkasan arus kas untuk{" "}
+              Lihat gambaran arus kasmu untuk{" "}
               <strong className="text-[var(--ink)]">{report.rangeLabel}</strong> (
-              {report.transactionCount} transaksi). Transfer antar-akun dikecualikan.
+              {report.transactionCount} transaksi). Transfer antardompet tidak ikut dihitung.
             </span>
           </p>
         </div>
@@ -219,8 +219,8 @@ export function ReportsView({ report }: { report: ReportData }) {
           {report.transactionCount === 0 ? (
             <EmptyState
               icon={BarChart3}
-              title={`Belum ada transaksi pada ${report.rangeLabel}`}
-              description="Catat pemasukan atau pengeluaran pada periode ini untuk melihat arus kas bersih dan analisis laporan."
+              title={`Belum ada catatan di ${report.rangeLabel}`}
+              description="Yuk, catat pemasukan atau pengeluaranmu di periode ini biar laporan dan grafiknya langsung muncul."
               className="py-8"
               action={
                 <Button asChild size="sm">

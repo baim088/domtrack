@@ -29,14 +29,14 @@ export function TotalBalanceHero({
         <CardContent className="p-5 sm:p-6">
           <EmptyState
             icon={Wallet}
-            title="Belum ada akun sumber dana"
-            description="Tambahkan dompet tunai, rekening bank, atau e-wallet agar total saldo seluruh akun aktif terhitung otomatis."
+            title="Kamu belum punya dompet nih"
+            description="Yuk, tambahkan dompet tunai, bank, atau e-wallet supaya total saldomu langsung terhitung otomatis."
             className="py-8"
             action={
               <Button asChild size="sm">
                 <Link href="/accounts?new=1">
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  Tambah Akun
+                  Tambah Dompet
                 </Link>
               </Button>
             }
@@ -53,15 +53,15 @@ export function TotalBalanceHero({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                Total Saldo Seluruh Akun
+                Total Saldo Kamu
               </p>
-              <Badge variant="default">{accounts.length} Akun Aktif</Badge>
+              <Badge variant="default">{accounts.length} Dompet Aktif</Badge>
             </div>
             <p className="font-money mt-2 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
               {formatIDR(totalBalance)}
             </p>
             <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-              Akumulasi saldo dari seluruh dompet, rekening bank, dan e-wallet aktif.
+              Gabungan saldo dari semua dompet, rekening bank, dan e-wallet aktifmu.
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export function TotalBalanceHero({
             href="/accounts"
             className="group font-display inline-flex min-h-[38px] shrink-0 items-center gap-1.5 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
-            Lihat Akun
+            Lihat Dompet
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
               aria-hidden="true"

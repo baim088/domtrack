@@ -170,20 +170,20 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
     insights.push({
       id: "budget-exceeded",
       tone: "danger",
-      title: `${normalizedBudgetSummary.exceededCount} anggaran melewati batas`,
+      title: `${normalizedBudgetSummary.exceededCount} anggaranmu melewati batas`,
       detail: topExceeded
-        ? `${topExceeded.category?.name ?? "Kategori"} sudah terpakai ${Math.round(topExceeded.percentage)}% dari batas bulanan.`
-        : "Periksa alokasi pengeluaran agar tetap sesuai batas bulanan.",
+        ? `Pos ${topExceeded.category?.name ?? "ini"} sudah terpakai ${Math.round(topExceeded.percentage)}% dari batas bulanan.`
+        : "Yuk, cek lagi pengeluaranmu biar tetap sesuai rencana bulan ini.",
     });
   } else if (normalizedBudgetSummary.warningCount > 0) {
     const topWarning = sortedBudgets.find((b) => b.status === "warning");
     insights.push({
       id: "budget-warning",
       tone: "warning",
-      title: `${normalizedBudgetSummary.warningCount} anggaran hampir habis`,
+      title: `${normalizedBudgetSummary.warningCount} anggaran hampir mencapai batas`,
       detail: topWarning
-        ? `${topWarning.category?.name ?? "Kategori"} telah mencapai ${Math.round(topWarning.percentage)}% dengan sisa ${formatIDR(topWarning.remaining_amount)}.`
-        : "Beberapa pos pengeluaran sudah mendekati batas bulan ini.",
+        ? `Pos ${topWarning.category?.name ?? "ini"} sudah di ${Math.round(topWarning.percentage)}% dengan sisa ${formatIDR(topWarning.remaining_amount)}.`
+        : "Beberapa pos pengeluaranmu sudah mendekati batas bulan ini.",
     });
   }
 
@@ -198,9 +198,9 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
         tone: diff > 0 ? "warning" : "positive",
         title:
           diff > 0
-            ? `Pengeluaran naik ${pctChange}% dari bulan lalu`
-            : `Pengeluaran turun ${pctChange}% dari bulan lalu`,
-        detail: `Selisih ${formatIDR(Math.abs(diff))} dibanding total pengeluaran bulan sebelumnya (${formatIDR(prevMonthExpense)}).`,
+            ? `Pengeluaranmu naik ${pctChange}% dari bulan lalu`
+            : `Mantap! Pengeluaranmu turun ${pctChange}% dari bulan lalu`,
+        detail: `Selisihnya ${formatIDR(Math.abs(diff))} dibanding bulan sebelumnya (${formatIDR(prevMonthExpense)}).`,
       });
     }
   }
@@ -211,7 +211,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
       id: "top-expense-category",
       tone: "neutral",
       title: `${topCat.name} jadi pos pengeluaran terbesar`,
-      detail: `Menyumbang ${Math.round(topCat.percentage)}% (${formatIDR(topCat.total)}) dari total pengeluaran periode ini.`,
+      detail: `Porsinya ${Math.round(topCat.percentage)}% (${formatIDR(topCat.total)}) dari total pengeluaranmu periode ini.`,
     });
   }
 
@@ -223,12 +223,12 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
       tone: net >= 0 ? "positive" : "danger",
       title:
         net >= 0
-          ? `Arus kas surplus ${saveRatio}% bulan ini`
-          : "Pengeluaran melebihi pemasukan bulan ini",
+          ? `Sip! Arus kasmu surplus ${saveRatio}% bulan ini`
+          : "Pengeluaranmu lebih besar dari pemasukan bulan ini",
       detail:
         net >= 0
-          ? `Tersisa arus kas bersih +${formatIDR(net)} yang dapat dialokasikan ke tabungan.`
-          : `Defisit sebesar -${formatIDR(Math.abs(net))} pada periode ini.`,
+          ? `Ada sisa arus kas bersih +${formatIDR(net)} yang bisa kamu sisihkan ke tabungan.`
+          : `Selisihnya -${formatIDR(Math.abs(net))} pada periode ini.`,
     });
   }
 
@@ -239,11 +239,11 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
       id: "savings-momentum",
       tone: activeGoal.is_completed ? "positive" : "neutral",
       title: activeGoal.is_completed
-        ? `Target "${activeGoal.name}" telah tercapai`
-        : `Progres "${activeGoal.name}" mencapai ${Math.round(activeGoal.percentage)}%`,
+        ? `Mantap! Target "${activeGoal.name}" sudah tercapai`
+        : `Progres "${activeGoal.name}" sudah ${Math.round(activeGoal.percentage)}%`,
       detail: activeGoal.is_completed
         ? `Dana terkumpul penuh sebesar ${formatIDR(activeGoal.current_amount)}.`
-        : `Masih perlu ${formatIDR(activeGoal.remaining_amount)} lagi untuk mencapai target.`,
+        : `Tinggal ${formatIDR(activeGoal.remaining_amount)} lagi buat capai targetmu.`,
     });
   }
 

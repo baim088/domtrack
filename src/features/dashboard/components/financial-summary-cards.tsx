@@ -49,10 +49,10 @@ export function FinancialSummaryCards({
           {periodIncomeCount === 0 ? (
             <div className="space-y-2">
               <p className="font-display text-base font-bold text-[var(--ink)]">
-                Belum ada pemasukan
+                Belum ada pemasukan nih
               </p>
               <p className="text-xs text-[var(--ink-muted)]">
-                Belum ada transaksi masuk pada {monthLabel}.
+                Yuk, catat pemasukan pertamamu di {monthLabel}.
               </p>
               <Link
                 href="/transactions?new=1"
@@ -93,10 +93,10 @@ export function FinancialSummaryCards({
           {periodExpenseCount === 0 ? (
             <div className="space-y-2">
               <p className="font-display text-base font-bold text-[var(--ink)]">
-                Belum ada pengeluaran
+                Belum ada pengeluaran nih
               </p>
               <p className="text-xs text-[var(--ink-muted)]">
-                Belum ada transaksi keluar pada {monthLabel}.
+                Yuk, mulai catat pengeluaranmu di {monthLabel}.
               </p>
               <Link
                 href="/transactions?new=1"
@@ -151,10 +151,10 @@ export function FinancialSummaryCards({
           {!hasBudgets ? (
             <div className="space-y-2">
               <p className="font-display text-base font-bold text-[var(--ink)]">
-                Belum ada anggaran
+                Kamu belum punya anggaran
               </p>
               <p className="text-xs text-[var(--ink-muted)]">
-                Atur batas pengeluaran agar sisa dana bulan ini terpantau.
+                Yuk, atur batas pengeluaran biar keuanganmu tetap terkontrol.
               </p>
               <Link
                 href={`/budgets?month=${month}&new=1`}

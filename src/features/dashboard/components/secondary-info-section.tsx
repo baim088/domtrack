@@ -85,8 +85,8 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
           {savingsSummary.goals.length === 0 ? (
             <EmptyState
               icon={PiggyBank}
-              title="Belum ada target tabungan"
-              description="Buat target tabungan untuk memantau progres pengumpulan dana kamu."
+              title="Kamu belum punya target tabungan"
+              description="Tentukan tujuan pertamamu dan mulai kumpulkan dananya sedikit demi sedikit, yuk!"
               className="py-8"
               action={
                 <Button asChild size="sm">
@@ -162,8 +162,8 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
           {insights.length === 0 ? (
             <EmptyState
               icon={Lightbulb}
-              title="Belum cukup data untuk insight"
-              description="Catat transaksi atau atur anggaran pada periode ini agar analisis otomatis muncul di sini."
+              title="Belum cukup data buat insight nih"
+              description="Yuk, catat transaksi atau atur anggaran bulan ini supaya ringkasan analisisnya langsung muncul."
               className="py-8"
               action={
                 <Button asChild size="sm" variant="secondary">

@@ -45,8 +45,8 @@ export function BudgetOverviewCard({ month, budgetSummary }: BudgetOverviewCardP
         {budgetSummary.budgets.length === 0 ? (
           <EmptyState
             icon={PieChart}
-            title={`Belum ada anggaran untuk ${monthLabel}`}
-            description="Atur batas pengeluaran per kategori agar pemakaian anggaran dan status peringatan terpantau otomatis."
+            title={`Kamu belum punya anggaran di ${monthLabel}`}
+            description="Yuk, mulai atur batas pengeluaran per kategori supaya keuanganmu tetap terkontrol!"
             className="py-8"
             action={
               <Button asChild size="sm">

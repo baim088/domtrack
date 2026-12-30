@@ -90,8 +90,8 @@ export function IncomeExpenseBarChart({
     return (
       <EmptyState
         icon={BarChart3}
-        title="Belum ada data arus kas"
-        description="Catat pemasukan atau pengeluaran pada periode ini untuk melihat grafik perbandingan."
+        title="Belum ada data arus kas nih"
+        description="Yuk, catat pemasukan atau pengeluaranmu di periode ini biar grafiknya langsung kelihatan."
         className="py-10"
       />
     );
@@ -151,8 +151,8 @@ export function ExpenseCategoryChart({
     return (
       <EmptyState
         icon={PieChartIcon}
-        title="Belum ada pengeluaran"
-        description="Ringkasan pengeluaran per kategori akan muncul otomatis setelah kamu mencatat transaksi."
+        title="Belum ada pengeluaran nih"
+        description="Nanti pembagian pengeluaran per kategorimu otomatis muncul di sini begitu ada transaksi."
         className="py-10"
       />
     );

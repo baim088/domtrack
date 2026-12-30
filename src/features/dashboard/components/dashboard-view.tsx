@@ -28,11 +28,11 @@ export function DashboardView({ data }: { data: DashboardData }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Ringkasan Keuangan &middot; {formatMonthLabel(data.month)}
+            Ringkasan &middot; {formatMonthLabel(data.month)}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Dashboard Keuangan</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Ringkasan Keuangan</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Pantau total saldo, arus kas, batas anggaran, dan target tabunganmu dalam satu tempat.
+            Yuk, lihat bagaimana kondisi saldo, arus kas, dan anggaranmu periode ini.
           </p>
         </div>
 

@@ -39,8 +39,8 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
         {transactions.length === 0 ? (
           <EmptyState
             icon={ReceiptText}
-            title="Belum ada transaksi di periode ini"
-            description="Mulai catat pemasukan atau pengeluaran agar ringkasan dashboard terisi otomatis."
+            title="Belum ada catatan nih!"
+            description="Yuk, mulai catat pemasukan dan pengeluaranmu supaya ringkasan keuangan langsung terisi."
             className="py-8"
             action={
               <Button asChild size="sm">
