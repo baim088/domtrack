@@ -8,10 +8,12 @@ export const metadata: Metadata = {
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-[100dvh] grid-cols-1 bg-[var(--canvas)] md:grid-cols-12">
-      {/* Left Brand Panel */}
       <section className="flex flex-col justify-between border-b-[3px] border-black bg-[var(--primary)] p-6 sm:p-10 md:col-span-5 md:border-b-0 md:border-r-[3px] lg:col-span-6">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center border-2 border-black bg-white font-mono text-lg font-extrabold shadow-[3px_3px_0_#000]">
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 items-center justify-center border-2 border-black bg-white font-mono text-lg font-extrabold shadow-[3px_3px_0_#000]"
+          >
             DT
           </span>
           <div>
@@ -29,30 +31,30 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             Catat Setiap Rupiah, Pantau Semua Dompet.
           </h1>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="border-2 border-black bg-white p-3.5 shadow-[3px_3px_0_#000]">
-              <Wallet className="mb-2 h-5 w-5 text-black" />
-              <p className="text-sm font-bold text-black">Multi Sumber Dana</p>
+            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
+              <Wallet className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
+              <p className="font-display text-sm font-bold text-black">Multi Sumber Dana</p>
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 Tunai, rekening bank, dan e-wallet terhitung otomatis.
               </p>
             </div>
-            <div className="border-2 border-black bg-white p-3.5 shadow-[3px_3px_0_#000]">
-              <ArrowLeftRight className="mb-2 h-5 w-5 text-black" />
-              <p className="text-sm font-bold text-black">Transfer Akurat</p>
+            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
+              <ArrowLeftRight className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
+              <p className="font-display text-sm font-bold text-black">Transfer Akurat</p>
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 Pindah dana antar-akun tanpa mengacaukan arus kas.
               </p>
             </div>
-            <div className="border-2 border-black bg-white p-3.5 shadow-[3px_3px_0_#000]">
-              <BarChart3 className="mb-2 h-5 w-5 text-black" />
-              <p className="text-sm font-bold text-black">Laporan Ringkas</p>
+            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
+              <BarChart3 className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
+              <p className="font-display text-sm font-bold text-black">Laporan Ringkas</p>
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 Grafik arus kas dan kategori per periode harian hingga tahunan.
               </p>
             </div>
-            <div className="border-2 border-black bg-white p-3.5 shadow-[3px_3px_0_#000]">
-              <ShieldCheck className="mb-2 h-5 w-5 text-black" />
-              <p className="text-sm font-bold text-black">Privasi Terlindungi</p>
+            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
+              <ShieldCheck className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
+              <p className="font-display text-sm font-bold text-black">Privasi Terlindungi</p>
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 Data dan bukti struk diproteksi Row Level Security per akun.
               </p>
@@ -65,10 +67,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </p>
       </section>
 
-      {/* Right Form Panel */}
-      <section className="flex items-center justify-center p-6 sm:p-10 md:col-span-7 lg:col-span-6">
+      <main className="flex items-center justify-center p-6 sm:p-10 md:col-span-7 lg:col-span-6">
         <div className="w-full max-w-md">{children}</div>
-      </section>
+      </main>
     </div>
   );
 }

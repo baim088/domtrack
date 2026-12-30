@@ -10,6 +10,7 @@ import { formatDateID, formatIDR, todayISO } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldError, Input, Label, NativeSelect, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/skeleton";
 
@@ -21,6 +22,7 @@ interface TransfersManagerProps {
 export function TransfersManager({ accounts, transfers }: TransfersManagerProps) {
   const [fromId, setFromId] = React.useState(accounts[0]?.id ?? "");
   const [toId, setToId] = React.useState(accounts[1]?.id ?? "");
+  const [deleteTarget, setDeleteTarget] = React.useState<TransferWithAccounts | null>(null);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
   const formRef = React.useRef<HTMLFormElement>(null);
@@ -41,11 +43,13 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
     });
   };
 
-  const handleDelete = (id: string) => {
-    if (!window.confirm("Hapus riwayat transfer ini? Saldo kedua akun akan dikembalikan.")) return;
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
     startTransition(async () => {
       const res = await deleteTransferAction(id);
       setFeedback(res);
+      setDeleteTarget(null);
     });
   };
 
@@ -55,7 +59,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
           Fund Transfer
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
           Transfer Antar-Akun
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
@@ -76,8 +80,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Transfer Form */}
-        <Card className="border-[3px] lg:col-span-5">
+        <Card elevation="hero" className="lg:col-span-5">
           <CardHeader className="bg-[var(--info-soft)]">
             <CardTitle>Catat Transfer Baru</CardTitle>
             <CardDescription className="text-black/80">
@@ -94,7 +97,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                 </p>
                 <Button asChild size="sm">
                   <Link href="/accounts">
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                     Kelola Akun
                   </Link>
                 </Button>
@@ -112,7 +115,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
-                        {acc.name} — {formatIDR(acc.current_balance)}
+                        {acc.name} ({formatIDR(acc.current_balance)})
                       </option>
                     ))}
                   </NativeSelect>
@@ -135,7 +138,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
-                        {acc.name} — {formatIDR(acc.current_balance)}
+                        {acc.name} ({formatIDR(acc.current_balance)})
                       </option>
                     ))}
                   </NativeSelect>
@@ -154,6 +157,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                       id="tr-amount"
                       name="amount"
                       type="number"
+                      inputMode="numeric"
                       min="1"
                       step="1"
                       required
@@ -188,20 +192,19 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                 </div>
 
                 <Button type="submit" disabled={isPending} className="w-full">
-                  <ArrowLeftRight className="h-4 w-4" />
-                  {isPending ? "Memproses transfer..." : "Simpan Transfer"}
+                  <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                  {isPending ? "Memproses..." : "Simpan Transfer"}
                 </Button>
               </form>
             )}
           </CardContent>
         </Card>
 
-        {/* Transfer History */}
         <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle>Riwayat Transfer ({transfers.length})</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className={transfers.length > 0 ? "p-0" : undefined}>
             {transfers.length === 0 ? (
               <EmptyState
                 icon={ArrowLeftRight}
@@ -209,16 +212,16 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                 description="Semua perpindahan dana antar dompet atau rekening akan tampil di sini."
               />
             ) : (
-              <div className="divide-y-2 divide-black border-2 border-black">
+              <div className="divide-y-2 divide-black">
                 {transfers.map((tr) => (
                   <div
                     key={tr.id}
                     className="flex flex-wrap items-center justify-between gap-3 bg-white p-4"
                   >
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
                         <Badge>{tr.from_account?.name ?? "Akun Asal"}</Badge>
-                        <ArrowRight className="h-4 w-4 shrink-0" />
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <Badge variant="info">{tr.to_account?.name ?? "Akun Tujuan"}</Badge>
                       </div>
                       <p className="text-xs text-[var(--ink-muted)]">
@@ -226,7 +229,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                         {tr.note ? ` · ${tr.note}` : ""}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex shrink-0 items-center gap-3">
                       <p className="font-money text-base font-extrabold text-black">
                         {formatIDR(tr.amount)}
                       </p>
@@ -236,9 +239,9 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                         size="icon"
                         disabled={isPending}
                         aria-label="Hapus riwayat transfer"
-                        onClick={() => handleDelete(tr.id)}
+                        onClick={() => setDeleteTarget(tr)}
                       >
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
                       </Button>
                     </div>
                   </div>
@@ -248,6 +251,21 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
           </CardContent>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Hapus Riwayat Transfer?"
+        description={
+          deleteTarget
+            ? `Transfer ${formatIDR(deleteTarget.amount)} dari ${deleteTarget.from_account?.name ?? "Akun Asal"} ke ${deleteTarget.to_account?.name ?? "Akun Tujuan"} akan dihapus dan saldo kedua akun disesuaikan kembali.`
+            : ""
+        }
+        confirmLabel="Hapus Transfer"
+        variant="danger"
+        pending={isPending}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

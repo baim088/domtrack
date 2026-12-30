@@ -14,6 +14,7 @@ import { CALM_COLOR_PALETTE, ICON_OPTIONS, getLucideIcon } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -33,8 +34,9 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
   const [showArchived, setShowArchived] = React.useState(false);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<CategoryWithUsage | null>(null);
+  const [confirmTarget, setConfirmTarget] = React.useState<CategoryWithUsage | null>(null);
   const [selectedIcon, setSelectedIcon] = React.useState("tag");
-  const [selectedColor, setSelectedColor] = React.useState("#E5534B");
+  const [selectedColor, setSelectedColor] = React.useState("#C4332C");
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -44,7 +46,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
   const openCreate = () => {
     setEditing(null);
     setSelectedIcon(activeTab === "income" ? "briefcase" : "utensils");
-    setSelectedColor(activeTab === "income" ? "#2E9E5B" : "#E5534B");
+    setSelectedColor(activeTab === "income" ? "#1D7A42" : "#C4332C");
     setFeedback(null);
     setDialogOpen(true);
   };
@@ -72,17 +74,13 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
     });
   };
 
-  const handleDeleteOrArchive = (cat: CategoryWithUsage) => {
-    const confirmText =
-      cat.usage_count > 0
-        ? `Kategori "${cat.name}" sudah digunakan di ${cat.usage_count} transaksi dan akan diarsipkan. Lanjutkan?`
-        : `Hapus permanen kategori "${cat.name}"?`;
-
-    if (!window.confirm(confirmText)) return;
-
+  const confirmDeleteOrArchive = () => {
+    if (!confirmTarget) return;
+    const cat = confirmTarget;
     startTransition(async () => {
       const res = await deleteOrArchiveCategoryAction(cat.id);
       setFeedback(res);
+      setConfirmTarget(null);
     });
   };
 
@@ -100,7 +98,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Category Management
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Kategori Transaksi
           </h1>
         </div>
@@ -111,12 +109,12 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
               variant="secondary"
               onClick={() => setShowArchived((v) => !v)}
             >
-              <Archive className="h-4 w-4" />
+              <Archive className="h-4 w-4" aria-hidden="true" />
               {showArchived ? "Sembunyikan Arsip" : `Arsip (${archivedAll.length})`}
             </Button>
           ) : null}
           <Button type="button" onClick={openCreate}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah Kategori
           </Button>
         </div>
@@ -133,12 +131,17 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         </div>
       ) : null}
 
-      {/* Type Switcher */}
-      <div className="flex border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000] w-fit">
+      <div
+        role="tablist"
+        aria-label="Filter jenis kategori"
+        className="flex w-fit border-2 border-black bg-white p-1 shadow-[2px_2px_0_#000]"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "expense"}
           onClick={() => setActiveTab("expense")}
-          className={`font-display px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
+          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
             activeTab === "expense"
               ? "border-2 border-black bg-[var(--danger)] text-white"
               : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
@@ -148,8 +151,10 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "income"}
           onClick={() => setActiveTab("income")}
-          className={`font-display px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
+          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
             activeTab === "income"
               ? "border-2 border-black bg-[var(--success)] text-white"
               : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
@@ -166,7 +171,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           description="Buat kategori agar setiap pemasukan dan pengeluaran tercatat terstruktur."
           action={
             <Button type="button" onClick={openCreate}>
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               Tambah Kategori
             </Button>
           }
@@ -180,7 +185,8 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                 <CardContent className="flex items-center justify-between gap-3 py-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-black text-white shadow-[2px_2px_0_#000]"
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-black text-white"
                       style={{ backgroundColor: cat.color }}
                     >
                       <Icon className="h-5 w-5" />
@@ -192,7 +198,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-2">
                     <Button
                       type="button"
                       variant="secondary"
@@ -200,7 +206,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                       aria-label={`Ubah kategori ${cat.name}`}
                       onClick={() => openEdit(cat)}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
                     </Button>
                     <Button
                       type="button"
@@ -212,12 +218,12 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                           ? `Arsipkan kategori ${cat.name}`
                           : `Hapus kategori ${cat.name}`
                       }
-                      onClick={() => handleDeleteOrArchive(cat)}
+                      onClick={() => setConfirmTarget(cat)}
                     >
                       {cat.usage_count > 0 ? (
-                        <Archive className="h-4 w-4" />
+                        <Archive className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
                       )}
                     </Button>
                   </div>
@@ -229,7 +235,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
       )}
 
       {showArchived && archivedAll.length > 0 ? (
-        <Card className="bg-[var(--surface-subtle)]">
+        <Card elevation="flat" className="bg-[var(--surface-subtle)]">
           <CardHeader>
             <CardTitle>Kategori Diarsipkan ({archivedAll.length})</CardTitle>
           </CardHeader>
@@ -256,7 +262,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                   disabled={isPending}
                   onClick={() => handleRestore(cat)}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Aktifkan
                 </Button>
               </div>
@@ -317,8 +323,9 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                     key={swatch.value}
                     type="button"
                     aria-label={swatch.label}
+                    aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
-                    className={`h-8 w-8 border-2 border-black cursor-pointer ${
+                    className={`h-11 w-11 sm:h-9 sm:w-9 border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
                       selectedColor === swatch.value
                         ? "shadow-[3px_3px_0_#000] ring-2 ring-black ring-offset-2"
                         : ""
@@ -331,7 +338,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
 
             <div>
               <Label>Ikon Kategori</Label>
-              <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+              <div className="grid grid-cols-5 gap-2">
                 {ICON_OPTIONS.map((iconName) => {
                   const IconComp = getLucideIcon(iconName);
                   const active = selectedIcon === iconName;
@@ -340,12 +347,15 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                       key={iconName}
                       type="button"
                       aria-label={`Ikon ${iconName}`}
+                      aria-pressed={active}
                       onClick={() => setSelectedIcon(iconName)}
-                      className={`flex h-9 items-center justify-center border-2 border-black cursor-pointer ${
-                        active ? "bg-[var(--primary)] shadow-[2px_2px_0_#000]" : "bg-white hover:bg-[var(--surface-subtle)]"
+                      className={`flex h-11 items-center justify-center border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                        active
+                          ? "bg-[var(--primary)] shadow-[2px_2px_0_#000]"
+                          : "bg-white hover:bg-[var(--surface-subtle)]"
                       }`}
                     >
-                      <IconComp className="h-4 w-4" />
+                      <IconComp className="h-4 w-4" aria-hidden="true" />
                     </button>
                   );
                 })}
@@ -357,12 +367,33 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                 Batal
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Simpan Kategori"}
+                {isPending ? "Menyimpan..." : editing ? "Simpan" : "Simpan Kategori"}
               </Button>
             </div>
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        onOpenChange={(open) => !open && setConfirmTarget(null)}
+        title={
+          confirmTarget && confirmTarget.usage_count > 0
+            ? "Arsipkan Kategori?"
+            : "Hapus Kategori Permanen?"
+        }
+        description={
+          confirmTarget && confirmTarget.usage_count > 0
+            ? `Kategori "${confirmTarget.name}" sudah digunakan pada ${confirmTarget.usage_count} transaksi dan akan diarsipkan agar histori tetap utuh.`
+            : `Kategori "${confirmTarget?.name ?? ""}" belum dipakai transaksi dan akan dihapus permanen.`
+        }
+        confirmLabel={
+          confirmTarget && confirmTarget.usage_count > 0 ? "Arsipkan" : "Hapus Permanen"
+        }
+        variant={confirmTarget && confirmTarget.usage_count > 0 ? "primary" : "danger"}
+        pending={isPending}
+        onConfirm={confirmDeleteOrArchive}
+      />
     </div>
   );
 }

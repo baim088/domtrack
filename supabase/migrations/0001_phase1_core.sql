@@ -1,14 +1,8 @@
--- DomTrack Phase 1 Core Schema
--- PostgreSQL / Supabase Migration
--- Includes: profiles, accounts, categories, transactions, transfers,
---           account_balances view (security_invoker), integrity triggers,
---           auto-seeding on signup, strict RLS, and private receipts storage bucket.
+-- Core schema for DomTrack Phase 1 (tables, balance view, integrity triggers, RLS, private receipts bucket).
 
 create extension if not exists pgcrypto;
 
--- ============================================================
--- 1. TABLES
--- ============================================================
+-- Tables
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -26,7 +20,7 @@ create table if not exists public.accounts (
   type text not null check (type in ('cash', 'bank', 'e_wallet')),
   initial_balance numeric(15, 2) not null default 0,
   icon text not null default 'wallet',
-  color text not null default '#3B82D6',
+  color text not null default '#2265B8',
   is_archived boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -38,7 +32,7 @@ create table if not exists public.categories (
   name text not null check (char_length(trim(name)) between 1 and 60),
   type text not null check (type in ('income', 'expense')),
   icon text not null default 'tag',
-  color text not null default '#E5534B',
+  color text not null default '#C4332C',
   is_archived boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -73,9 +67,7 @@ create table if not exists public.transfers (
   constraint transfers_distinct_accounts check (from_account_id <> to_account_id)
 );
 
--- ============================================================
--- 2. INDEXES
--- ============================================================
+-- Indexes
 
 create index if not exists idx_accounts_user_id on public.accounts (user_id);
 create index if not exists idx_categories_user_type on public.categories (user_id, type);
@@ -86,9 +78,7 @@ create index if not exists idx_transfers_user_date on public.transfers (user_id,
 create index if not exists idx_transfers_from_account on public.transfers (user_id, from_account_id);
 create index if not exists idx_transfers_to_account on public.transfers (user_id, to_account_id);
 
--- ============================================================
--- 3. FUNCTIONS & TRIGGERS
--- ============================================================
+-- Functions and triggers
 
 create or replace function public.set_updated_at()
 returns trigger
@@ -213,20 +203,20 @@ begin
   on conflict (id) do nothing;
 
   insert into public.accounts (user_id, name, type, initial_balance, icon, color)
-  values (new.id, 'Tunai', 'cash', 0, 'banknote', '#2E9E5B');
+  values (new.id, 'Tunai', 'cash', 0, 'banknote', '#1D7A42');
 
   insert into public.categories (user_id, name, type, icon, color) values
-    (new.id, 'Gaji', 'income', 'briefcase', '#2E9E5B'),
-    (new.id, 'Freelance', 'income', 'laptop', '#3B82D6'),
-    (new.id, 'Bonus', 'income', 'gift', '#D4A017'),
-    (new.id, 'Pemasukan Lainnya', 'income', 'plus-circle', '#4D7C5D'),
-    (new.id, 'Makan & Minum', 'expense', 'utensils', '#E5534B'),
-    (new.id, 'Transportasi', 'expense', 'car', '#3B82D6'),
-    (new.id, 'Tagihan & Utilitas', 'expense', 'receipt', '#C97B2B'),
-    (new.id, 'Belanja', 'expense', 'shopping-bag', '#B85C9E'),
-    (new.id, 'Kesehatan', 'expense', 'heart-pulse', '#D9485F'),
-    (new.id, 'Hiburan', 'expense', 'film', '#6D5BD0'),
-    (new.id, 'Pengeluaran Lainnya', 'expense', 'tag', '#52525B')
+    (new.id, 'Gaji', 'income', 'briefcase', '#1D7A42'),
+    (new.id, 'Freelance', 'income', 'laptop', '#2265B8'),
+    (new.id, 'Bonus', 'income', 'gift', '#9C5B18'),
+    (new.id, 'Pemasukan Lainnya', 'income', 'plus-circle', '#197274'),
+    (new.id, 'Makan & Minum', 'expense', 'utensils', '#C4332C'),
+    (new.id, 'Transportasi', 'expense', 'car', '#2265B8'),
+    (new.id, 'Tagihan & Utilitas', 'expense', 'receipt', '#9C5B18'),
+    (new.id, 'Belanja', 'expense', 'shopping-bag', '#9A3F7F'),
+    (new.id, 'Kesehatan', 'expense', 'heart-pulse', '#B52D46'),
+    (new.id, 'Hiburan', 'expense', 'film', '#5846B8'),
+    (new.id, 'Pengeluaran Lainnya', 'expense', 'tag', '#4B4B48')
   on conflict (user_id, name, type) do nothing;
 
   return new;
@@ -238,10 +228,7 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
 
--- ============================================================
--- 4. BALANCE VIEW (Single Source of Truth, Security Invoker)
--- Saldo Akhir = Saldo Awal + Pemasukan - Pengeluaran + Transfer Masuk - Transfer Keluar
--- ============================================================
+-- Balance view: initial_balance + income - expense + transfer_in - transfer_out (security_invoker)
 
 create or replace view public.account_balances
 with (security_invoker = true)
@@ -296,9 +283,7 @@ left join (
   group by from_account_id
 ) tr_out on tr_out.account_id = a.id;
 
--- ============================================================
--- 5. ROW LEVEL SECURITY (RLS)
--- ============================================================
+-- Row Level Security policies
 
 alter table public.profiles enable row level security;
 alter table public.accounts enable row level security;
@@ -373,9 +358,7 @@ drop policy if exists "transfers_delete_own" on public.transfers;
 create policy "transfers_delete_own" on public.transfers
   for delete using (auth.uid() = user_id);
 
--- ============================================================
--- 6. SUPABASE STORAGE: PRIVATE RECEIPTS BUCKET
--- ============================================================
+-- Private receipts storage bucket and policies
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

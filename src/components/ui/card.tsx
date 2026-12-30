@@ -1,12 +1,19 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  elevation?: "hero" | "default" | "flat";
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, elevation = "default", ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        "border-2 border-[var(--border-ink)] bg-[var(--surface)] shadow-[4px_4px_0_var(--shadow-ink)]",
+        "border-2 border-[var(--border-ink)] bg-[var(--surface)]",
+        elevation === "hero" && "border-[3px] shadow-[4px_4px_0_var(--shadow-ink)]",
+        elevation === "default" && "shadow-[2px_2px_0_var(--shadow-ink)]",
+        elevation === "flat" && "shadow-none",
         className
       )}
       {...props}
@@ -28,7 +35,7 @@ CardHeader.displayName = "CardHeader";
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("text-lg font-bold tracking-tight text-[var(--ink)]", className)} {...props} />
+    <h2 ref={ref} className={cn("font-display text-lg font-bold tracking-tight text-[var(--ink)]", className)} {...props} />
   )
 );
 CardTitle.displayName = "CardTitle";

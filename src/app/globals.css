@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Semantic Surface & Ink Tokens (Light Mode — Phase 1) */
+  /* Semantic surface and ink tokens (Light Mode, Phase 1) */
   --canvas: #f6f5f0;
   --surface: #ffffff;
   --surface-subtle: #eeece4;
@@ -10,36 +10,34 @@
   --border-ink: #000000;
   --shadow-ink: #000000;
 
-  /* Calm Neubrutalism Brand & Semantic Palette (derived from DESIGN.md) */
+  /* Calm Raw Neubrutalism palette verified >= 4.5:1 WCAG AA */
   --primary: #f5dc4c;
   --primary-hover: #e5cb39;
   --primary-ink: #000000;
 
-  --danger: #e5534b;
-  --danger-hover: #d1433b;
+  --danger: #c4332c;
+  --danger-hover: #a62822;
   --danger-soft: #fdeae9;
   --danger-ink: #ffffff;
 
-  --info: #3b82d6;
-  --info-hover: #2d70c2;
+  --info: #2265b8;
+  --info-hover: #1a5299;
   --info-soft: #e8f1fc;
   --info-ink: #ffffff;
 
-  --success: #2e9e5b;
-  --success-hover: #25874c;
+  --success: #1d7a42;
+  --success-hover: #156134;
   --success-soft: #e7f6ed;
   --success-ink: #ffffff;
 
-  --warning: #c97b2b;
+  --warning: #9c5b18;
   --warning-soft: #fdf2e6;
 
-  /* Raw Neubrutalism Geometry: strictly 0px corner radius */
   --radius-none: 0px;
   --shadow-sm: 2px 2px 0 var(--shadow-ink);
   --shadow-md: 4px 4px 0 var(--shadow-ink);
   --shadow-lg: 6px 6px 0 var(--shadow-ink);
 
-  /* z-index contract from DESIGN.md */
   --z-base: 0;
   --z-sticky-nav: 100;
   --z-overlay: 200;
@@ -66,6 +64,28 @@
   border-radius: 0px;
 }
 
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 html,
 body {
   background-color: var(--canvas);
@@ -88,30 +108,24 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-.nb-card {
-  background-color: var(--surface);
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 500;
   border: 2px solid var(--border-ink);
+  background: var(--primary);
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
   box-shadow: var(--shadow-md);
-}
-
-.nb-card-heavy {
-  background-color: var(--surface);
-  border: 3px solid var(--border-ink);
-  box-shadow: var(--shadow-md);
-}
-
-.nb-interactive {
-  transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
-}
-
-.nb-interactive:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 var(--shadow-ink);
-}
-
-.nb-interactive:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--shadow-ink);
 }
 
 @keyframes nb-shimmer {
@@ -138,7 +152,7 @@ h3,
 @keyframes nb-enter {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -147,5 +161,19 @@ h3,
 }
 
 .nb-enter {
-  animation: nb-enter 320ms ease-out both;
+  animation: nb-enter 280ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-skeleton,
+  .nb-enter {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

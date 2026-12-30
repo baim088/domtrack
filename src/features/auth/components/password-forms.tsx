@@ -18,7 +18,7 @@ export function ForgotPasswordForm() {
   const [state, formAction, pending] = React.useActionState(forgotPasswordAction, initialState);
 
   return (
-    <Card className="border-[3px]">
+    <Card elevation="hero">
       <CardHeader>
         <CardTitle className="text-2xl">Atur Ulang Password</CardTitle>
         <CardDescription>
@@ -75,7 +75,7 @@ export function ResetPasswordForm() {
   const [state, formAction, pending] = React.useActionState(resetPasswordAction, initialState);
 
   return (
-    <Card className="border-[3px]">
+    <Card elevation="hero">
       <CardHeader>
         <CardTitle className="text-2xl">Password Baru</CardTitle>
         <CardDescription>Masukkan password baru minimal 8 karakter.</CardDescription>

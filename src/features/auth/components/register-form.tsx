@@ -14,7 +14,7 @@ export function RegisterForm() {
   const [state, formAction, pending] = React.useActionState(registerAction, initialState);
 
   return (
-    <Card className="border-[3px]">
+    <Card elevation="hero">
       <CardHeader>
         <CardTitle className="text-2xl">Buat Akun DomTrack</CardTitle>
         <CardDescription>
@@ -45,7 +45,7 @@ export function RegisterForm() {
               type="text"
               autoComplete="name"
               required
-              placeholder="Contoh: Budi Santoso"
+              placeholder="Masukkan nama lengkap kamu"
               hasError={Boolean(state.fieldErrors?.fullName)}
             />
             <FieldError message={state.fieldErrors?.fullName?.[0]} />

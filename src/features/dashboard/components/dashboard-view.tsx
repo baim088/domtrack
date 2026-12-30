@@ -39,7 +39,6 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
   return (
     <div className="space-y-6 nb-enter">
-      {/* Header + Period Selector */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
@@ -63,23 +62,21 @@ export function DashboardView({ data }: { data: DashboardData }) {
           </div>
           <Button asChild variant="secondary">
             <Link href="/transfers">
-              <ArrowLeftRight className="h-4 w-4" />
+              <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
               Transfer
             </Link>
           </Button>
           <Button asChild>
             <Link href="/transactions">
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               Catat Transaksi
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* Asymmetric Bento KPI Section */}
       <section aria-label="Ringkasan saldo dan arus kas" className="grid gap-4 md:grid-cols-12">
-        {/* Dominant Hero Balance Card */}
-        <Card className="border-[3px] bg-[var(--primary)] md:col-span-6">
+        <Card elevation="hero" className="bg-[var(--primary)] md:col-span-6">
           <CardContent className="flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -111,7 +108,6 @@ export function DashboardView({ data }: { data: DashboardData }) {
           </CardContent>
         </Card>
 
-        {/* Income + Expense Cards */}
         <div className="grid gap-4 sm:grid-cols-2 md:col-span-6">
           <Card className="flex flex-col justify-between">
             <CardContent className="p-5">
@@ -119,7 +115,10 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   Total Pemasukan
                 </p>
-                <span className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--success-soft)]">
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--success-soft)]"
+                >
                   <ArrowDownLeft className="h-4 w-4 text-[var(--success)]" />
                 </span>
               </div>
@@ -138,7 +137,10 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   Total Pengeluaran
                 </p>
-                <span className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--danger-soft)]">
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--danger-soft)]"
+                >
                   <ArrowUpRight className="h-4 w-4 text-[var(--danger)]" />
                 </span>
               </div>
@@ -155,7 +157,6 @@ export function DashboardView({ data }: { data: DashboardData }) {
         </div>
       </section>
 
-      {/* Charts Grid (Asymmetric 7/5) */}
       <section className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardHeader className="flex-row items-center justify-between gap-2">
@@ -172,7 +173,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card elevation="flat" className="lg:col-span-5">
           <CardHeader>
             <CardTitle>Pengeluaran per Kategori</CardTitle>
             <CardDescription>Distribusi periode {formatMonthLabel(data.month)}</CardDescription>
@@ -183,7 +184,6 @@ export function DashboardView({ data }: { data: DashboardData }) {
         </Card>
       </section>
 
-      {/* Bottom Row: Recent Transactions & Accounts Overview */}
       <section className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-8">
           <CardHeader className="flex-row items-center justify-between gap-2">
@@ -195,7 +195,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
               <Link href={`/transactions?month=${data.month}`}>Semua Transaksi</Link>
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className={data.recentTransactions.length > 0 ? "p-0" : undefined}>
             {data.recentTransactions.length === 0 ? (
               <EmptyState
                 icon={ReceiptText}
@@ -204,25 +204,26 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 action={
                   <Button asChild size="sm">
                     <Link href="/transactions">
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4" aria-hidden="true" />
                       Tambah Transaksi
                     </Link>
                   </Button>
                 }
               />
             ) : (
-              <div className="divide-y-2 divide-black border-2 border-black">
+              <div className="divide-y-2 divide-black">
                 {data.recentTransactions.map((tx) => {
                   const CatIcon = getLucideIcon(tx.category?.icon);
                   return (
                     <div
                       key={tx.id}
-                      className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5"
+                      className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3.5 sm:px-5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <span
+                          aria-hidden="true"
                           className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black text-white"
-                          style={{ backgroundColor: tx.category?.color ?? "#52525B" }}
+                          style={{ backgroundColor: tx.category?.color ?? "#4B4B48" }}
                         >
                           <CatIcon className="h-4 w-4" />
                         </span>
@@ -249,7 +250,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-4">
+        <Card elevation="flat" className="lg:col-span-4">
           <CardHeader className="flex-row items-center justify-between gap-2">
             <div>
               <CardTitle>Sumber Dana</CardTitle>
@@ -259,7 +260,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
               <Link href="/accounts">Kelola</Link>
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className={data.accounts.length > 0 ? "p-0" : undefined}>
             {data.accounts.length === 0 ? (
               <EmptyState
                 icon={Wallet}
@@ -272,17 +273,18 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 }
               />
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y-2 divide-black">
                 {data.accounts.map((acc) => {
                   const AccIcon = getLucideIcon(acc.icon);
                   return (
                     <Link
                       key={acc.id}
                       href={`/accounts/${acc.id}`}
-                      className="flex items-center justify-between gap-3 border-2 border-black bg-[var(--canvas)] p-3 transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-white hover:shadow-[3px_3px_0_#000]"
+                      className="flex min-h-[56px] items-center justify-between gap-3 bg-white px-4 py-3 transition-colors duration-200 hover:bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--info)]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
+                          aria-hidden="true"
                           className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black text-white"
                           style={{ backgroundColor: acc.color }}
                         >

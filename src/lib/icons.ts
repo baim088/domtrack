@@ -49,14 +49,14 @@ export const ICON_OPTIONS = Object.keys(ICON_MAP);
 
 export const CALM_COLOR_PALETTE = [
   { label: "Kuning Hangat", value: "#F5DC4C" },
-  { label: "Merah Bata", value: "#E5534B" },
-  { label: "Biru Cerah", value: "#3B82D6" },
-  { label: "Hijau Daun", value: "#2E9E5B" },
-  { label: "Oranye Amber", value: "#C97B2B" },
-  { label: "Ungu Indigo", value: "#6D5BD0" },
-  { label: "Magenta Lembut", value: "#B85C9E" },
-  { label: "Teal Gelap", value: "#238B8D" },
-  { label: "Abu Arang", value: "#52525B" },
+  { label: "Merah Bata", value: "#C4332C" },
+  { label: "Biru Cerah", value: "#2265B8" },
+  { label: "Hijau Daun", value: "#1D7A42" },
+  { label: "Oranye Amber", value: "#9C5B18" },
+  { label: "Ungu Indigo", value: "#5846B8" },
+  { label: "Magenta Lembut", value: "#9A3F7F" },
+  { label: "Teal Gelap", value: "#197274" },
+  { label: "Abu Arang", value: "#4B4B48" },
 ] as const;
 
 export const ACCOUNT_TYPE_LABELS = {

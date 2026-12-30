@@ -36,6 +36,7 @@ import { getLucideIcon } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -68,13 +69,13 @@ export function TransactionsManager({
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TransactionWithRelations | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<TransactionWithRelations | null>(null);
   const [txType, setTxType] = React.useState<TransactionType>("expense");
   const [removeReceipt, setRemoveReceipt] = React.useState(false);
   const [previewTx, setPreviewTx] = React.useState<TransactionWithRelations | null>(null);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
-  // Filter form state
   const [search, setSearch] = React.useState(initialFilters.search);
   const [typeFilter, setTypeFilter] = React.useState(initialFilters.type);
   const [accountFilter, setAccountFilter] = React.useState(initialFilters.accountId);
@@ -83,6 +84,12 @@ export function TransactionsManager({
 
   const activeAccounts = accounts.filter((a) => !a.is_archived);
   const matchingCategories = categories.filter((c) => !c.is_archived && c.type === txType);
+
+  const hasActiveFilter =
+    Boolean(initialFilters.search.trim()) ||
+    initialFilters.type !== "all" ||
+    initialFilters.accountId !== "all" ||
+    initialFilters.categoryId !== "all";
 
   const totalIncome = transactions
     .filter((t) => t.type === "income")
@@ -147,13 +154,13 @@ export function TransactionsManager({
     });
   };
 
-  const handleDelete = (tx: TransactionWithRelations) => {
-    if (!window.confirm(`Hapus transaksi "${tx.title}"? Saldo akun akan dikembalikan otomatis.`)) {
-      return;
-    }
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const tx = deleteTarget;
     startTransition(async () => {
       const res = await deleteTransactionAction(tx.id);
       setFeedback(res);
+      setDeleteTarget(null);
     });
   };
 
@@ -164,17 +171,17 @@ export function TransactionsManager({
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Transaction Management
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Daftar Transaksi
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" onClick={() => openCreate("income")}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Pemasukan
           </Button>
           <Button type="button" onClick={() => openCreate("expense")}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Pengeluaran
           </Button>
         </div>
@@ -191,17 +198,20 @@ export function TransactionsManager({
         </div>
       ) : null}
 
-      {/* Filter Bar */}
-      <Card>
+      <Card elevation="flat">
         <CardContent className="p-4">
           <form onSubmit={applyFilters} className="space-y-4">
             <div className="grid gap-3 md:grid-cols-12">
               <div className="md:col-span-4">
                 <Label htmlFor="filter-search">Cari Nama / Catatan</Label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+                  />
                   <Input
                     id="filter-search"
+                    type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari makan siang, gaji, parkir..."
@@ -212,14 +222,12 @@ export function TransactionsManager({
 
               <div className="md:col-span-2">
                 <Label htmlFor="filter-month">Periode Bulan</Label>
-                <div className="flex gap-1">
-                  <Input
-                    id="filter-month"
-                    type="month"
-                    value={monthFilter === "all" ? "" : monthFilter}
-                    onChange={(e) => setMonthFilter(e.target.value || "all")}
-                  />
-                </div>
+                <Input
+                  id="filter-month"
+                  type="month"
+                  value={monthFilter === "all" ? "" : monthFilter}
+                  onChange={(e) => setMonthFilter(e.target.value || "all")}
+                />
               </div>
 
               <div className="md:col-span-2">
@@ -282,11 +290,11 @@ export function TransactionsManager({
               </div>
               <div className="flex items-center gap-2">
                 <Button type="button" variant="secondary" size="sm" onClick={resetFilters}>
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
                   Reset
                 </Button>
                 <Button type="submit" size="sm">
-                  <Filter className="h-3.5 w-3.5" />
+                  <Filter className="h-3.5 w-3.5" aria-hidden="true" />
                   Terapkan
                 </Button>
               </div>
@@ -295,32 +303,44 @@ export function TransactionsManager({
         </CardContent>
       </Card>
 
-      {/* Transactions List */}
       {transactions.length === 0 ? (
-        <EmptyState
-          icon={ReceiptText}
-          title="Belum ada transaksi ditemukan"
-          description="Catat pemasukan atau pengeluaran baru, atau ubah filter periode untuk melihat data lainnya."
-          action={
-            <Button type="button" onClick={() => openCreate("expense")}>
-              <Plus className="h-4 w-4" />
-              Catat Transaksi Pertama
-            </Button>
-          }
-        />
+        hasActiveFilter ? (
+          <EmptyState
+            icon={Search}
+            title="Tidak ada transaksi cocok dengan filter"
+            description="Coba ubah kata kunci pencarian, periode bulan, akun, atau kategori yang dipilih."
+            action={
+              <Button type="button" variant="secondary" onClick={resetFilters}>
+                <X className="h-4 w-4" aria-hidden="true" />
+                Reset Filter
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={ReceiptText}
+            title="Belum ada transaksi pada periode ini"
+            description="Mulai catat pemasukan atau pengeluaran agar saldo akun dan laporan keuangan diperbarui otomatis."
+            action={
+              <Button type="button" onClick={() => openCreate("expense")}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Catat Transaksi
+              </Button>
+            }
+          />
+        )
       ) : (
         <>
-          {/* Desktop Table */}
-          <div className="hidden overflow-x-auto border-2 border-black bg-white shadow-[4px_4px_0_#000] md:block">
+          <div className="hidden overflow-x-auto border-2 border-black bg-white shadow-[2px_2px_0_#000] md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b-2 border-black bg-[var(--surface-subtle)] text-xs uppercase tracking-wider">
+                <tr className="border-b-2 border-black bg-[var(--surface-subtle)] text-xs uppercase tracking-[0.06em]">
                   <th className="px-4 py-3 font-bold">Tanggal</th>
                   <th className="px-4 py-3 font-bold">Transaksi</th>
                   <th className="px-4 py-3 font-bold">Kategori</th>
                   <th className="px-4 py-3 font-bold">Akun</th>
-                  <th className="px-4 py-3 font-bold text-right">Nominal</th>
-                  <th className="px-4 py-3 font-bold text-right">Aksi</th>
+                  <th className="px-4 py-3 text-right font-bold">Nominal</th>
+                  <th className="px-4 py-3 text-right font-bold">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y-2 divide-black">
@@ -338,10 +358,10 @@ export function TransactionsManager({
                             <button
                               type="button"
                               onClick={() => setPreviewTx(tx)}
-                              aria-label="Lihat bukti transaksi"
-                              className="inline-flex items-center gap-1 border border-black bg-[var(--info-soft)] px-1.5 py-0.5 text-[11px] font-bold hover:bg-[var(--primary)] cursor-pointer"
+                              aria-label={`Lihat bukti transaksi ${tx.title}`}
+                              className="inline-flex min-h-[28px] items-center gap-1 border border-black bg-[var(--info-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase hover:bg-[var(--primary)]"
                             >
-                              <Paperclip className="h-3 w-3" />
+                              <Paperclip className="h-3 w-3" aria-hidden="true" />
                               Struk
                             </button>
                           ) : null}
@@ -355,8 +375,9 @@ export function TransactionsManager({
                       <td className="whitespace-nowrap px-4 py-3">
                         <span className="inline-flex items-center gap-1.5 border-2 border-black bg-white px-2 py-0.5 text-xs font-bold">
                           <span
+                            aria-hidden="true"
                             className="inline-flex h-4 w-4 items-center justify-center text-white"
-                            style={{ backgroundColor: tx.category?.color ?? "#52525B" }}
+                            style={{ backgroundColor: tx.category?.color ?? "#4B4B48" }}
                           >
                             <CatIcon className="h-3 w-3" />
                           </span>
@@ -374,7 +395,7 @@ export function TransactionsManager({
                         {formatSignedIDR(tx.amount, tx.type)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex items-center gap-2">
                           <Button
                             type="button"
                             variant="secondary"
@@ -382,7 +403,7 @@ export function TransactionsManager({
                             aria-label={`Edit ${tx.title}`}
                             onClick={() => openEdit(tx)}
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
                           </Button>
                           <Button
                             type="button"
@@ -390,9 +411,9 @@ export function TransactionsManager({
                             size="icon"
                             disabled={isPending}
                             aria-label={`Hapus ${tx.title}`}
-                            onClick={() => handleDelete(tx)}
+                            onClick={() => setDeleteTarget(tx)}
                           >
-                            <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                            <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
                           </Button>
                         </div>
                       </td>
@@ -403,7 +424,6 @@ export function TransactionsManager({
             </table>
           </div>
 
-          {/* Mobile Stacked Cards */}
           <div className="space-y-3 md:hidden">
             {transactions.map((tx) => (
               <Card key={tx.id}>
@@ -435,31 +455,32 @@ export function TransactionsManager({
                         <button
                           type="button"
                           onClick={() => setPreviewTx(tx)}
-                          className="inline-flex items-center gap-1 border-2 border-black bg-[var(--info-soft)] px-2 py-0.5 text-xs font-bold"
+                          className="inline-flex min-h-[44px] items-center gap-1 border-2 border-black bg-[var(--info-soft)] px-2.5 py-1 font-mono text-xs font-bold uppercase"
                         >
-                          <Paperclip className="h-3 w-3" />
+                          <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                           Struk
                         </button>
                       ) : null}
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <Button
                         type="button"
                         variant="secondary"
                         size="sm"
                         onClick={() => openEdit(tx)}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         Edit
                       </Button>
                       <Button
                         type="button"
                         variant="secondary"
-                        size="sm"
+                        size="icon"
                         disabled={isPending}
-                        onClick={() => handleDelete(tx)}
+                        aria-label={`Hapus ${tx.title}`}
+                        onClick={() => setDeleteTarget(tx)}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" />
+                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
                       </Button>
                     </div>
                   </div>
@@ -470,7 +491,6 @@ export function TransactionsManager({
         </>
       )}
 
-      {/* Create / Edit Transaction Modal */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
@@ -481,14 +501,14 @@ export function TransactionsManager({
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Transaction Type Switcher */}
             <div>
               <Label>Jenis Transaksi</Label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  aria-pressed={txType === "expense"}
                   onClick={() => setTxType("expense")}
-                  className={`font-display border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
+                  className={`font-display min-h-[44px] border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
                     txType === "expense"
                       ? "bg-[var(--danger)] text-white shadow-[3px_3px_0_#000]"
                       : "bg-white text-black hover:bg-[var(--surface-subtle)]"
@@ -498,8 +518,9 @@ export function TransactionsManager({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={txType === "income"}
                   onClick={() => setTxType("income")}
-                  className={`font-display border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
+                  className={`font-display min-h-[44px] border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
                     txType === "income"
                       ? "bg-[var(--success)] text-white shadow-[3px_3px_0_#000]"
                       : "bg-white text-black hover:bg-[var(--surface-subtle)]"
@@ -517,7 +538,7 @@ export function TransactionsManager({
                 name="title"
                 required
                 defaultValue={editing?.title ?? ""}
-                placeholder={txType === "income" ? "Contoh: Gaji Bulan Desember" : "Contoh: Makan Siang Warteg"}
+                placeholder={txType === "income" ? "Contoh: Gaji Bulan Desember" : "Contoh: Makan Siang"}
                 hasError={Boolean(feedback?.fieldErrors?.title)}
               />
               <FieldError message={feedback?.fieldErrors?.title?.[0]} />
@@ -530,6 +551,7 @@ export function TransactionsManager({
                   id="tx-amount"
                   name="amount"
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   step="1"
                   required
@@ -642,7 +664,7 @@ export function TransactionsManager({
                   <button
                     type="button"
                     onClick={() => setRemoveReceipt(true)}
-                    className="font-bold text-[var(--danger)] underline underline-offset-2 cursor-pointer"
+                    className="font-bold text-[var(--danger)] underline underline-offset-2"
                   >
                     Hapus struk
                   </button>
@@ -660,14 +682,13 @@ export function TransactionsManager({
                 Batal
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Simpan Transaksi"}
+                {isPending ? "Menyimpan..." : editing ? "Simpan" : "Simpan Transaksi"}
               </Button>
             </div>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* Receipt Preview Modal */}
       <Dialog open={Boolean(previewTx)} onOpenChange={(open) => !open && setPreviewTx(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -679,22 +700,24 @@ export function TransactionsManager({
           {previewTx?.receipt_signed_url ? (
             previewTx.receipt_path?.endsWith(".pdf") ? (
               <div className="space-y-4 border-2 border-black bg-[var(--canvas)] p-6 text-center">
-                <FileText className="mx-auto h-10 w-10" />
+                <FileText className="mx-auto h-10 w-10" aria-hidden="true" />
                 <p className="text-sm font-bold">Dokumen PDF Struk</p>
                 <Button asChild>
                   <a href={previewTx.receipt_signed_url} target="_blank" rel="noreferrer">
-                    Buka PDF di Tab Baru
+                    Buka PDF
                   </a>
                 </Button>
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="border-2 border-black bg-[var(--canvas)] p-2">
+                <div className="aspect-[4/3] w-full overflow-hidden border-2 border-black bg-[var(--canvas)] p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewTx.receipt_signed_url}
                     alt={`Bukti transaksi ${previewTx.title}`}
-                    className="max-h-[60dvh] w-full object-contain"
+                    width={900}
+                    height={675}
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <div className="flex justify-end">
@@ -713,6 +736,21 @@ export function TransactionsManager({
           )}
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Hapus Transaksi?"
+        description={
+          deleteTarget
+            ? `Transaksi "${deleteTarget.title}" (${formatIDR(deleteTarget.amount)}) akan dihapus dan saldo akun akan dikembalikan otomatis.`
+            : ""
+        }
+        confirmLabel="Hapus Transaksi"
+        variant="danger"
+        pending={isPending}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

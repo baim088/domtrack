@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "DOMTRACK — Pencatatan Keuangan Pribadi",
+    default: "DOMTRACK · Pencatatan Keuangan Pribadi",
     template: "%s | DOMTRACK",
   },
   description:

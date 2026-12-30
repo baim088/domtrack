@@ -20,7 +20,7 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
   const [state, formAction, pending] = React.useActionState(loginAction, initialState);
 
   return (
-    <Card className="border-[3px]">
+    <Card elevation="hero">
       <CardHeader>
         <CardTitle className="text-2xl">Masuk ke DomTrack</CardTitle>
         <CardDescription>Gunakan email dan password akun kamu.</CardDescription>

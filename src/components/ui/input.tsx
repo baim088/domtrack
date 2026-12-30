@@ -11,7 +11,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "flex h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
+          "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
           hasError && "border-[var(--danger)] focus-visible:outline-[var(--danger)]",
           className
         )}
@@ -32,7 +32,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <textarea
         className={cn(
-          "flex min-h-[88px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
+          "flex min-h-[88px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
           hasError && "border-[var(--danger)] focus-visible:outline-[var(--danger)]",
           className
         )}
@@ -54,7 +54,7 @@ const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProps>(
       <select
         ref={ref}
         className={cn(
-          "flex h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
+          "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm font-medium text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
           hasError && "border-[var(--danger)] focus-visible:outline-[var(--danger)]",
           className
         )}

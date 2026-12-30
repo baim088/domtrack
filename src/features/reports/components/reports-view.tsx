@@ -41,11 +41,11 @@ export function ReportsView({ report }: { report: ReportData }) {
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Basic Financial Reports
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Laporan Keuangan
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--ink-muted)]">
-            <CalendarDays className="h-4 w-4 shrink-0" />
+            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Periode aktif: <strong className="text-black">{report.rangeLabel}</strong> (
               {report.transactionCount} transaksi)
@@ -56,13 +56,19 @@ export function ReportsView({ report }: { report: ReportData }) {
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <Label>Jenis Periode</Label>
-            <div className="flex border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
+            <div
+              role="tablist"
+              aria-label="Pilih jenis periode laporan"
+              className="flex flex-wrap border-2 border-black bg-white p-1 shadow-[2px_2px_0_#000]"
+            >
               {PERIOD_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
+                  role="tab"
+                  aria-selected={report.period === opt.value}
                   onClick={() => navigate(opt.value, report.anchorDate)}
-                  className={`font-display px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
+                  className={`font-display min-h-[44px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
                     report.period === opt.value
                       ? "border-2 border-black bg-[var(--primary)] text-black"
                       : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
@@ -87,9 +93,8 @@ export function ReportsView({ report }: { report: ReportData }) {
         </div>
       </div>
 
-      {/* Summary KPI Grid (Asymmetric) */}
       <div className="grid gap-4 md:grid-cols-12">
-        <Card className="border-[3px] bg-[var(--primary)] md:col-span-5">
+        <Card elevation="hero" className="bg-[var(--primary)] md:col-span-5">
           <CardContent className="p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-black/80">
               Selisih Arus Kas Bersih
@@ -113,7 +118,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">
                   Total Pemasukan
                 </p>
-                <TrendingUp className="h-5 w-5 text-[var(--success)]" />
+                <TrendingUp className="h-5 w-5 text-[var(--success)]" aria-hidden="true" />
               </div>
               <p className="font-money mt-2 text-2xl font-extrabold text-[var(--success)]">
                 +{formatIDR(report.totalIncome)}
@@ -130,7 +135,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">
                   Total Pengeluaran
                 </p>
-                <TrendingDown className="h-5 w-5 text-[var(--danger)]" />
+                <TrendingDown className="h-5 w-5 text-[var(--danger)]" aria-hidden="true" />
               </div>
               <p className="font-money mt-2 text-2xl font-extrabold text-[var(--danger)]">
                 -{formatIDR(report.totalExpense)}
@@ -143,7 +148,6 @@ export function ReportsView({ report }: { report: ReportData }) {
         </div>
       </div>
 
-      {/* Main Charts */}
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardHeader>
@@ -155,7 +159,7 @@ export function ReportsView({ report }: { report: ReportData }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card elevation="flat" className="lg:col-span-5">
           <CardHeader>
             <CardTitle>Pengeluaran Berdasarkan Kategori</CardTitle>
             <CardDescription>Komposisi biaya pada {report.rangeLabel}</CardDescription>
@@ -166,19 +170,18 @@ export function ReportsView({ report }: { report: ReportData }) {
         </Card>
       </div>
 
-      {/* Detailed Category Tables */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card elevation="flat">
           <CardHeader>
             <CardTitle>Rincian Kategori Pengeluaran</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className={report.expenseByCategory.length > 0 ? "p-0" : undefined}>
             {report.expenseByCategory.length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)]">
                 Tidak ada transaksi pengeluaran pada periode ini.
               </p>
             ) : (
-              <div className="divide-y-2 divide-black border-2 border-black">
+              <div className="divide-y-2 divide-black">
                 {report.expenseByCategory.map((item) => (
                   <div
                     key={item.id}
@@ -186,13 +189,14 @@ export function ReportsView({ report }: { report: ReportData }) {
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
+                        aria-hidden="true"
                         className="h-3.5 w-3.5 shrink-0 border-2 border-black"
                         style={{ backgroundColor: item.color }}
                       />
                       <span className="truncate font-bold">{item.name}</span>
                       <Badge>{item.count}x</Badge>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <p className="font-money font-extrabold text-[var(--danger)]">
                         {formatIDR(item.total)}
                       </p>
@@ -207,17 +211,17 @@ export function ReportsView({ report }: { report: ReportData }) {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card elevation="flat">
           <CardHeader>
             <CardTitle>Rincian Kategori Pemasukan</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className={report.incomeByCategory.length > 0 ? "p-0" : undefined}>
             {report.incomeByCategory.length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)]">
                 Tidak ada transaksi pemasukan pada periode ini.
               </p>
             ) : (
-              <div className="divide-y-2 divide-black border-2 border-black">
+              <div className="divide-y-2 divide-black">
                 {report.incomeByCategory.map((item) => (
                   <div
                     key={item.id}
@@ -225,13 +229,14 @@ export function ReportsView({ report }: { report: ReportData }) {
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
+                        aria-hidden="true"
                         className="h-3.5 w-3.5 shrink-0 border-2 border-black"
                         style={{ backgroundColor: item.color }}
                       />
                       <span className="truncate font-bold">{item.name}</span>
                       <Badge variant="income">{item.count}x</Badge>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <p className="font-money font-extrabold text-[var(--success)]">
                         {formatIDR(item.total)}
                       </p>
