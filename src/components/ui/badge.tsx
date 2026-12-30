@@ -9,7 +9,7 @@ const badgeVariants = cva(
       variant: {
         default: "bg-[var(--surface-subtle)] text-[var(--ink)]",
         primary: "bg-[var(--primary)] text-[var(--ink)]",
-        income: "bg-[var(--primary)] text-[var(--ink)]",
+        income: "bg-[var(--success)] text-[var(--ink)]",
         expense: "bg-[var(--danger)] text-[var(--ink)]",
         info: "bg-[var(--info)] text-[var(--ink)]",
         warning: "bg-[var(--warning)] text-[var(--ink)]",

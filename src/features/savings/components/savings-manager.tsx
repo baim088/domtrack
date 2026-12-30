@@ -538,7 +538,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                   onClick={() => setContribType("deposit")}
                   className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     contribType === "deposit"
-                      ? "bg-[var(--primary)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      ? "bg-[var(--success)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
                       : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >

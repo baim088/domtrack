@@ -47,7 +47,7 @@ export function FinancialChartsSection({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--primary)]"
+                className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--success)]"
               />
               Pemasukan
             </span>

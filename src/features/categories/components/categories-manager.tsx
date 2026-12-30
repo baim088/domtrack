@@ -185,7 +185,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           onClick={() => setActiveTab("income")}
           className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "income"
-              ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
+              ? "border-2 border-[var(--border-ink)] bg-[var(--success)] text-[var(--ink)]"
               : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
           }`}
         >

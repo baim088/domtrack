@@ -264,7 +264,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold uppercase text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 border border-[var(--border-ink)] bg-[var(--primary)]" />
+                <span className="inline-block h-2.5 w-2.5 border border-[var(--border-ink)] bg-[var(--success)]" />
                 Masuk
               </span>
               <span className="inline-flex items-center gap-1">
@@ -375,14 +375,14 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                               <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--info)]" />
                             ) : null}
                             {hasTarget ? (
-                              <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--primary)]" />
+                              <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--success)]" />
                             ) : null}
                           </div>
                         </div>
 
                         <div className="mt-1 flex flex-wrap gap-1 sm:hidden">
                           {dayIncome > 0 ? (
-                            <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--primary)]" />
+                            <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--success)]" />
                           ) : null}
                           {dayExpense > 0 ? (
                             <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--danger)]" />
@@ -394,7 +394,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                             <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--info)]" />
                           ) : null}
                           {hasTarget ? (
-                            <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--primary)]" />
+                            <span className="inline-block h-2 w-2 border border-[var(--border-ink)] bg-[var(--success)]" />
                           ) : null}
                         </div>
                       </>

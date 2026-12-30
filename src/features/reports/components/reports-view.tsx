@@ -381,7 +381,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--primary)]"
+                  className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--success)]"
                 />
                 Pemasukan
               </span>
@@ -447,7 +447,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               onClick={() => setBreakdownTab("income")}
               className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 breakdownTab === "income"
-                  ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
+                  ? "border-2 border-[var(--border-ink)] bg-[var(--success)] text-[var(--ink)]"
                   : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
               }`}
             >

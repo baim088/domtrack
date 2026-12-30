@@ -107,7 +107,7 @@ export function BudgetOverviewCard({ month, budgetSummary }: BudgetOverviewCardP
                     ? "var(--danger)"
                     : budget.status === "warning"
                       ? "var(--warning)"
-                      : "var(--primary)";
+                      : "var(--success)";
 
                 return (
                   <div key={budget.id} className="space-y-2">

@@ -298,7 +298,7 @@ export function BudgetsManager({
                 ? "var(--danger)"
                 : budget.status === "warning"
                   ? "var(--warning)"
-                  : "var(--primary)";
+                  : "var(--success)";
 
             return (
               <Card key={budget.id} interactive>
