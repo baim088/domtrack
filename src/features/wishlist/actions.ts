@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
+import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import { wishlistSchema } from "./schemas";
 
@@ -20,7 +21,7 @@ export async function createWishlistAction(formData: FormData): Promise<ActionRe
 
   if (!parsed.success) {
     return {
-      error: "Periksa kembali data item wishlist.",
+      error: "Data yang dimasukkan belum benar. Cek lagi isian wishlist-mu, ya.",
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
@@ -30,7 +31,7 @@ export async function createWishlistAction(formData: FormData): Promise<ActionRe
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase.from("wishlists").insert({
     user_id: user.id,
@@ -43,10 +44,14 @@ export async function createWishlistAction(formData: FormData): Promise<ActionRe
     note: parsed.data.note ?? null,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, item wishlist belum berhasil disimpan. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/wishlist");
-  return { success: "Item wishlist berhasil ditambahkan." };
+  return { success: "Sip! Item baru berhasil masuk ke wishlist kamu." };
 }
 
 export async function updateWishlistAction(id: string, formData: FormData): Promise<ActionResult> {
@@ -63,7 +68,7 @@ export async function updateWishlistAction(id: string, formData: FormData): Prom
 
   if (!parsed.success) {
     return {
-      error: "Periksa kembali perubahan item wishlist.",
+      error: "Data yang dimasukkan belum benar. Cek lagi perubahannya, ya.",
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
@@ -73,7 +78,7 @@ export async function updateWishlistAction(id: string, formData: FormData): Prom
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("wishlists")
@@ -89,10 +94,14 @@ export async function updateWishlistAction(id: string, formData: FormData): Prom
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, perubahan wishlist belum berhasil disimpan. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/wishlist");
-  return { success: "Item wishlist berhasil diperbarui." };
+  return { success: "Sip! Item wishlist berhasil diperbarui." };
 }
 
 export async function toggleWishlistPurchasedAction(
@@ -104,7 +113,7 @@ export async function toggleWishlistPurchasedAction(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("wishlists")
@@ -115,13 +124,17 @@ export async function toggleWishlistPurchasedAction(
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Status item belum berhasil diperbarui. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/wishlist");
   return {
     success: nextPurchased
-      ? "Item ditandai sudah dibeli."
-      : "Item dikembalikan ke daftar belum dibeli.",
+      ? "Asyik! Item ini sudah ditandai terbeli."
+      : "Oke, item dikembalikan ke daftar belum dibeli.",
   };
 }
 
@@ -131,7 +144,7 @@ export async function deleteWishlistAction(id: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi login telah berakhir." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("wishlists")
@@ -139,7 +152,11 @@ export async function deleteWishlistAction(id: string): Promise<ActionResult> {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Item wishlist belum berhasil dihapus. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/wishlist");
   return { success: "Item wishlist berhasil dihapus." };

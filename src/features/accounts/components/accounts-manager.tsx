@@ -133,11 +133,14 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Wallet Management
+            Kelola Dompet
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Daftar Dompet
           </h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Pantau saldo tunai, rekening bank, dan e-wallet kamu dari satu tempat.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {archivedAccounts.length > 0 ? (
@@ -152,7 +155,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
           ) : null}
           <Button type="button" onClick={openCreate}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Tambah Akun
+            Tambah Dompet
           </Button>
         </div>
       </div>
@@ -172,7 +175,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-              Total Saldo Seluruh Akun Aktif ({activeAccounts.length} Akun)
+              Total Saldo Seluruh Dompet Aktif ({activeAccounts.length} Dompet)
             </p>
             <p className="font-money mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
               {formatIDR(totalActiveBalance)}
@@ -202,12 +205,12 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
       {activeAccounts.length === 0 ? (
         <EmptyState
           icon={Wallet}
-          title="Belum ada akun sumber dana"
-          description="Tambahkan dompet tunai, rekening bank, atau e-wallet agar pencatatan transaksi dan saldo otomatis aktif."
+          title="Kamu belum punya dompet nih"
+          description="Yuk, tambahkan dompet tunai, rekening bank, atau e-wallet supaya catatan transaksi dan saldomu langsung terpantau."
           action={
             <Button type="button" onClick={openCreate}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Tambah Akun
+              Tambah Dompet
             </Button>
           }
         />
@@ -303,7 +306,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
 
                   <Button asChild variant="secondary" size="sm" className="w-full justify-between">
                     <Link href={`/accounts/${account.id}`}>
-                      Detail Akun
+                      Detail Dompet
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </Button>
@@ -316,7 +319,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
 
       {showArchived && archivedAccounts.length > 0 ? (
         <section className="space-y-3 border-t-2 border-black pt-6">
-          <h2 className="text-lg font-bold">Akun Diarsipkan</h2>
+          <h2 className="text-lg font-bold">Dompet Diarsipkan</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {archivedAccounts.map((account) => (
               <Card key={account.id} elevation="flat" className="bg-[var(--surface-subtle)]">
@@ -354,15 +357,15 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? "Ubah Informasi Akun" : "Tambah Akun Sumber Dana"}</DialogTitle>
+            <DialogTitle>{editing ? "Ubah Info Dompet" : "Tambah Dompet Baru"}</DialogTitle>
             <DialogDescription>
-              Saldo akhir dihitung otomatis dari saldo awal, transaksi, dan transfer.
+              Saldo terkini dihitung otomatis dari saldo awal, transaksi, dan transfer kamu.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="acc-name">Nama Akun</Label>
+              <Label htmlFor="acc-name">Nama Dompet</Label>
               <Input
                 id="acc-name"
                 name="name"
@@ -376,23 +379,23 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="acc-type">Jenis Akun</Label>
+                <Label htmlFor="acc-type">Jenis Dompet</Label>
                 <Select
                   name="type"
                   value={accountType}
                   onValueChange={(value) => setAccountType(value as AccountType)}
                 >
                   <SelectTrigger id="acc-type">
-                    <SelectValue placeholder="Pilih jenis akun" />
+                    <SelectValue placeholder="Pilih jenis dompet" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cash">Tunai (Cash)</SelectItem>
+                    <SelectItem value="cash">Tunai</SelectItem>
                     <SelectItem value="bank">Rekening Bank</SelectItem>
                     <SelectItem value="e_wallet">E-Wallet</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                  Ikon akun disesuaikan otomatis mengikuti jenis akun.
+                  Ikon dompet otomatis menyesuaikan jenisnya.
                 </p>
               </div>
 
@@ -440,7 +443,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                 Batal
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Menyimpan..." : editing ? "Simpan" : "Tambah Akun"}
+                {isPending ? "Menyimpan..." : editing ? "Simpan" : "Tambah Dompet"}
               </Button>
             </div>
           </form>
@@ -452,13 +455,13 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
         onOpenChange={(open) => !open && setConfirmTarget(null)}
         title={
           confirmTarget && confirmTarget.activity_count > 0
-            ? "Arsipkan Akun?"
-            : "Hapus Akun Permanen?"
+            ? "Arsipkan Dompet?"
+            : "Hapus Dompet Permanen?"
         }
         description={
           confirmTarget && confirmTarget.activity_count > 0
-            ? `Akun "${confirmTarget.name}" memiliki ${confirmTarget.activity_count} riwayat transaksi/transfer dan akan diarsipkan agar saldo historis tetap akurat.`
-            : `Akun "${confirmTarget?.name ?? ""}" belum memiliki transaksi dan akan dihapus permanen.`
+            ? `Dompet "${confirmTarget.name}" punya ${confirmTarget.activity_count} riwayat transaksi atau transfer, jadi akan diarsipkan supaya saldomu tetap akurat.`
+            : `Dompet "${confirmTarget?.name ?? ""}" belum punya transaksi dan akan dihapus permanen.`
         }
         confirmLabel={
           confirmTarget && confirmTarget.activity_count > 0 ? "Arsipkan" : "Hapus Permanen"

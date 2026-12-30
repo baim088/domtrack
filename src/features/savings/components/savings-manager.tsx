@@ -162,9 +162,12 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Saving Goals
+            Target Tabungan
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Target Tabungan</h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Sedikit demi sedikit, wujudkan target yang ingin kamu capai.
+          </p>
         </div>
         <Button type="button" onClick={openCreateGoal}>
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -244,8 +247,8 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
       {summary.goals.length === 0 ? (
         <EmptyState
           icon={PiggyBank}
-          title="Belum ada target tabungan"
-          description="Buat target seperti Dana Darurat, Laptop Kerja, atau Liburan untuk memantau progres pengumpulan dana."
+          title="Kamu belum punya target tabungan nih"
+          description="Tentukan tujuan pertamamu seperti Dana Darurat, Laptop Kerja, atau Liburan, lalu mulai kumpulkan dananya, yuk!"
           action={
             <Button type="button" onClick={openCreateGoal}>
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -344,7 +347,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                     </div>
                     <p className="font-mono text-xs text-[var(--ink-muted)]">
                       {goal.is_completed
-                        ? "Target sudah tercapai penuh."
+                        ? "Mantap! Target ini sudah tercapai penuh."
                         : `Sisa target: ${formatIDR(goal.remaining_amount)}`}
                     </p>
                   </div>

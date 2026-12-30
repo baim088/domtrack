@@ -139,11 +139,11 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Purchase Planning
+            Rencana Belanja
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Wishlist Belanja</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Rencanakan pembelian barang atau kebutuhan, atur prioritas, dan hubungkan ke Target
+            Catat barang yang pengen kamu beli, atur prioritasnya, dan hubungkan ke Target
             Tabungan.
           </p>
         </div>
@@ -257,15 +257,15 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
           icon={Heart}
           title={
             summary.items.length === 0
-              ? "Wishlist kamu masih kosong"
+              ? "Wishlist kamu masih kosong nih"
               : filter === "purchased"
-                ? "Belum ada item yang ditandai sudah dibeli"
-                : "Semua item wishlist sudah terbeli"
+                ? "Belum ada item yang ditandai terbeli"
+                : "Asyik! Semua item wishlist kamu sudah terbeli"
           }
           description={
             summary.items.length === 0
-              ? "Catat barang atau kebutuhan yang ingin dibeli agar lebih terkontrol dan tidak impulsif."
-              : "Ubah tab filter atau tambahkan rencana pembelian baru."
+              ? "Tulis dulu barang atau kebutuhan yang ingin kamu beli supaya belanjamu tetap terencana dan nggak impulsif."
+              : "Coba cek tab lain atau tambahkan rencana belanja baru, ya."
           }
           action={
             <Button type="button" onClick={openCreate}>

@@ -125,11 +125,14 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Category Management
+            Kelola Kategori
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Kategori Transaksi
           </h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Kelompokkan pemasukan dan pengeluaranmu biar laporan keuangan makin jelas.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {archivedAll.length > 0 ? (
@@ -196,8 +199,8 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
       {filteredActive.length === 0 ? (
         <EmptyState
           icon={Tags}
-          title={`Belum ada kategori ${activeTab === "income" ? "pemasukan" : "pengeluaran"}`}
-          description="Buat kategori agar setiap pemasukan dan pengeluaran tercatat terstruktur."
+          title={`Belum ada kategori ${activeTab === "income" ? "pemasukan" : "pengeluaran"} nih`}
+          description="Yuk, buat kategori dulu supaya setiap pemasukan dan pengeluaranmu tercatat lebih rapi."
           action={
             <Button type="button" onClick={openCreate}>
               <Plus className="h-4 w-4" aria-hidden="true" />

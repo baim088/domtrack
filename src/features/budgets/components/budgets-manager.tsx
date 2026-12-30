@@ -132,11 +132,14 @@ export function BudgetsManager({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Budget Management &middot; {formatMonthLabel(summary.month)}
+            Kelola Anggaran &middot; {formatMonthLabel(summary.month)}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Anggaran Bulanan
           </h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Tentukan batas pengeluaran per kategori supaya keuanganmu tetap terkontrol.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
@@ -269,8 +272,8 @@ export function BudgetsManager({
       {summary.budgets.length === 0 ? (
         <EmptyState
           icon={PieChart}
-          title={`Belum ada anggaran untuk ${formatMonthLabel(summary.month)}`}
-          description="Tetapkan batas pengeluaran per kategori agar sistem bisa memantau pemakaian dan memberi peringatan saat mendekati batas."
+          title={`Kamu belum punya anggaran untuk ${formatMonthLabel(summary.month)}`}
+          description="Yuk, mulai atur batas pengeluaran per kategori supaya keuanganmu tetap terkontrol!"
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button type="button" variant="secondary" disabled={isPending} onClick={handleCopyPrevious}>

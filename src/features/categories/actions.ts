@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import { categorySchema } from "./schemas";
 import type { ActionResult } from "@/features/accounts/actions";
 
@@ -11,7 +12,7 @@ export async function createCategoryAction(formData: FormData): Promise<ActionRe
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = categorySchema.safeParse({
     name: formData.get("name"),
@@ -33,12 +34,14 @@ export async function createCategoryAction(formData: FormData): Promise<ActionRe
     if (error.code === "23505") {
       return { error: "Kategori dengan nama dan jenis yang sama sudah ada." };
     }
-    return { error: error.message };
+    return {
+      error: friendlyError(error.message, "Yah, kategori baru belum berhasil disimpan. Coba lagi, ya."),
+    };
   }
 
   revalidatePath("/categories");
   revalidatePath("/transactions");
-  return { success: "Kategori berhasil ditambahkan." };
+  return { success: "Sip! Kategori baru berhasil ditambahkan." };
 }
 
 export async function updateCategoryAction(id: string, formData: FormData): Promise<ActionResult> {
@@ -47,7 +50,7 @@ export async function updateCategoryAction(id: string, formData: FormData): Prom
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = categorySchema.safeParse({
     name: formData.get("name"),
@@ -67,7 +70,7 @@ export async function updateCategoryAction(id: string, formData: FormData): Prom
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!existing) return { error: "Kategori tidak ditemukan." };
+  if (!existing) return { error: "Kategorinya tidak ditemukan." };
 
   if (existing.type !== parsed.data.type) {
     const { count } = await supabase
@@ -78,7 +81,7 @@ export async function updateCategoryAction(id: string, formData: FormData): Prom
 
     if ((count ?? 0) > 0) {
       return {
-        error: "Jenis kategori tidak dapat diubah karena sudah digunakan pada transaksi.",
+        error: "Jenis kategori tidak bisa diubah karena sudah dipakai di transaksi.",
       };
     }
   }
@@ -93,14 +96,16 @@ export async function updateCategoryAction(id: string, formData: FormData): Prom
     if (error.code === "23505") {
       return { error: "Kategori dengan nama dan jenis yang sama sudah ada." };
     }
-    return { error: error.message };
+    return {
+      error: friendlyError(error.message, "Yah, perubahan kategori belum berhasil disimpan. Coba lagi, ya."),
+    };
   }
 
   revalidatePath("/categories");
   revalidatePath("/transactions");
   revalidatePath("/");
   revalidatePath("/reports");
-  return { success: "Kategori berhasil diperbarui." };
+  return { success: "Sip! Kategori berhasil diperbarui." };
 }
 
 export async function deleteOrArchiveCategoryAction(id: string): Promise<ActionResult> {
@@ -109,7 +114,7 @@ export async function deleteOrArchiveCategoryAction(id: string): Promise<ActionR
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { count } = await supabase
     .from("transactions")
@@ -124,12 +129,16 @@ export async function deleteOrArchiveCategoryAction(id: string): Promise<ActionR
       .eq("id", id)
       .eq("user_id", user.id);
 
-    if (error) return { error: error.message };
+    if (error) {
+      return {
+        error: friendlyError(error.message, "Kategori belum berhasil diarsipkan. Coba lagi, ya."),
+      };
+    }
 
     revalidatePath("/categories");
     revalidatePath("/transactions");
     return {
-      success: "Kategori sudah dipakai transaksi sehingga diarsipkan agar histori tetap utuh.",
+      success: "Kategori ini diarsipkan karena sudah dipakai di transaksi, supaya riwayatmu tetap rapi.",
     };
   }
 
@@ -139,7 +148,11 @@ export async function deleteOrArchiveCategoryAction(id: string): Promise<ActionR
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Kategori belum berhasil dihapus. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/categories");
   revalidatePath("/transactions");
@@ -152,7 +165,7 @@ export async function restoreCategoryAction(id: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("categories")
@@ -160,9 +173,13 @@ export async function restoreCategoryAction(id: string): Promise<ActionResult> {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Kategori belum berhasil diaktifkan kembali. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/categories");
   revalidatePath("/transactions");
-  return { success: "Kategori diaktifkan kembali." };
+  return { success: "Sip! Kategori aktif kembali." };
 }

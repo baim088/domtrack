@@ -29,7 +29,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
         <Button asChild variant="secondary" size="sm">
           <Link href="/accounts">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Kembali ke Akun
+            Kembali ke Dompet
           </Link>
         </Button>
 
@@ -52,7 +52,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                 {account.is_archived ? <Badge variant="warning">Arsip</Badge> : null}
               </div>
               <p className="text-sm text-[var(--ink-muted)]">
-                Rincian saldo dan riwayat aktivitas akun
+                Rincian saldo dan riwayat aktivitas dompet ini
               </p>
             </div>
           </div>
@@ -134,8 +134,8 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
             {transactions.length === 0 ? (
               <EmptyState
                 icon={ReceiptText}
-                title="Belum ada transaksi di akun ini"
-                description="Transaksi pemasukan dan pengeluaran yang menggunakan akun ini akan muncul di sini."
+                title="Belum ada transaksi di dompet ini"
+                description="Transaksi pemasukan dan pengeluaran yang pakai dompet ini bakal muncul di sini."
               />
             ) : (
               <div className="divide-y-2 divide-black">
@@ -175,8 +175,8 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
             {transfers.length === 0 ? (
               <EmptyState
                 icon={ArrowLeftRight}
-                title="Belum ada transfer di akun ini"
-                description="Perpindahan dana masuk atau keluar yang melibatkan akun ini akan tercatat di sini."
+                title="Belum ada transfer di dompet ini"
+                description="Perpindahan dana masuk atau keluar yang lewat dompet ini bakal tercatat di sini."
               />
             ) : (
               <div className="divide-y-2 divide-black">

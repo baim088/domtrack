@@ -149,13 +149,13 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Debt Management
+            Catatan Pinjaman
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Utang dan Piutang
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Catat pinjaman pribadi, pantau cicilan pembayaran, dan tanggal jatuh tempo.
+            Catat pinjaman pribadi, pantau cicilan, dan cek jatuh temponya biar nggak kelewat.
           </p>
         </div>
 
@@ -278,13 +278,13 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
           icon={HandCoins}
           title={
             summary.items.length === 0
-              ? "Belum ada catatan utang atau piutang"
-              : "Tidak ada catatan pada tab ini"
+              ? "Belum ada catatan utang atau piutang nih"
+              : "Belum ada catatan di tab ini"
           }
           description={
             summary.items.length === 0
-              ? "Catat uang yang dipinjam atau dipinjamkan agar status pelunasan dan tanggal jatuh tempo selalu terpantau."
-              : "Coba pilih filter tab lain untuk melihat catatan yang tersimpan."
+              ? "Catat uang yang kamu pinjam atau pinjamkan supaya status pelunasan dan tanggal jatuh temponya selalu terpantau."
+              : "Coba cek tab lain untuk melihat catatanmu yang tersimpan, ya."
           }
           action={
             summary.items.length === 0 ? (
@@ -483,7 +483,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                       : "bg-white text-[var(--ink)] hover:bg-[var(--warning-soft)]"
                   }`}
                 >
-                  Utang (Saya Pinjam)
+                  Utang (Kamu Pinjam)
                 </button>
                 <button
                   type="button"

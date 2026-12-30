@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import { accountSchema } from "./schemas";
 
 export interface ActionResult {
@@ -16,7 +17,7 @@ export async function createAccountAction(formData: FormData): Promise<ActionRes
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = accountSchema.safeParse({
     name: formData.get("name"),
@@ -35,13 +36,17 @@ export async function createAccountAction(formData: FormData): Promise<ActionRes
     ...parsed.data,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, dompet baru belum berhasil disimpan. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath("/transactions");
   revalidatePath("/transfers");
-  return { success: "Akun berhasil ditambahkan." };
+  return { success: "Sip! Dompet baru berhasil ditambahkan." };
 }
 
 export async function updateAccountAction(id: string, formData: FormData): Promise<ActionResult> {
@@ -50,7 +55,7 @@ export async function updateAccountAction(id: string, formData: FormData): Promi
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const parsed = accountSchema.safeParse({
     name: formData.get("name"),
@@ -70,14 +75,18 @@ export async function updateAccountAction(id: string, formData: FormData): Promi
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Yah, info dompet belum berhasil diperbarui. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${id}`);
   revalidatePath("/transactions");
   revalidatePath("/transfers");
-  return { success: "Informasi akun berhasil diperbarui." };
+  return { success: "Sip! Info dompetmu berhasil diperbarui." };
 }
 
 export async function deleteOrArchiveAccountAction(id: string): Promise<ActionResult> {
@@ -86,7 +95,7 @@ export async function deleteOrArchiveAccountAction(id: string): Promise<ActionRe
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const [{ count: txCount }, { count: trCount }] = await Promise.all([
     supabase
@@ -110,25 +119,33 @@ export async function deleteOrArchiveAccountAction(id: string): Promise<ActionRe
       .eq("id", id)
       .eq("user_id", user.id);
 
-    if (error) return { error: error.message };
+    if (error) {
+      return {
+        error: friendlyError(error.message, "Dompet belum berhasil diarsipkan. Coba lagi, ya."),
+      };
+    }
 
     revalidatePath("/");
     revalidatePath("/accounts");
     revalidatePath("/transactions");
     revalidatePath("/transfers");
     return {
-      success: "Akun memiliki histori transaksi sehingga diarsipkan agar saldo historis tetap akurat.",
+      success: "Dompet ini diarsipkan karena sudah punya riwayat transaksi, supaya saldomu tetap akurat.",
     };
   }
 
   const { error } = await supabase.from("accounts").delete().eq("id", id).eq("user_id", user.id);
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Dompet belum berhasil dihapus. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath("/transactions");
   revalidatePath("/transfers");
-  return { success: "Akun berhasil dihapus permanen." };
+  return { success: "Dompet berhasil dihapus permanen." };
 }
 
 export async function restoreAccountAction(id: string): Promise<ActionResult> {
@@ -137,7 +154,7 @@ export async function restoreAccountAction(id: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
   const { error } = await supabase
     .from("accounts")
@@ -145,11 +162,15 @@ export async function restoreAccountAction(id: string): Promise<ActionResult> {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: friendlyError(error.message, "Dompet belum berhasil diaktifkan kembali. Coba lagi, ya."),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath("/transactions");
   revalidatePath("/transfers");
-  return { success: "Akun diaktifkan kembali." };
+  return { success: "Sip! Dompet aktif kembali dan siap dipakai." };
 }
