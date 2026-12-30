@@ -56,10 +56,13 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href="/transactions?new=1"
-                className="font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline"
               >
                 Tambah Transaksi
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           ) : (
@@ -97,10 +100,13 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href="/transactions?new=1"
-                className="font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline"
               >
                 Tambah Transaksi
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           ) : (
@@ -152,10 +158,13 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href={`/budgets?month=${month}&new=1`}
-                className="font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline"
               >
                 Tambah Anggaran
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           ) : (

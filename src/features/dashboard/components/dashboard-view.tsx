@@ -46,7 +46,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
               type="month"
               value={data.month}
               onChange={(e) => handleMonthChange(e.target.value)}
-              className="w-44"
+              className="w-48"
             />
           </div>
           <Button asChild variant="secondary">

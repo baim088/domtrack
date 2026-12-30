@@ -32,10 +32,13 @@ export function FinancialChartsSection({
           </div>
           <Link
             href="/reports"
-            className="font-display inline-flex shrink-0 items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="group font-display inline-flex shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             Laporan
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </Link>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-between gap-4">
@@ -71,10 +74,13 @@ export function FinancialChartsSection({
               <span>{expenseByCategory.length} kategori pengeluaran aktif</span>
               <Link
                 href="/reports"
-                className="font-display inline-flex items-center gap-1 text-[var(--ink)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
               >
                 Rincian
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           ) : null}
