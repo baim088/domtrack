@@ -386,3 +386,38 @@ export async function getUnreadNotificationCount(): Promise<number> {
   if (error) return 0;
   return count ?? 0;
 }
+
+export async function getNotificationBellData(limit = 5): Promise<{
+  unreadCount: number;
+  recentItems: NotificationRow[];
+}> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { unreadCount: 0, recentItems: [] };
+
+  const [countRes, listRes] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("is_read", false),
+    supabase
+      .from("notifications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(limit),
+  ]);
+
+  if (countRes.error || listRes.error) {
+    return { unreadCount: 0, recentItems: [] };
+  }
+
+  return {
+    unreadCount: countRes.count ?? 0,
+    recentItems: (listRes.data ?? []) as NotificationRow[],
+  };
+}
