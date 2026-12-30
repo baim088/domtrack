@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/utils";
+import { getUnreadNotificationCount } from "@/features/notifications/queries";
+import { getUserPreferences } from "@/features/settings/queries";
 import { AppShell } from "@/components/layout/app-shell";
 import { SetupBanner } from "@/components/layout/setup-banner";
+import { ThemeSync } from "@/components/theme/theme-provider";
 
 export default async function DashboardLayout({
   children,
@@ -22,11 +25,11 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, unreadNotifications, prefState] = await Promise.all([
+    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    getUnreadNotificationCount(),
+    getUserPreferences(),
+  ]);
 
   const userName =
     profile?.full_name ||
@@ -35,8 +38,17 @@ export default async function DashboardLayout({
     "Pengguna";
 
   return (
-    <AppShell userName={userName} userEmail={user.email ?? ""}>
-      {children}
-    </AppShell>
+    <>
+      {!prefState.migrationMissing ? (
+        <ThemeSync serverTheme={prefState.preferences.theme} />
+      ) : null}
+      <AppShell
+        userName={userName}
+        userEmail={user.email ?? ""}
+        unreadNotifications={unreadNotifications}
+      >
+        {children}
+      </AppShell>
+    </>
   );
 }

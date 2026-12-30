@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Calendar, Mail, Save, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { Calendar, Mail, Save, Settings, ShieldCheck } from "lucide-react";
 import type { ActionResult } from "@/features/accounts/actions";
 import { updateProfileAction } from "@/features/profile/actions";
 import { formatDateID } from "@/lib/format";
@@ -46,14 +47,23 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
 
   return (
     <div className="space-y-6 nb-enter">
-      <div>
-        <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Profil Akun
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Profil Pengguna</h1>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Atur nama dan informasi dasar akun DomTrack kamu di sini.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            Profil Akun
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Profil Pengguna</h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Atur nama dan informasi dasar akun DomTrack kamu di sini.
+          </p>
+        </div>
+
+        <Button asChild variant="secondary">
+          <Link href="/settings">
+            <Settings className="h-4 w-4" aria-hidden="true" />
+            Buka Pengaturan
+          </Link>
+        </Button>
       </div>
 
       {feedback?.success ? (
@@ -76,7 +86,7 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
             <div className="flex items-center gap-4">
               <div
                 aria-hidden="true"
-                className="nb-avatar-circle font-display flex h-16 w-16 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] text-xl font-bold uppercase tracking-wider text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                className="nb-avatar-circle font-display flex h-16 w-16 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] text-xl font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
               >
                 {initials}
               </div>

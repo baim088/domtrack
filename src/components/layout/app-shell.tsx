@@ -7,17 +7,20 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   ArrowLeftRight,
   BarChart3,
+  Bell,
   CalendarDays,
   ChevronRight,
   HandCoins,
   Heart,
   LayoutDashboard,
+  Lightbulb,
   LogOut,
   Menu,
   PieChart,
   PiggyBank,
   ReceiptText,
   Repeat,
+  Settings,
   Tags,
   Wallet,
   X,
@@ -25,7 +28,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/features/auth/actions";
+import { quickUpdateThemeAction } from "@/features/settings/actions";
 import { DomTrackLogo } from "@/components/brand/domtrack-logo";
+import { ThemeToggleButton } from "@/components/theme/theme-provider";
 import { Button } from "@/components/ui/button";
 
 interface NavItem {
@@ -44,6 +49,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
     title: "Ringkasan",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/insights", label: "Insight", icon: Lightbulb },
       { href: "/calendar", label: "Kalender", icon: CalendarDays },
       { href: "/reports", label: "Laporan", icon: BarChart3 },
     ],
@@ -70,6 +76,8 @@ const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { href: "/accounts", label: "Dompet", icon: Wallet },
       { href: "/categories", label: "Kategori", icon: Tags },
+      { href: "/notifications", label: "Notifikasi", icon: Bell },
+      { href: "/settings", label: "Pengaturan", icon: Settings },
     ],
   },
 ];
@@ -100,10 +108,16 @@ function getSectionLabel(pathname: string): string {
 interface AppShellProps {
   userName: string;
   userEmail: string;
+  unreadNotifications?: number;
   children: React.ReactNode;
 }
 
-export function AppShell({ userName, userEmail, children }: AppShellProps) {
+export function AppShell({
+  userName,
+  userEmail,
+  unreadNotifications = 0,
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isLoggingOut, startLogout] = React.useTransition();
@@ -113,6 +127,9 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
   const sectionLabel = getSectionLabel(pathname);
   const isProfileActive =
     pathname === "/profile" || pathname.startsWith("/profile/");
+  const isNotificationsActive =
+    pathname === "/notifications" || pathname.startsWith("/notifications/");
+  const unreadLabel = unreadNotifications > 9 ? "9+" : String(unreadNotifications);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -123,6 +140,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
     startLogout(async () => {
       await logoutAction();
     });
+  };
+
+  const handleThemePersist = (next: "light" | "dark") => {
+    void quickUpdateThemeAction(next);
   };
 
   return (
@@ -155,20 +176,28 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
+                  const showBadge = item.href === "/notifications" && unreadNotifications > 0;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex min-h-[38px] items-center gap-2.5 border-2 px-2.5 py-1.5 text-[13px] transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                        "flex min-h-[38px] items-center justify-between gap-2 border-2 px-2.5 py-1.5 text-[13px] transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                         active
-                          ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                          ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
                           : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {showBadge ? (
+                        <span className="font-mono shrink-0 border border-[var(--border-ink)] bg-[var(--danger)] px-1.5 py-0.2 text-[10px] font-bold text-[var(--danger-ink)]">
+                          {unreadLabel}
+                        </span>
+                      ) : null}
                     </Link>
                   );
                 })}
@@ -202,13 +231,39 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
         </Link>
 
         <div className="flex items-center gap-2">
+          <ThemeToggleButton className="h-10 w-10" onThemeChange={handleThemePersist} />
+
+          <Link
+            href="/notifications"
+            title="Notifikasi"
+            aria-label={
+              unreadNotifications > 0
+                ? `Notifikasi (${unreadNotifications} belum dibaca)`
+                : "Notifikasi"
+            }
+            aria-current={isNotificationsActive ? "page" : undefined}
+            className={cn(
+              "relative flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+              isNotificationsActive
+                ? "bg-[var(--primary)] text-[var(--primary-ink)]"
+                : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--warning-soft)]",
+            )}
+          >
+            <Bell className="h-4 w-4" aria-hidden="true" />
+            {unreadNotifications > 0 ? (
+              <span className="font-mono absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger)] px-1 text-[10px] font-bold text-[var(--danger-ink)]">
+                {unreadLabel}
+              </span>
+            ) : null}
+          </Link>
+
           <Link
             href="/profile"
             title={`${userName} (${userEmail})`}
             aria-label={`Buka profil ${userName}`}
             aria-current={isProfileActive ? "page" : undefined}
             className={cn(
-              "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+              "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
               isProfileActive
                 ? "bg-[var(--primary-hover)]"
                 : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
@@ -251,7 +306,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                 <DomTrackLogo size="sm" />
                 <DialogPrimitive.Close
                   aria-label="Tutup menu"
-                  className="flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] hover:bg-[var(--warning-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  className="flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--warning-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </DialogPrimitive.Close>
@@ -269,6 +324,8 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                       {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = isActive(item.href);
+                        const showBadge =
+                          item.href === "/notifications" && unreadNotifications > 0;
                         return (
                           <Link
                             key={item.href}
@@ -276,17 +333,24 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                             aria-current={active ? "page" : undefined}
                             onClick={() => setMobileOpen(false)}
                             className={cn(
-                              "flex min-h-[44px] items-center gap-3 border-2 px-3 py-2 text-sm transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                              "flex min-h-[44px] items-center justify-between gap-2 border-2 px-3 py-2 text-sm transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                               active
-                                ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold shadow-[3px_3px_0_var(--shadow-ink)]"
-                                : "border-transparent font-medium hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
+                                ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                                : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--warning-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
                             )}
                           >
-                            <Icon
-                              className="h-4 w-4 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>{item.label}</span>
+                            <span className="flex items-center gap-3">
+                              <Icon
+                                className="h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{item.label}</span>
+                            </span>
+                            {showBadge ? (
+                              <span className="font-mono border border-[var(--border-ink)] bg-[var(--danger)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--danger-ink)]">
+                                {unreadLabel}
+                              </span>
+                            ) : null}
                           </Link>
                         );
                       })}
@@ -320,20 +384,48 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
             <span className="text-[var(--ink)]">{sectionLabel}</span>
           </p>
 
-          <Link
-            href="/profile"
-            title={`${userName} (${userEmail})`}
-            aria-label={`Buka profil ${userName}`}
-            aria-current={isProfileActive ? "page" : undefined}
-            className={cn(
-              "nb-avatar-circle font-display flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
-              isProfileActive
-                ? "bg-[var(--primary-hover)]"
-                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
-            )}
-          >
-            {initials}
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggleButton onThemeChange={handleThemePersist} />
+
+            <Link
+              href="/notifications"
+              title="Notifikasi & Pengingat"
+              aria-label={
+                unreadNotifications > 0
+                  ? `Buka notifikasi (${unreadNotifications} belum dibaca)`
+                  : "Buka notifikasi"
+              }
+              aria-current={isNotificationsActive ? "page" : undefined}
+              className={cn(
+                "relative flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                isNotificationsActive
+                  ? "bg-[var(--primary)] text-[var(--primary-ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--warning-soft)]",
+              )}
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              {unreadNotifications > 0 ? (
+                <span className="font-mono absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger)] px-1 text-[10px] font-bold text-[var(--danger-ink)]">
+                  {unreadLabel}
+                </span>
+              ) : null}
+            </Link>
+
+            <Link
+              href="/profile"
+              title={`${userName} (${userEmail})`}
+              aria-label={`Buka profil ${userName}`}
+              aria-current={isProfileActive ? "page" : undefined}
+              className={cn(
+                "nb-avatar-circle font-display flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                isProfileActive
+                  ? "bg-[var(--primary-hover)]"
+                  : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
+              )}
+            >
+              {initials}
+            </Link>
+          </div>
         </header>
 
         <main id="main-content" className="min-w-0 flex-1">
