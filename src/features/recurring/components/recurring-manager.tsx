@@ -292,7 +292,7 @@ export function RecurringManager({
             const CatIcon = getLucideIcon(rule.category?.icon);
             const isDue = rule.due_dates.length > 0;
             return (
-              <Card key={rule.id} className="flex flex-col justify-between">
+              <Card key={rule.id} interactive className="flex flex-col justify-between">
                 <CardHeader className="flex-row items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
@@ -596,7 +596,7 @@ export function RecurringManager({
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid items-end gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="rec-start">Tanggal Mulai</Label>
                 <Input
@@ -611,7 +611,7 @@ export function RecurringManager({
               </div>
 
               <div>
-                <Label htmlFor="rec-end">Tanggal Berakhir (Opsional)</Label>
+                <Label htmlFor="rec-end">Berakhir (Opsional)</Label>
                 <Input
                   id="rec-end"
                   name="end_date"

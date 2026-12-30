@@ -147,7 +147,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                 type="month"
                 value={data.month}
                 onChange={(e) => navigateMonth(e.target.value)}
-                className="w-40"
+                className="w-48"
               />
             </div>
             <Button
@@ -241,10 +241,10 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
               role="tab"
               aria-selected={active}
               onClick={() => setFilterKind(opt.value)}
-              className={`font-display min-h-[40px] border-2 border-[var(--border-ink)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`font-display min-h-[40px] border-2 border-[var(--border-ink)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 active
-                  ? "bg-[var(--primary)] text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
-                  : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                  ? "bg-[var(--primary)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
               }`}
             >
               {opt.label}
@@ -329,10 +329,10 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                     onClick={() => setSelectedDate(dateISO)}
                     aria-pressed={isSelected}
                     aria-label={`${formatDateID(dateISO)}, ${filteredDayEvents.length} aktivitas`}
-                    className={`flex min-h-[68px] flex-col justify-between border-b border-r border-[var(--border-ink)] p-1.5 text-left transition-colors duration-150 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-ring)] sm:min-h-[92px] sm:p-2 ${
+                    className={`flex min-h-[68px] flex-col justify-between border-b border-r border-[var(--border-ink)] p-1.5 text-left transition-[background-color,box-shadow] duration-150 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-ring)] sm:min-h-[92px] sm:p-2 ${
                       isSelected
                         ? "bg-[var(--warning-soft)] ring-2 ring-inset ring-[var(--border-ink)]"
-                        : "bg-[var(--surface)] hover:bg-[var(--surface-subtle)]"
+                        : "bg-[var(--surface)] hover:bg-[var(--warning-soft)]/55 hover:shadow-[inset_0_0_0_2px_var(--border-ink)]"
                     }`}
                   >
                     <div className="flex w-full items-center justify-between gap-1">

@@ -149,7 +149,7 @@ export function BudgetsManager({
               type="month"
               value={summary.month}
               onChange={(e) => e.target.value && router.push(`/budgets?month=${e.target.value}`)}
-              className="w-44"
+              className="w-48"
             />
           </div>
           {summary.budgets.length > 0 && remainingUnbudgetedCount > 0 ? (
@@ -301,7 +301,7 @@ export function BudgetsManager({
                   : "var(--primary)";
 
             return (
-              <Card key={budget.id}>
+              <Card key={budget.id} interactive>
                 <CardHeader className="flex-row items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span

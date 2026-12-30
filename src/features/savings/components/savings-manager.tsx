@@ -259,7 +259,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
             const Icon = getLucideIcon(goal.icon);
             const barWidth = Math.min(100, Math.max(goal.current_amount > 0 ? 3 : 0, goal.percentage));
             return (
-              <Card key={goal.id} className="flex flex-col justify-between">
+              <Card key={goal.id} interactive className="flex flex-col justify-between">
                 <CardHeader className="flex-row items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
@@ -404,7 +404,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               <FieldError message={feedback?.fieldErrors?.name?.[0]} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid items-end gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="goal-target">Nominal Target (IDR)</Label>
                 <Input
@@ -424,7 +424,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               </div>
 
               <div>
-                <Label htmlFor="goal-date">Tanggal Target (Opsional)</Label>
+                <Label htmlFor="goal-date">Tenggat (Opsional)</Label>
                 <Input
                   id="goal-date"
                   name="target_date"

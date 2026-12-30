@@ -500,7 +500,10 @@ export function TransactionsManager({
                 {transactions.map((tx) => {
                   const CatIcon = getLucideIcon(tx.category?.icon);
                   return (
-                    <tr key={tx.id} className="hover:bg-[var(--canvas)]">
+                    <tr
+                      key={tx.id}
+                      className="transition-[background-color,box-shadow] duration-150 ease-out hover:bg-[var(--warning-soft)]/55 hover:shadow-[inset_4px_0_0_var(--primary)]"
+                    >
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
                         {formatDateID(tx.transaction_date)}
                       </td>

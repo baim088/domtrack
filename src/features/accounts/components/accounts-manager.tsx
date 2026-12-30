@@ -216,7 +216,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
           {activeAccounts.map((account) => {
             const Icon = getLucideIcon(account.icon);
             return (
-              <Card key={account.id} className="flex flex-col justify-between">
+              <Card key={account.id} interactive className="flex flex-col justify-between">
                 <CardHeader className="flex-row items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span

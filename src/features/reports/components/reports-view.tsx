@@ -68,10 +68,10 @@ export function ReportsView({ report }: { report: ReportData }) {
                   role="tab"
                   aria-selected={report.period === opt.value}
                   onClick={() => navigate(opt.value, report.anchorDate)}
-                  className={`font-display min-h-[44px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                  className={`font-display min-h-[44px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
                     report.period === opt.value
                       ? "border-2 border-black bg-[var(--primary)] text-black"
-                      : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
+                      : "border-2 border-transparent text-black hover:bg-[var(--warning-soft)]"
                   }`}
                 >
                   {opt.label}
@@ -87,7 +87,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               type="date"
               value={report.anchorDate}
               onChange={(e) => e.target.value && navigate(report.period, e.target.value)}
-              className="w-44"
+              className="w-48"
             />
           </div>
         </div>

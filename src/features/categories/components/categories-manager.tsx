@@ -170,10 +170,10 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           role="tab"
           aria-selected={activeTab === "expense"}
           onClick={() => setActiveTab("expense")}
-          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "expense"
               ? "border-2 border-[var(--border-ink)] bg-[var(--danger)] text-[var(--ink)]"
-              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
           }`}
         >
           Pengeluaran ({categories.filter((c) => !c.is_archived && c.type === "expense").length})
@@ -183,10 +183,10 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           role="tab"
           aria-selected={activeTab === "income"}
           onClick={() => setActiveTab("income")}
-          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "income"
               ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
-              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
           }`}
         >
           Pemasukan ({categories.filter((c) => !c.is_archived && c.type === "income").length})
@@ -210,7 +210,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           {filteredActive.map((cat) => {
             const Icon = getLucideIcon(cat.icon);
             return (
-              <Card key={cat.id}>
+              <Card key={cat.id} interactive>
                 <CardContent className="flex items-center justify-between gap-3 py-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
