@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Mail, KeyRound } from "lucide-react";
+import { KeyRound, Mail } from "lucide-react";
 import {
   forgotPasswordAction,
   resetPasswordAction,
@@ -10,35 +10,31 @@ import {
 } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldError, Input, Label } from "@/components/ui/input";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
+import { FieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 
 const initialState: AuthActionState = {};
 
 export function ForgotPasswordForm() {
   const [state, formAction, pending] = React.useActionState(forgotPasswordAction, initialState);
 
+  const bannerFeedback = React.useMemo(() => {
+    if (state.error) return { error: state.error };
+    if (state.success) return { success: state.success };
+    return null;
+  }, [state.error, state.success]);
+
   return (
-    <Card elevation="hero">
-      <CardHeader>
-        <CardTitle className="text-2xl">Atur Ulang Kata Sandi</CardTitle>
-        <CardDescription>
-          Masukkan email terdaftar, nanti kami kirimkan tautan buat atur ulang kata sandimu.
+    <Card elevation="hero" className="shadow-[6px_6px_0_var(--shadow-ink)]">
+      <CardHeader className="bg-[var(--primary)] px-5 py-4 sm:px-6 sm:py-5">
+        <CardTitle className="text-2xl text-[var(--primary-ink)]">Lupa Kata Sandi</CardTitle>
+        <CardDescription className="text-[var(--primary-ink)]/80">
+          Masukkan email yang terdaftar di DomTrack, nanti kami kirimkan tautan atur ulang kata
+          sandi.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        {state.success ? (
-          <div className="mb-4 border-2 border-black bg-[var(--success-soft)] p-3 text-sm font-medium text-black">
-            {state.success}
-          </div>
-        ) : null}
-        {state.error ? (
-          <div
-            role="alert"
-            className="mb-4 border-2 border-black bg-[var(--danger-soft)] p-3 text-sm font-semibold text-black"
-          >
-            {state.error}
-          </div>
-        ) : null}
+      <CardContent className="p-5 sm:p-6">
+        <FeedbackBanner feedback={bannerFeedback} className="mb-4" />
 
         <form action={formAction} className="space-y-4">
           <div>
@@ -47,6 +43,7 @@ export function ForgotPasswordForm() {
               id="email"
               name="email"
               type="email"
+              autoComplete="email"
               required
               placeholder="nama@email.com"
               hasError={Boolean(state.fieldErrors?.email)}
@@ -55,14 +52,17 @@ export function ForgotPasswordForm() {
           </div>
 
           <Button type="submit" disabled={pending} className="w-full">
-            <Mail className="h-4 w-4" />
-            {pending ? "Mengirim..." : "Kirim Tautan"}
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            {pending ? "Memeriksa & mengirim..." : "Kirim Tautan"}
           </Button>
         </form>
 
-        <p className="mt-5 border-t-2 border-black pt-4 text-center text-sm text-[var(--ink-muted)]">
+        <p className="mt-5 border-t-2 border-[var(--border-ink)] pt-4 text-center text-sm text-[var(--ink-muted)]">
           Sudah ingat kata sandimu?{" "}
-          <Link href="/login" className="font-bold text-black underline underline-offset-4">
+          <Link
+            href="/login"
+            className="font-bold text-[var(--ink)] no-underline transition-colors duration-150 hover:text-[var(--info-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          >
             Kembali masuk
           </Link>
         </p>
@@ -74,29 +74,29 @@ export function ForgotPasswordForm() {
 export function ResetPasswordForm() {
   const [state, formAction, pending] = React.useActionState(resetPasswordAction, initialState);
 
+  const bannerFeedback = React.useMemo(() => {
+    if (state.error) return { error: state.error };
+    return null;
+  }, [state.error]);
+
   return (
-    <Card elevation="hero">
-      <CardHeader>
-        <CardTitle className="text-2xl">Kata Sandi Baru</CardTitle>
-        <CardDescription>Buat kata sandi baru minimal 8 karakter, ya.</CardDescription>
+    <Card elevation="hero" className="shadow-[6px_6px_0_var(--shadow-ink)]">
+      <CardHeader className="bg-[var(--primary)] px-5 py-4 sm:px-6 sm:py-5">
+        <CardTitle className="text-2xl text-[var(--primary-ink)]">Kata Sandi Baru</CardTitle>
+        <CardDescription className="text-[var(--primary-ink)]/80">
+          Buat kata sandi baru minimal 8 karakter yang mudah kamu ingat, ya.
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        {state.error ? (
-          <div
-            role="alert"
-            className="mb-4 border-2 border-black bg-[var(--danger-soft)] p-3 text-sm font-semibold text-black"
-          >
-            {state.error}
-          </div>
-        ) : null}
+      <CardContent className="p-5 sm:p-6">
+        <FeedbackBanner feedback={bannerFeedback} className="mb-4" />
 
         <form action={formAction} className="space-y-4">
           <div>
             <Label htmlFor="password">Kata Sandi Baru</Label>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
+              autoComplete="new-password"
               required
               placeholder="Minimal 8 karakter"
               hasError={Boolean(state.fieldErrors?.password)}
@@ -106,10 +106,10 @@ export function ResetPasswordForm() {
 
           <div>
             <Label htmlFor="confirmPassword">Konfirmasi Kata Sandi Baru</Label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
+              autoComplete="new-password"
               required
               placeholder="Ulangi kata sandi baru"
               hasError={Boolean(state.fieldErrors?.confirmPassword)}
@@ -118,7 +118,7 @@ export function ResetPasswordForm() {
           </div>
 
           <Button type="submit" disabled={pending} className="w-full">
-            <KeyRound className="h-4 w-4" />
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
             {pending ? "Menyimpan..." : "Simpan Kata Sandi Baru"}
           </Button>
         </form>

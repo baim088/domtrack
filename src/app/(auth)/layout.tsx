@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Wallet, ArrowLeftRight, BarChart3 } from "lucide-react";
+import Link from "next/link";
 import { DomTrackLogo } from "@/components/brand/domtrack-logo";
+import { ThemeToggleButton } from "@/components/theme/theme-provider";
 
 export const metadata: Metadata = {
   title: "Autentikasi",
@@ -8,53 +9,47 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-[100dvh] grid-cols-1 bg-[var(--canvas)] md:grid-cols-12">
-      <section className="flex flex-col justify-between border-b-[3px] border-[var(--border-ink)] bg-[var(--surface-subtle)] p-6 sm:p-10 md:col-span-5 md:border-b-0 md:border-r-[3px] lg:col-span-6">
-        <DomTrackLogo size="lg" subtitle="Kelola Uangmu Lebih Mudah" />
+    <div className="flex min-h-[100dvh] flex-col bg-[var(--canvas)]">
+      <header className="sticky top-0 z-[90] flex h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/login"
+          aria-label="DomTrack"
+          className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        >
+          <DomTrackLogo size="sm" interactive />
+        </Link>
 
-        <div className="my-8 space-y-6 md:my-0">
-          <h1 className="max-w-md text-3xl font-bold leading-tight tracking-tight text-black sm:text-4xl">
-            Ngatur Uang Nggak Harus Ribet.
-          </h1>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
-              <Wallet className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
-              <p className="font-display text-sm font-bold text-black">Semua Dompet di Satu Tempat</p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                Saldo tunai, bank, dan e-wallet langsung terhitung otomatis.
-              </p>
-            </div>
-            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
-              <ArrowLeftRight className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
-              <p className="font-display text-sm font-bold text-black">Pindah Saldo Tetap Rapi</p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                Transfer antardompet nggak bakal bikin laporan pengeluaranmu berantakan.
-              </p>
-            </div>
-            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
-              <BarChart3 className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
-              <p className="font-display text-sm font-bold text-black">Laporan Mudah Dibaca</p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                Pantau arus kas harian sampai tahunan dengan grafik yang jelas.
-              </p>
-            </div>
-            <div className="border-2 border-black bg-white p-3.5 shadow-[2px_2px_0_#000]">
-              <ShieldCheck className="mb-2 h-5 w-5 text-black" aria-hidden="true" />
-              <p className="font-display text-sm font-bold text-black">Privasi Terjaga</p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                Semua catatan keuangan dan struk tersimpan aman khusus untuk akunmu.
-              </p>
-            </div>
+        <ThemeToggleButton />
+      </header>
+
+      <main className="nb-auth-grid relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-8 top-10 hidden sm:block lg:right-14 lg:top-14"
+        >
+          <div className="flex items-start gap-2.5">
+            <span className="h-4 w-4 border-2 border-[var(--border-ink)] bg-[var(--primary)] shadow-[2px_2px_0_var(--shadow-ink)]" />
+            <span className="h-6 w-6 border-2 border-[var(--border-ink)] bg-[var(--success)] shadow-[2px_2px_0_var(--shadow-ink)]" />
+          </div>
+          <div className="mt-2.5 flex justify-end">
+            <span className="h-4 w-4 border-2 border-[var(--border-ink)] bg-[var(--danger)] shadow-[2px_2px_0_var(--shadow-ink)]" />
           </div>
         </div>
 
-        <p className="font-mono text-xs font-semibold text-black/80">
-          DOMTRACK &middot; TEMAN KELOLA KEUANGAN PRIBADI
-        </p>
-      </section>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-10 left-8 hidden sm:block lg:bottom-14 lg:left-14"
+        >
+          <div className="mb-2.5">
+            <span className="inline-block h-4 w-4 border-2 border-[var(--border-ink)] bg-[var(--primary)] shadow-[2px_2px_0_var(--shadow-ink)]" />
+          </div>
+          <div className="flex items-end gap-2.5">
+            <span className="h-6 w-6 border-2 border-[var(--border-ink)] bg-[var(--success)] shadow-[2px_2px_0_var(--shadow-ink)]" />
+            <span className="h-4 w-4 border-2 border-[var(--border-ink)] bg-[var(--danger)] shadow-[2px_2px_0_var(--shadow-ink)]" />
+          </div>
+        </div>
 
-      <main className="flex items-center justify-center p-6 sm:p-10 md:col-span-7 lg:col-span-6">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="relative z-10 w-full max-w-[440px] nb-enter">{children}</div>
       </main>
     </div>
   );

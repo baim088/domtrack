@@ -6,7 +6,8 @@ import { ArrowRight } from "lucide-react";
 import { loginAction, type AuthActionState } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldError, Input, Label } from "@/components/ui/input";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
+import { FieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 
 interface LoginFormProps {
   nextPath?: string;
@@ -19,26 +20,22 @@ const initialState: AuthActionState = {};
 export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormProps) {
   const [state, formAction, pending] = React.useActionState(loginAction, initialState);
 
+  const bannerFeedback = React.useMemo(() => {
+    if (state.error || urlError) return { error: state.error ?? urlError };
+    if (urlMessage) return { success: urlMessage };
+    return null;
+  }, [state.error, urlError, urlMessage]);
+
   return (
-    <Card elevation="hero">
-      <CardHeader>
-        <CardTitle className="text-2xl">Masuk ke DomTrack</CardTitle>
-        <CardDescription>Yuk, lanjut pantau dan atur keuanganmu hari ini.</CardDescription>
+    <Card elevation="hero" className="shadow-[6px_6px_0_var(--shadow-ink)]">
+      <CardHeader className="bg-[var(--primary)] px-5 py-4 sm:px-6 sm:py-5">
+        <CardTitle className="text-2xl text-[var(--primary-ink)]">Masuk ke DomTrack</CardTitle>
+        <CardDescription className="text-[var(--primary-ink)]/80">
+          Yuk, lanjut pantau dan atur keuanganmu hari ini.
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        {urlMessage ? (
-          <div className="mb-4 border-2 border-black bg-[var(--success-soft)] p-3 text-sm font-medium text-black">
-            {urlMessage}
-          </div>
-        ) : null}
-        {urlError || state.error ? (
-          <div
-            role="alert"
-            className="mb-4 border-2 border-black bg-[var(--danger-soft)] p-3 text-sm font-semibold text-black"
-          >
-            {state.error ?? urlError}
-          </div>
-        ) : null}
+      <CardContent className="p-5 sm:p-6">
+        <FeedbackBanner feedback={bannerFeedback} className="mb-4" />
 
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="next" value={nextPath} />
@@ -58,21 +55,20 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
           </div>
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
               <Label htmlFor="password" className="mb-0">
                 Kata Sandi
               </Label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-bold underline underline-offset-4 hover:text-[var(--info-text)]"
+                className="text-xs font-bold text-[var(--info-text)] no-underline transition-colors duration-150 hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 Lupa kata sandi?
               </Link>
             </div>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               placeholder="Masukkan kata sandi"
@@ -83,13 +79,16 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
 
           <Button type="submit" disabled={pending} className="w-full">
             {pending ? "Sebentar, lagi masuk..." : "Masuk"}
-            {!pending ? <ArrowRight className="h-4 w-4" /> : null}
+            {!pending ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
           </Button>
         </form>
 
-        <p className="mt-5 border-t-2 border-black pt-4 text-center text-sm text-[var(--ink-muted)]">
+        <p className="mt-5 border-t-2 border-[var(--border-ink)] pt-4 text-center text-sm text-[var(--ink-muted)]">
           Belum punya akun?{" "}
-          <Link href="/register" className="font-bold text-black underline underline-offset-4">
+          <Link
+            href="/register"
+            className="font-bold text-[var(--ink)] no-underline transition-colors duration-150 hover:text-[var(--info-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          >
             Daftar sekarang
           </Link>
         </p>

@@ -6,35 +6,30 @@ import { UserPlus } from "lucide-react";
 import { registerAction, type AuthActionState } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldError, Input, Label } from "@/components/ui/input";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
+import { FieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 
 const initialState: AuthActionState = {};
 
 export function RegisterForm() {
   const [state, formAction, pending] = React.useActionState(registerAction, initialState);
 
+  const bannerFeedback = React.useMemo(() => {
+    if (state.error) return { error: state.error };
+    if (state.success) return { success: state.success };
+    return null;
+  }, [state.error, state.success]);
+
   return (
-    <Card elevation="hero">
-      <CardHeader>
-        <CardTitle className="text-2xl">Buat Akun DomTrack</CardTitle>
-        <CardDescription>
+    <Card elevation="hero" className="shadow-[6px_6px_0_var(--shadow-ink)]">
+      <CardHeader className="bg-[var(--success)] px-5 py-4 sm:px-6 sm:py-5">
+        <CardTitle className="text-2xl text-[var(--success-ink)]">Buat Akun DomTrack</CardTitle>
+        <CardDescription className="text-[var(--success-ink)]/80">
           Dompet Tunai dan kategori dasar langsung kami siapkan begitu akunmu jadi.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        {state.success ? (
-          <div className="mb-4 border-2 border-black bg-[var(--success-soft)] p-3 text-sm font-medium text-black">
-            {state.success}
-          </div>
-        ) : null}
-        {state.error ? (
-          <div
-            role="alert"
-            className="mb-4 border-2 border-black bg-[var(--danger-soft)] p-3 text-sm font-semibold text-black"
-          >
-            {state.error}
-          </div>
-        ) : null}
+      <CardContent className="p-5 sm:p-6">
+        <FeedbackBanner feedback={bannerFeedback} className="mb-4" />
 
         <form action={formAction} className="space-y-4">
           <div>
@@ -67,10 +62,9 @@ export function RegisterForm() {
 
           <div>
             <Label htmlFor="password">Kata Sandi</Label>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
               required
               placeholder="Minimal 8 karakter"
@@ -81,10 +75,9 @@ export function RegisterForm() {
 
           <div>
             <Label htmlFor="confirmPassword">Konfirmasi Kata Sandi</Label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               autoComplete="new-password"
               required
               placeholder="Ulangi kata sandi"
@@ -94,14 +87,17 @@ export function RegisterForm() {
           </div>
 
           <Button type="submit" disabled={pending} className="w-full">
-            <UserPlus className="h-4 w-4" />
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
             {pending ? "Lagi bikin akun..." : "Daftar"}
           </Button>
         </form>
 
-        <p className="mt-5 border-t-2 border-black pt-4 text-center text-sm text-[var(--ink-muted)]">
+        <p className="mt-5 border-t-2 border-[var(--border-ink)] pt-4 text-center text-sm text-[var(--ink-muted)]">
           Sudah punya akun?{" "}
-          <Link href="/login" className="font-bold text-black underline underline-offset-4">
+          <Link
+            href="/login"
+            className="font-bold text-[var(--ink)] no-underline transition-colors duration-150 hover:text-[var(--info-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          >
             Masuk di sini
           </Link>
         </p>
