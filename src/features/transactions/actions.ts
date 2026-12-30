@@ -97,6 +97,7 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
 
   revalidatePath("/");
   revalidatePath("/transactions");
+  revalidatePath("/budgets");
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${parsed.data.account_id}`);
   revalidatePath("/reports");
@@ -191,6 +192,7 @@ export async function updateTransactionAction(
 
   revalidatePath("/");
   revalidatePath("/transactions");
+  revalidatePath("/budgets");
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${existing.account_id}`);
   revalidatePath(`/accounts/${parsed.data.account_id}`);
@@ -229,6 +231,7 @@ export async function deleteTransactionAction(id: string): Promise<ActionResult>
 
   revalidatePath("/");
   revalidatePath("/transactions");
+  revalidatePath("/budgets");
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${existing.account_id}`);
   revalidatePath("/reports");

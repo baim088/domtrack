@@ -1,0 +1,469 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  Pencil,
+  PieChart,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import type { BudgetWithProgress, CategoryRow } from "@/types/database.types";
+import type { ActionResult } from "@/features/accounts/actions";
+import type { MonthlyBudgetSummary } from "@/features/budgets/queries";
+import {
+  copyPreviousMonthBudgetsAction,
+  createBudgetAction,
+  deleteBudgetAction,
+  updateBudgetAction,
+} from "@/features/budgets/actions";
+import { formatIDR, formatMonthLabel } from "@/lib/format";
+import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { FieldError, Input, Label, NativeSelect } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/skeleton";
+
+interface BudgetsManagerProps {
+  summary: MonthlyBudgetSummary;
+  expenseCategories: CategoryRow[];
+}
+
+export function BudgetsManager({ summary, expenseCategories }: BudgetsManagerProps) {
+  const router = useRouter();
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [editing, setEditing] = React.useState<BudgetWithProgress | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<BudgetWithProgress | null>(null);
+  const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
+  const [isPending, startTransition] = React.useTransition();
+
+  const budgetedIds = new Set(summary.budgets.map((b) => b.category_id));
+  const availableCategories = expenseCategories.filter(
+    (c) => !c.is_archived && (!budgetedIds.has(c.id) || editing?.category_id === c.id)
+  );
+
+  const overallPercent =
+    summary.totalBudget > 0 ? Math.round((summary.totalSpent / summary.totalBudget) * 100) : 0;
+
+  const openCreate = () => {
+    setEditing(null);
+    setFeedback(null);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (budget: BudgetWithProgress) => {
+    setEditing(budget);
+    setFeedback(null);
+    setDialogOpen(true);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    formData.set("period_month", summary.month);
+
+    startTransition(async () => {
+      const res = editing
+        ? await updateBudgetAction(editing.id, formData)
+        : await createBudgetAction(formData);
+      setFeedback(res);
+      if (res.success) setDialogOpen(false);
+    });
+  };
+
+  const handleCopyPrevious = () => {
+    startTransition(async () => {
+      const res = await copyPreviousMonthBudgetsAction(summary.month);
+      setFeedback(res);
+    });
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
+    startTransition(async () => {
+      const res = await deleteBudgetAction(id);
+      setFeedback(res);
+      setDeleteTarget(null);
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            Budget Management &middot; {formatMonthLabel(summary.month)}
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+            Anggaran Bulanan
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-2">
+          <div>
+            <Label htmlFor="budget-month" className="mb-1">
+              Periode
+            </Label>
+            <Input
+              id="budget-month"
+              type="month"
+              value={summary.month}
+              onChange={(e) => e.target.value && router.push(`/budgets?month=${e.target.value}`)}
+              className="w-44"
+            />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={isPending}
+            onClick={handleCopyPrevious}
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+            Salin Bulan Lalu
+          </Button>
+          <Button type="button" onClick={openCreate} disabled={availableCategories.length === 0}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Tambah Anggaran
+          </Button>
+        </div>
+      </div>
+
+      {summary.migrationMissing ? (
+        <div role="alert" className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm">
+          <p className="font-bold">Tabel Phase 2A belum tersedia di Supabase.</p>
+          <p className="mt-1 text-[var(--ink-muted)]">
+            Jalankan file <code className="font-mono font-bold">supabase/migrations/0002_phase2a_budgets_savings.sql</code>{" "}
+            di Supabase SQL Editor, lalu muat ulang halaman ini.
+          </p>
+        </div>
+      ) : null}
+
+      {feedback?.success ? (
+        <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
+          {feedback.success}
+        </div>
+      ) : null}
+      {feedback?.error ? (
+        <div role="alert" className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold">
+          {feedback.error}
+        </div>
+      ) : null}
+
+      {summary.exceededCount > 0 || summary.warningCount > 0 ? (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center gap-3 border-2 border-[var(--border-ink)] p-3.5 text-sm font-semibold ${
+            summary.exceededCount > 0 ? "bg-[var(--danger-soft)]" : "bg-[var(--warning-soft)]"
+          }`}
+        >
+          <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--expense-text)]" aria-hidden="true" />
+          <p>
+            {summary.exceededCount > 0
+              ? `${summary.exceededCount} anggaran telah melewati batas`
+              : null}
+            {summary.exceededCount > 0 && summary.warningCount > 0 ? " dan " : null}
+            {summary.warningCount > 0
+              ? `${summary.warningCount} anggaran hampir mencapai batas`
+              : null}{" "}
+            pada {formatMonthLabel(summary.month)}.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="grid gap-4 md:grid-cols-12">
+        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
+          <CardContent className="p-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              Sisa Anggaran ({formatMonthLabel(summary.month)})
+            </p>
+            <p
+              className={`font-money mt-2 text-3xl font-extrabold ${
+                summary.totalRemaining < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
+              }`}
+            >
+              {formatIDR(summary.totalRemaining)}
+            </p>
+            <p className="mt-2 font-mono text-xs text-[var(--ink-muted)]">
+              Terpakai {overallPercent}% dari total anggaran
+            </p>
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-4 sm:grid-cols-2 md:col-span-7">
+          <Card>
+            <CardContent className="p-5">
+              <Badge variant="default">Total Batas</Badge>
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--ink)]">
+                {formatIDR(summary.totalBudget)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {summary.budgets.length} kategori pengeluaran dipantau
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-5">
+              <Badge variant={overallPercent >= 100 ? "expense" : overallPercent >= 80 ? "warning" : "income"}>
+                Terpakai
+              </Badge>
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
+                {formatIDR(summary.totalSpent)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Dihitung otomatis dari transaksi pengeluaran
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {summary.budgets.length === 0 ? (
+        <EmptyState
+          icon={PieChart}
+          title={`Belum ada anggaran untuk ${formatMonthLabel(summary.month)}`}
+          description="Tetapkan batas pengeluaran per kategori agar sistem bisa memantau pemakaian dan memberi peringatan saat mendekati batas."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button type="button" variant="secondary" disabled={isPending} onClick={handleCopyPrevious}>
+                <Copy className="h-4 w-4" aria-hidden="true" />
+                Salin Bulan Lalu
+              </Button>
+              <Button type="button" onClick={openCreate} disabled={availableCategories.length === 0}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Buat Anggaran
+              </Button>
+            </div>
+          }
+        />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {summary.budgets.map((budget) => {
+            const Icon = getLucideIcon(budget.category?.icon);
+            const barWidth = Math.min(100, Math.max(budget.spent_amount > 0 ? 3 : 0, budget.percentage));
+            const barColor =
+              budget.status === "exceeded"
+                ? "var(--danger)"
+                : budget.status === "warning"
+                  ? "var(--warning)"
+                  : "var(--primary)";
+
+            return (
+              <Card key={budget.id}>
+                <CardHeader className="flex-row items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                      style={{
+                        backgroundColor: budget.category?.color ?? "#D4CFC4",
+                        color: getContrastInk(budget.category?.color ?? "#D4CFC4"),
+                      }}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <CardTitle className="truncate text-base">
+                        {budget.category?.name ?? "Kategori"}
+                      </CardTitle>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        {budget.status === "exceeded" ? (
+                          <Badge variant="expense">
+                            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            Melewati Batas
+                          </Badge>
+                        ) : budget.status === "warning" ? (
+                          <Badge variant="warning">
+                            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            Hampir Habis
+                          </Badge>
+                        ) : (
+                          <Badge variant="income">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            Aman
+                          </Badge>
+                        )}
+                        <span className="font-mono text-xs text-[var(--ink-muted)]">
+                          {Math.round(budget.percentage)}% terpakai
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      aria-label={`Ubah anggaran ${budget.category?.name ?? ""}`}
+                      onClick={() => openEdit(budget)}
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      disabled={isPending}
+                      aria-label={`Hapus anggaran ${budget.category?.name ?? ""}`}
+                      onClick={() => setDeleteTarget(budget)}
+                    >
+                      <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-3">
+                  <div
+                    role="progressbar"
+                    aria-valuenow={Math.min(100, Math.round(budget.percentage))}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Progres anggaran ${budget.category?.name ?? ""}`}
+                    className="h-4 w-full border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)]"
+                  >
+                    <div
+                      className="h-full border-r-2 border-[var(--border-ink)] transition-[width] duration-200"
+                      style={{
+                        width: `${barWidth}%`,
+                        backgroundColor: barColor,
+                        borderRightWidth: barWidth >= 100 || barWidth === 0 ? 0 : 2,
+                      }}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <p className="text-[var(--ink-muted)]">Terpakai / Batas</p>
+                      <p className="font-money mt-0.5 font-bold text-[var(--ink)]">
+                        {formatIDR(budget.spent_amount)} / {formatIDR(budget.amount)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[var(--ink-muted)]">
+                        {budget.remaining_amount < 0 ? "Kelebihan" : "Sisa Anggaran"}
+                      </p>
+                      <p
+                        className={`font-money mt-0.5 font-extrabold ${
+                          budget.remaining_amount < 0
+                            ? "text-[var(--expense-text)]"
+                            : "text-[var(--income-text)]"
+                        }`}
+                      >
+                        {budget.remaining_amount < 0
+                          ? `-${formatIDR(Math.abs(budget.remaining_amount))}`
+                          : formatIDR(budget.remaining_amount)}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing ? "Ubah Anggaran" : "Tambah Anggaran Bulanan"}</DialogTitle>
+            <DialogDescription>
+              Periode {formatMonthLabel(summary.month)}. Penggunaan dihitung otomatis dari transaksi
+              pengeluaran kategori ini.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="budget-category">Kategori Pengeluaran</Label>
+              <NativeSelect
+                id="budget-category"
+                name="category_id"
+                required
+                defaultValue={editing?.category_id ?? availableCategories[0]?.id ?? ""}
+                hasError={Boolean(feedback?.fieldErrors?.category_id)}
+              >
+                {availableCategories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </NativeSelect>
+              <FieldError message={feedback?.fieldErrors?.category_id?.[0]} />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="budget-amount">Batas Anggaran (IDR)</Label>
+                <Input
+                  id="budget-amount"
+                  name="amount"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  step="1"
+                  required
+                  defaultValue={editing?.amount ?? ""}
+                  placeholder="1500000"
+                  className="font-money"
+                  hasError={Boolean(feedback?.fieldErrors?.amount)}
+                />
+                <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
+              </div>
+
+              <div>
+                <Label htmlFor="budget-threshold">Ambang Peringatan (%)</Label>
+                <Input
+                  id="budget-threshold"
+                  name="warning_threshold"
+                  type="number"
+                  inputMode="numeric"
+                  min="50"
+                  max="100"
+                  step="5"
+                  required
+                  defaultValue={editing?.warning_threshold ?? 80}
+                  className="font-money"
+                  hasError={Boolean(feedback?.fieldErrors?.warning_threshold)}
+                />
+                <FieldError message={feedback?.fieldErrors?.warning_threshold?.[0]} />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t-2 border-[var(--border-ink)] pt-4">
+              <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "Menyimpan..." : editing ? "Simpan" : "Simpan Anggaran"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Hapus Anggaran?"
+        description={`Anggaran kategori "${deleteTarget?.category?.name ?? ""}" untuk ${formatMonthLabel(summary.month)} akan dihapus. Transaksi pengeluaran tidak ikut terhapus.`}
+        confirmLabel="Hapus Anggaran"
+        variant="danger"
+        pending={isPending}
+        onConfirm={confirmDelete}
+      />
+    </div>
+  );
+}
