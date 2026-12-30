@@ -62,7 +62,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                   key={opt.value}
                   type="button"
                   onClick={() => navigate(opt.value, report.anchorDate)}
-                  className={`px-3 py-1.5 text-xs font-bold uppercase cursor-pointer ${
+                  className={`font-display px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
                     report.period === opt.value
                       ? "border-2 border-black bg-[var(--primary)] text-black"
                       : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"

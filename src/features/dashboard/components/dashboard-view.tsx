@@ -45,7 +45,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Ringkasan Keuangan &middot; {formatMonthLabel(data.month)}
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Dashboard</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Dashboard Keuangan</h1>
         </div>
 
         <div className="flex flex-wrap items-end gap-2">

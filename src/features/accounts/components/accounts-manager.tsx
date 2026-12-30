@@ -276,7 +276,7 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
 
                   <Button asChild variant="secondary" size="sm" className="w-full justify-between">
                     <Link href={`/accounts/${account.id}`}>
-                      Lihat Detail &amp; Riwayat Akun
+                      Detail Akun
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   </Button>

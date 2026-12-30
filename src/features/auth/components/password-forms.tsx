@@ -56,7 +56,7 @@ export function ForgotPasswordForm() {
 
           <Button type="submit" disabled={pending} className="w-full">
             <Mail className="h-4 w-4" />
-            {pending ? "Mengirim tautan..." : "Kirim Tautan Pemulihan"}
+            {pending ? "Mengirim..." : "Kirim Tautan"}
           </Button>
         </form>
 

@@ -138,7 +138,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         <button
           type="button"
           onClick={() => setActiveTab("expense")}
-          className={`px-4 py-2 text-sm font-bold cursor-pointer ${
+          className={`font-display px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
             activeTab === "expense"
               ? "border-2 border-black bg-[var(--danger)] text-white"
               : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
@@ -149,7 +149,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         <button
           type="button"
           onClick={() => setActiveTab("income")}
-          className={`px-4 py-2 text-sm font-bold cursor-pointer ${
+          className={`font-display px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
             activeTab === "income"
               ? "border-2 border-black bg-[var(--success)] text-white"
               : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"

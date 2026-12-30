@@ -15,16 +15,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             DT
           </span>
           <div>
-            <p className="text-xl font-extrabold leading-none tracking-tight text-black">DomTrack</p>
-            <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-black/80">
+            <p className="font-display text-xl font-bold uppercase leading-none tracking-[0.04em] text-black">
+              DOMTRACK
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-black/80">
               Track Your Money, Take Control
             </p>
           </div>
         </div>
 
         <div className="my-8 space-y-6 md:my-0">
-          <h1 className="max-w-md text-3xl font-extrabold leading-tight tracking-tight text-black sm:text-4xl">
-            Catat setiap rupiah, pantau semua dompet dalam satu layar.
+          <h1 className="max-w-md text-3xl font-bold leading-tight tracking-tight text-black sm:text-4xl">
+            Catat Setiap Rupiah, Pantau Semua Dompet.
           </h1>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="border-2 border-black bg-white p-3.5 shadow-[3px_3px_0_#000]">

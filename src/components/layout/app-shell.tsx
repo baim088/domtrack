@@ -52,8 +52,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
               DT
             </span>
             <div>
-              <p className="text-lg font-extrabold leading-none tracking-tight text-black">DomTrack</p>
-              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-black/80">
+              <p className="font-display text-lg font-bold uppercase leading-none tracking-[0.04em] text-black">
+                DOMTRACK
+              </p>
+              <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-black/80">
                 Personal Finance
               </p>
             </div>
@@ -71,7 +73,7 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
                 className={cn(
                   "flex items-center gap-3 border-2 px-3.5 py-2.5 text-sm transition-[transform,box-shadow,background-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]",
                   active
-                    ? "border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                    ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
                     : "border-transparent font-medium text-[var(--ink)] hover:border-[var(--border-ink)] hover:bg-[var(--surface-subtle)]"
                 )}
               >
@@ -102,7 +104,9 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
           <span className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--primary)] font-mono text-sm font-bold shadow-[2px_2px_0_#000]">
             DT
           </span>
-          <span className="text-base font-extrabold tracking-tight">DomTrack</span>
+          <span className="font-display text-base font-bold uppercase tracking-[0.04em]">
+            DOMTRACK
+          </span>
         </Link>
         <Button
           type="button"
@@ -126,7 +130,9 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
           />
           <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r-[3px] border-black bg-[var(--surface)]">
             <div className="flex items-center justify-between border-b-[3px] border-black bg-[var(--primary)] px-4 py-3.5">
-              <span className="text-base font-extrabold">DomTrack</span>
+              <span className="font-display text-base font-bold uppercase tracking-[0.04em]">
+                DOMTRACK
+              </span>
               <button
                 type="button"
                 aria-label="Tutup menu"

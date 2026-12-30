@@ -287,7 +287,7 @@ export function TransactionsManager({
                 </Button>
                 <Button type="submit" size="sm">
                   <Filter className="h-3.5 w-3.5" />
-                  Terapkan Filter
+                  Terapkan
                 </Button>
               </div>
             </div>
@@ -488,7 +488,7 @@ export function TransactionsManager({
                 <button
                   type="button"
                   onClick={() => setTxType("expense")}
-                  className={`border-2 border-black py-2.5 text-sm font-bold cursor-pointer ${
+                  className={`font-display border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
                     txType === "expense"
                       ? "bg-[var(--danger)] text-white shadow-[3px_3px_0_#000]"
                       : "bg-white text-black hover:bg-[var(--surface-subtle)]"
@@ -499,7 +499,7 @@ export function TransactionsManager({
                 <button
                   type="button"
                   onClick={() => setTxType("income")}
-                  className={`border-2 border-black py-2.5 text-sm font-bold cursor-pointer ${
+                  className={`font-display border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] cursor-pointer ${
                     txType === "income"
                       ? "bg-[var(--success)] text-white shadow-[3px_3px_0_#000]"
                       : "bg-white text-black hover:bg-[var(--surface-subtle)]"
