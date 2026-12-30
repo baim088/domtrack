@@ -68,6 +68,36 @@
 
 * {
   border-radius: 0px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) var(--surface-subtle);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--surface-subtle);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border-radius: 0px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.nb-avatar-circle {
+  border-radius: 9999px !important;
 }
 
 @layer base {
@@ -98,7 +128,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
