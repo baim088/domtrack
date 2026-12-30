@@ -3,7 +3,7 @@ import { getAccountBalances } from "@/features/accounts/queries";
 import { AccountsManager } from "@/features/accounts/components/accounts-manager";
 
 export const metadata: Metadata = {
-  title: "Akun & Dompet",
+  title: "Dompet",
 };
 
 interface AccountsPageProps {

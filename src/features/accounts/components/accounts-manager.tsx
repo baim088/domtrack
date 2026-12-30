@@ -133,10 +133,10 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Wallet &amp; Account Management
+            Wallet Management
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Akun &amp; Sumber Dana
+            Daftar Dompet
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -280,16 +280,23 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 border-t-2 border-black pt-3 text-xs">
-                    <div>
+                  <div className="grid grid-cols-3 gap-2 border-t-2 border-black pt-3 text-xs">
+                    <div className="min-w-0">
                       <p className="text-[var(--ink-muted)]">Saldo Awal</p>
-                      <p className="font-money font-bold">{formatIDR(account.initial_balance)}</p>
+                      <p className="font-money truncate font-bold">
+                        {formatIDR(account.initial_balance)}
+                      </p>
                     </div>
-                    <div>
-                      <p className="text-[var(--ink-muted)]">Masuk / Keluar</p>
-                      <p className="font-money font-bold">
-                        +{formatIDR(account.total_income + account.total_transfer_in)} / -
-                        {formatIDR(account.total_expense + account.total_transfer_out)}
+                    <div className="min-w-0">
+                      <p className="text-[var(--ink-muted)]">Masuk</p>
+                      <p className="font-money truncate font-bold text-[var(--income-text)]">
+                        +{formatIDR(account.total_income + account.total_transfer_in)}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[var(--ink-muted)]">Keluar</p>
+                      <p className="font-money truncate font-bold text-[var(--expense-text)]">
+                        -{formatIDR(account.total_expense + account.total_transfer_out)}
                       </p>
                     </div>
                   </div>
