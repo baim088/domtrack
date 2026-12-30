@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/utils";
@@ -9,6 +10,20 @@ import {
   registerSchema,
   resetPasswordSchema,
 } from "./schemas";
+
+async function getSiteOrigin(): Promise<string> {
+  const hdrs = await headers();
+  const origin = hdrs.get("origin");
+  if (origin && /^https?:\/\//i.test(origin)) {
+    return origin.replace(/\/$/, "");
+  }
+  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host");
+  const proto = hdrs.get("x-forwarded-proto") ?? (host?.includes("localhost") ? "http" : "https");
+  if (host) {
+    return `${proto}://${host}`;
+  }
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
 
 export interface AuthActionState {
   error?: string;
@@ -70,7 +85,7 @@ export async function registerAction(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = await getSiteOrigin();
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signUp({
@@ -118,7 +133,7 @@ export async function forgotPasswordAction(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = await getSiteOrigin();
   const supabase = await createClient();
 
   const { data: isRegistered, error: checkError } = await supabase.rpc("check_registered_email", {
