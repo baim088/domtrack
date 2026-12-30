@@ -185,41 +185,53 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card elevation="hero" className="bg-[var(--surface)]">
-          <CardContent className="p-5">
-            <Badge variant="primary">Estimasi Kebutuhan Dana</Badge>
-            <p className="font-money mt-3 text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">
-              {formatIDR(summary.totalPendingEstimate)}
-            </p>
-            <p className="mt-2 text-xs text-[var(--ink-muted)]">
-              Total perkiraan harga untuk {summary.pendingCount} item belum dibeli
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="primary">Estimasi Kebutuhan Dana</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {formatIDR(summary.totalPendingEstimate)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Total perkiraan harga untuk {summary.pendingCount} item belum dibeli
+              </p>
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-5">
-            <Badge variant="expense">Prioritas Tinggi</Badge>
-            <p className="font-money mt-3 text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">
-              {summary.highPriorityCount}{" "}
-              <span className="text-sm font-bold text-[var(--ink-muted)]">item</span>
-            </p>
-            <p className="mt-2 text-xs text-[var(--ink-muted)]">
-              Kebutuhan utama yang perlu diprioritaskan
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="expense">Prioritas Tinggi</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {summary.highPriorityCount}{" "}
+                <span className="text-sm font-bold text-[var(--ink-muted)]">item</span>
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Kebutuhan utama yang perlu diprioritaskan
+              </p>
+            </div>
           </CardContent>
         </Card>
 
-        <Card elevation="flat">
-          <CardContent className="p-5">
-            <Badge variant="income">Sudah Terbeli</Badge>
-            <p className="font-money mt-3 text-2xl font-extrabold text-[var(--income-text)] sm:text-3xl">
-              {summary.purchasedCount}{" "}
-              <span className="text-sm font-bold text-[var(--ink-muted)]">item</span>
-            </p>
-            <p className="mt-2 text-xs text-[var(--ink-muted)]">
-              Senilai {formatIDR(summary.totalPurchasedEstimate)} telah terwujud
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="income">Sudah Terbeli</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
+                {summary.purchasedCount}{" "}
+                <span className="text-sm font-bold text-[var(--ink-muted)]">item</span>
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Senilai {formatIDR(summary.totalPurchasedEstimate)} telah terwujud
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>

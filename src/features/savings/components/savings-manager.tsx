@@ -199,49 +199,57 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-12">
-        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
-          <CardContent className="p-5">
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                Total Dana Terkumpul
-              </p>
-              <Badge variant="income">{overallPercent}%</Badge>
+              <Badge variant="income">Dana Terkumpul</Badge>
+              <span className="font-mono text-xs font-bold text-[var(--ink-muted)]">
+                {overallPercent}% tercapai
+              </span>
             </div>
-            <p className="font-money mt-2 text-3xl font-extrabold text-[var(--ink)]">
-              {formatIDR(summary.totalSaved)}
-            </p>
-            <p className="mt-2 font-mono text-xs text-[var(--ink-muted)]">
-              Dari total target {formatIDR(summary.totalTarget)}
-            </p>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {formatIDR(summary.totalSaved)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Dari total target {formatIDR(summary.totalTarget)}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-2 md:col-span-7">
-          <Card>
-            <CardContent className="p-5">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
               <Badge variant="warning">Sisa Kebutuhan</Badge>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--ink)]">
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {formatIDR(summary.totalRemaining)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
                 Akumulasi kekurangan dari target aktif
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardContent className="p-5">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
               <Badge variant="info">Status Target</Badge>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--ink)]">
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {summary.completedCount} / {summary.goals.length}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
                 Target tabungan sudah tercapai penuh
               </p>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {summary.goals.length === 0 ? (

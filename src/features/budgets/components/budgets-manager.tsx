@@ -221,52 +221,65 @@ export function BudgetsManager({
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-12">
-        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
-          <CardContent className="p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-              Sisa Anggaran ({formatMonthLabel(summary.month)})
-            </p>
-            <p
-              className={`font-money mt-2 text-3xl font-extrabold ${
-                summary.totalRemaining < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
-              }`}
-            >
-              {formatIDR(summary.totalRemaining)}
-            </p>
-            <p className="mt-2 font-mono text-xs text-[var(--ink-muted)]">
-              Terpakai {overallPercent}% dari total anggaran
-            </p>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <Badge variant={summary.totalRemaining < 0 ? "expense" : "primary"}>
+                Sisa Anggaran
+              </Badge>
+              <span className="font-mono text-xs font-bold text-[var(--ink-muted)]">
+                {overallPercent}% terpakai
+              </span>
+            </div>
+            <div>
+              <p
+                className={`font-money text-2xl font-extrabold ${
+                  summary.totalRemaining < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
+                }`}
+              >
+                {formatIDR(summary.totalRemaining)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Periode {formatMonthLabel(summary.month)}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-2 md:col-span-7">
-          <Card>
-            <CardContent className="p-5">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
               <Badge variant="default">Total Batas</Badge>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--ink)]">
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {formatIDR(summary.totalBudget)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
                 {summary.budgets.length} kategori pengeluaran dipantau
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardContent className="p-5">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
               <Badge variant={overallPercent >= 100 ? "expense" : overallPercent >= 80 ? "warning" : "income"}>
                 Terpakai
               </Badge>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
                 {formatIDR(summary.totalSpent)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
                 Dihitung otomatis dari transaksi pengeluaran
               </p>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {summary.budgets.length === 0 ? (

@@ -204,32 +204,50 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardContent className="p-4">
-            <Badge variant="income">Pemasukan Bulan Ini</Badge>
-            <p className="font-money mt-2.5 text-2xl font-extrabold text-[var(--income-text)]">
-              +{formatIDR(data.totalIncome)}
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="income">Pemasukan Bulan Ini</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
+                +{formatIDR(data.totalIncome)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Periode {formatMonthLabel(data.month)}
+              </p>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <Badge variant="expense">Pengeluaran Bulan Ini</Badge>
-            <p className="font-money mt-2.5 text-2xl font-extrabold text-[var(--expense-text)]">
-              -{formatIDR(data.totalExpense)}
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="expense">Pengeluaran Bulan Ini</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
+                -{formatIDR(data.totalExpense)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Periode {formatMonthLabel(data.month)}
+              </p>
+            </div>
           </CardContent>
         </Card>
-        <Card elevation="flat">
-          <CardContent className="p-4">
-            <Badge variant="warning">Total Aktivitas</Badge>
-            <p className="font-money mt-2.5 text-2xl font-extrabold text-[var(--ink)]">
-              {data.totalEvents}{" "}
-              <span className="text-sm font-bold text-[var(--ink-muted)]">aktivitas</span>
-            </p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              {data.scheduledCount} jadwal rutin &middot; {data.savingsTargetCount} target tabungan
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="warning">Total Aktivitas</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {data.totalEvents}{" "}
+                <span className="text-sm font-bold text-[var(--ink-muted)]">aktivitas</span>
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {data.scheduledCount} jadwal rutin &middot; {data.savingsTargetCount} target tabungan
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>

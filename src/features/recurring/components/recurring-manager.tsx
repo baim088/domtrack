@@ -231,44 +231,56 @@ export function RecurringManager({
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card elevation="hero" className="bg-[var(--surface)]">
-          <CardContent className="p-5">
-            <Badge variant="default">Jadwal Aktif</Badge>
-            <p className="font-money mt-3 text-3xl font-extrabold text-[var(--ink)]">
-              {summary.activeCount}{" "}
-              <span className="text-base font-bold text-[var(--ink-muted)]">
-                / {summary.rules.length}
-              </span>
-            </p>
-            <p className="mt-2 text-xs text-[var(--ink-muted)]">
-              {summary.dueOccurrenceCount > 0
-                ? `${summary.dueOccurrenceCount} jadwal menunggu pencatatan`
-                : "Semua jadwal aktif dalam kondisi terbarui"}
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="default">Jadwal Aktif</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                {summary.activeCount}{" "}
+                <span className="text-sm font-bold text-[var(--ink-muted)]">
+                  / {summary.rules.length}
+                </span>
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {summary.dueOccurrenceCount > 0
+                  ? `${summary.dueOccurrenceCount} jadwal menunggu pencatatan`
+                  : "Semua jadwal aktif sudah terbarui"}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-5">
-            <Badge variant="income">Estimasi Masuk Bulanan</Badge>
-            <p className="font-money mt-3 text-2xl font-extrabold text-[var(--income-text)]">
-              +{formatIDR(summary.monthlyEstimatedIncome)}
-            </p>
-            <p className="mt-2 text-xs text-[var(--ink-muted)]">
-              Proyeksi pemasukan rutin dari jadwal aktif
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="income">Estimasi Masuk Bulanan</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
+                +{formatIDR(summary.monthlyEstimatedIncome)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Proyeksi pemasukan rutin dari jadwal aktif
+              </p>
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-5">
-            <Badge variant="expense">Estimasi Keluar Bulanan</Badge>
-            <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
-              -{formatIDR(summary.monthlyEstimatedExpense)}
-            </p>
-            <p className="mt-2 text-xs text-[var(--ink-muted)]">
-              Proyeksi tagihan & pengeluaran rutin aktif
-            </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+            <div>
+              <Badge variant="expense">Estimasi Keluar Bulanan</Badge>
+            </div>
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
+                -{formatIDR(summary.monthlyEstimatedExpense)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Proyeksi tagihan dan pengeluaran rutin aktif
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>
