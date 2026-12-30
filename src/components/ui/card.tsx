@@ -29,7 +29,10 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("flex flex-col gap-1 border-b-2 border-[var(--border-ink)] p-4 sm:p-5", className)}
+      className={cn(
+        "flex flex-col gap-0.5 border-b-2 border-[var(--border-ink)] px-4 py-3 sm:px-5 sm:py-3.5",
+        className
+      )}
       {...props}
     />
   )
@@ -38,7 +41,14 @@ CardHeader.displayName = "CardHeader";
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h2 ref={ref} className={cn("font-display text-lg font-bold tracking-tight text-[var(--ink)]", className)} {...props} />
+    <h2
+      ref={ref}
+      className={cn(
+        "font-display text-base font-bold leading-snug tracking-tight text-[var(--ink)] sm:text-lg",
+        className
+      )}
+      {...props}
+    />
   )
 );
 CardTitle.displayName = "CardTitle";
@@ -52,7 +62,7 @@ CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-4 sm:p-5", className)} {...props} />
+    <div ref={ref} className={cn("p-4 sm:px-5 sm:py-4", className)} {...props} />
   )
 );
 CardContent.displayName = "CardContent";
