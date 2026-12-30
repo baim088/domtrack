@@ -48,15 +48,15 @@ export const ICON_MAP: Record<string, LucideIcon> = {
 export const ICON_OPTIONS = Object.keys(ICON_MAP);
 
 export const CALM_COLOR_PALETTE = [
-  { label: "Kuning Hangat", value: "#F5DC4C" },
-  { label: "Merah Bata", value: "#C4332C" },
-  { label: "Biru Cerah", value: "#2265B8" },
-  { label: "Hijau Daun", value: "#1D7A42" },
-  { label: "Oranye Amber", value: "#9C5B18" },
-  { label: "Ungu Indigo", value: "#5846B8" },
-  { label: "Magenta Lembut", value: "#9A3F7F" },
-  { label: "Teal Gelap", value: "#197274" },
-  { label: "Abu Arang", value: "#4B4B48" },
+  { label: "Mint Sage", value: "#8CD1B3" },
+  { label: "Coral Lembut", value: "#F29A82" },
+  { label: "Biru Langit", value: "#8EC5E8" },
+  { label: "Kuning Madu", value: "#F3D27A" },
+  { label: "Lavender", value: "#C4B5E6" },
+  { label: "Rose Muda", value: "#EBB1C5" },
+  { label: "Teal Muda", value: "#96D2CE" },
+  { label: "Peach Hangat", value: "#F3BC91" },
+  { label: "Batu Hangat", value: "#D4CFC4" },
 ] as const;
 
 export const ACCOUNT_TYPE_LABELS = {
@@ -68,4 +68,14 @@ export const ACCOUNT_TYPE_LABELS = {
 export function getLucideIcon(name: string | null | undefined): LucideIcon {
   if (!name) return Tag;
   return ICON_MAP[name] ?? Tag;
+}
+
+export function getContrastInk(hex: string | null | undefined): "#111111" | "#FFFFFF" {
+  if (!hex || !/^#[0-9A-Fa-f]{6}$/.test(hex)) return "#111111";
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const toLin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const L = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+  return L > 0.34 ? "#111111" : "#FFFFFF";
 }

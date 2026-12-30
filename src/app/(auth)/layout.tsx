@@ -8,19 +8,19 @@ export const metadata: Metadata = {
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-[100dvh] grid-cols-1 bg-[var(--canvas)] md:grid-cols-12">
-      <section className="flex flex-col justify-between border-b-[3px] border-black bg-[var(--primary)] p-6 sm:p-10 md:col-span-5 md:border-b-0 md:border-r-[3px] lg:col-span-6">
+      <section className="flex flex-col justify-between border-b-[3px] border-[var(--border-ink)] bg-[var(--surface-subtle)] p-6 sm:p-10 md:col-span-5 md:border-b-0 md:border-r-[3px] lg:col-span-6">
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="flex h-11 w-11 items-center justify-center border-2 border-black bg-white font-mono text-lg font-extrabold shadow-[3px_3px_0_#000]"
+            className="flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] font-mono text-lg font-extrabold text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
           >
             DT
           </span>
           <div>
-            <p className="font-display text-xl font-bold uppercase leading-none tracking-[0.04em] text-black">
+            <p className="font-display text-xl font-bold uppercase leading-none tracking-[0.04em] text-[var(--ink)]">
               DOMTRACK
             </p>
-            <p className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-black/80">
+            <p className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
               Track Your Money, Take Control
             </p>
           </div>

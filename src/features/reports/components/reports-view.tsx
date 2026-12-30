@@ -94,16 +94,16 @@ export function ReportsView({ report }: { report: ReportData }) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-12">
-        <Card elevation="hero" className="bg-[var(--primary)] md:col-span-5">
+        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
           <CardContent className="p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-black/80">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Selisih Arus Kas Bersih
             </p>
-            <p className="font-money mt-2 text-3xl font-extrabold text-black">
+            <p className="font-money mt-2 text-3xl font-extrabold text-[var(--ink)]">
               {report.netCashflow >= 0 ? "+" : ""}
               {formatIDR(report.netCashflow)}
             </p>
-            <p className="mt-2 text-xs font-semibold text-black/80">
+            <p className="mt-2 text-xs font-semibold text-[var(--ink-muted)]">
               {expenseRatio !== null
                 ? `Rasio pengeluaran terhadap pemasukan: ${expenseRatio}%`
                 : "Transfer antar-akun dikecualikan dari laporan arus kas."}
@@ -114,13 +114,11 @@ export function ReportsView({ report }: { report: ReportData }) {
         <div className="grid gap-4 sm:grid-cols-2 md:col-span-7">
           <Card>
             <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">
-                  Total Pemasukan
-                </p>
-                <TrendingUp className="h-5 w-5 text-[var(--success)]" aria-hidden="true" />
+              <div className="flex items-center justify-between gap-2">
+                <Badge variant="income">Pemasukan</Badge>
+                <TrendingUp className="h-5 w-5 text-[var(--income-text)]" aria-hidden="true" />
               </div>
-              <p className="font-money mt-2 text-2xl font-extrabold text-[var(--success)]">
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--income-text)]">
                 +{formatIDR(report.totalIncome)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
@@ -131,13 +129,11 @@ export function ReportsView({ report }: { report: ReportData }) {
 
           <Card>
             <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">
-                  Total Pengeluaran
-                </p>
-                <TrendingDown className="h-5 w-5 text-[var(--danger)]" aria-hidden="true" />
+              <div className="flex items-center justify-between gap-2">
+                <Badge variant="expense">Pengeluaran</Badge>
+                <TrendingDown className="h-5 w-5 text-[var(--expense-text)]" aria-hidden="true" />
               </div>
-              <p className="font-money mt-2 text-2xl font-extrabold text-[var(--danger)]">
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
                 -{formatIDR(report.totalExpense)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
@@ -197,7 +193,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                       <Badge>{item.count}x</Badge>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="font-money font-extrabold text-[var(--danger)]">
+                      <p className="font-money font-extrabold text-[var(--expense-text)]">
                         {formatIDR(item.total)}
                       </p>
                       <p className="font-mono text-[11px] text-[var(--ink-muted)]">
@@ -237,7 +233,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                       <Badge variant="income">{item.count}x</Badge>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="font-money font-extrabold text-[var(--success)]">
+                      <p className="font-money font-extrabold text-[var(--income-text)]">
                         {formatIDR(item.total)}
                       </p>
                       <p className="font-mono text-[11px] text-[var(--ink-muted)]">

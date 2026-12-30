@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, ReceiptText } from "lucide-react";
 import { getAccountDetail } from "@/features/accounts/queries";
 import { formatDateID, formatIDR, formatSignedIDR } from "@/lib/format";
-import { ACCOUNT_TYPE_LABELS, getLucideIcon } from "@/lib/icons";
+import { ACCOUNT_TYPE_LABELS, getContrastInk, getLucideIcon } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,8 +37,11 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-black text-white shadow-[2px_2px_0_#000]"
-              style={{ backgroundColor: account.color }}
+              className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
+              style={{
+                backgroundColor: account.color,
+                color: getContrastInk(account.color),
+              }}
             >
               <Icon className="h-6 w-6" />
             </span>
@@ -66,13 +69,15 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
       </div>
 
       <div className="grid gap-4 md:grid-cols-12">
-        <Card elevation="hero" className="bg-[var(--primary)] md:col-span-5">
+        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
           <CardContent className="py-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-black/80">Saldo Terkini</p>
-            <p className="font-money mt-1 text-3xl font-extrabold text-black">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              Saldo Terkini
+            </p>
+            <p className="font-money mt-1 text-3xl font-extrabold text-[var(--ink)]">
               {formatIDR(account.current_balance)}
             </p>
-            <p className="mt-2 font-mono text-xs text-black/80">
+            <p className="mt-2 font-mono text-xs text-[var(--ink-muted)]">
               Saldo Awal: {formatIDR(account.initial_balance)}
             </p>
           </CardContent>
@@ -82,7 +87,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
           <Card elevation="flat">
             <CardContent className="py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Total Pemasukan</p>
-              <p className="font-money mt-1 text-lg font-bold text-[var(--success)]">
+              <p className="font-money mt-1 text-lg font-bold text-[var(--income-text)]">
                 +{formatIDR(account.total_income)}
               </p>
             </CardContent>
@@ -90,7 +95,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
           <Card elevation="flat">
             <CardContent className="py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Total Pengeluaran</p>
-              <p className="font-money mt-1 text-lg font-bold text-[var(--danger)]">
+              <p className="font-money mt-1 text-lg font-bold text-[var(--expense-text)]">
                 -{formatIDR(account.total_expense)}
               </p>
             </CardContent>
@@ -98,7 +103,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
           <Card elevation="flat">
             <CardContent className="py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Transfer Masuk</p>
-              <p className="font-money mt-1 text-lg font-bold text-[var(--info)]">
+              <p className="font-money mt-1 text-lg font-bold text-[var(--info-text)]">
                 +{formatIDR(account.total_transfer_in)}
               </p>
             </CardContent>
@@ -142,7 +147,9 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                     </div>
                     <p
                       className={`font-money shrink-0 text-sm font-extrabold ${
-                        tx.type === "income" ? "text-[var(--success)]" : "text-[var(--danger)]"
+                        tx.type === "income"
+                          ? "text-[var(--income-text)]"
+                          : "text-[var(--expense-text)]"
                       }`}
                     >
                       {formatSignedIDR(tx.amount, tx.type)}
@@ -187,7 +194,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                       </div>
                       <p
                         className={`font-money shrink-0 text-sm font-extrabold ${
-                          isIncoming ? "text-[var(--info)]" : "text-black"
+                          isIncoming ? "text-[var(--info-text)]" : "text-[var(--ink)]"
                         }`}
                       >
                         {isIncoming ? "+" : "-"}

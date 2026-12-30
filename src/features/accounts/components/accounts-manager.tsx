@@ -24,6 +24,7 @@ import {
   ACCOUNT_TYPE_LABELS,
   CALM_COLOR_PALETTE,
   ICON_OPTIONS,
+  getContrastInk,
   getLucideIcon,
 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
   const [confirmTarget, setConfirmTarget] = React.useState<AccountBalanceRow | null>(null);
   const [showArchived, setShowArchived] = React.useState(false);
   const [selectedIcon, setSelectedIcon] = React.useState("wallet");
-  const [selectedColor, setSelectedColor] = React.useState("#2265B8");
+  const [selectedColor, setSelectedColor] = React.useState("#8EC5E8");
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -61,7 +62,7 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
   const openCreate = () => {
     setEditing(null);
     setSelectedIcon("wallet");
-    setSelectedColor("#2265B8");
+    setSelectedColor("#8EC5E8");
     setFeedback(null);
     setDialogOpen(true);
   };
@@ -148,13 +149,13 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
         </div>
       ) : null}
 
-      <Card elevation="hero" className="bg-[var(--primary)]">
+      <Card elevation="hero" className="bg-[var(--surface)]">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-black/80">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Total Saldo Seluruh Akun Aktif ({activeAccounts.length} Akun)
             </p>
-            <p className="font-money mt-1 text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+            <p className="font-money mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
               {formatIDR(totalActiveBalance)}
             </p>
           </div>
@@ -166,12 +167,12 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
               return (
                 <div
                   key={type}
-                  className="border-2 border-black bg-white px-3 py-2"
+                  className="border-2 border-[var(--border-ink)] bg-[var(--canvas)] px-3 py-2"
                 >
                   <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">
                     {ACCOUNT_TYPE_LABELS[type]}
                   </p>
-                  <p className="font-money text-sm font-bold text-black">{formatIDR(subtotal)}</p>
+                  <p className="font-money text-sm font-bold text-[var(--ink)]">{formatIDR(subtotal)}</p>
                 </div>
               );
             })}
@@ -201,8 +202,11 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-black text-white"
-                      style={{ backgroundColor: account.color }}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                      style={{
+                        backgroundColor: account.color,
+                        color: getContrastInk(account.color),
+                      }}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
@@ -241,7 +245,7 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
                       {account.activity_count > 0 ? (
                         <Archive className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
                       )}
                     </Button>
                   </div>

@@ -241,7 +241,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                         aria-label="Hapus riwayat transfer"
                         onClick={() => setDeleteTarget(tr)}
                       >
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
                       </Button>
                     </div>
                   </div>

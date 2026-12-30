@@ -50,22 +50,22 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
       </a>
 
       <aside className="hidden md:flex md:flex-col md:border-r-[3px] md:border-[var(--border-ink)] md:bg-[var(--surface)] md:sticky md:top-0 md:h-[100dvh]">
-        <div className="flex items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[var(--primary)] px-5 py-4">
+        <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-5 py-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center border-2 border-black bg-white font-mono text-base font-bold shadow-[2px_2px_0_#000]"
+              className="flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] font-mono text-base font-bold text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
             >
               DT
             </span>
             <div>
-              <p className="font-display text-lg font-bold uppercase leading-none tracking-[0.04em] text-black">
+              <p className="font-display text-lg font-bold uppercase leading-none tracking-[0.04em] text-[var(--ink)]">
                 DOMTRACK
               </p>
-              <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-black/80">
+              <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 Personal Finance
               </p>
             </div>
@@ -142,13 +142,13 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
               aria-label="Menu navigasi mobile"
               className="fixed inset-y-0 left-0 z-[300] flex w-72 max-w-[85vw] flex-col border-r-[3px] border-black bg-[var(--surface)] focus:outline-none md:hidden"
             >
-              <div className="flex items-center justify-between border-b-[3px] border-black bg-[var(--primary)] px-4 py-3">
+              <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3">
                 <DialogPrimitive.Title className="font-display text-base font-bold uppercase tracking-[0.04em]">
                   DOMTRACK
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Close
                   aria-label="Tutup menu"
-                  className="flex h-11 w-11 items-center justify-center border-2 border-black bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  className="flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </DialogPrimitive.Close>

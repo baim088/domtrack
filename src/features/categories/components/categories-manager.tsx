@@ -10,7 +10,7 @@ import {
   updateCategoryAction,
 } from "@/features/categories/actions";
 import type { ActionResult } from "@/features/accounts/actions";
-import { CALM_COLOR_PALETTE, ICON_OPTIONS, getLucideIcon } from "@/lib/icons";
+import { CALM_COLOR_PALETTE, ICON_OPTIONS, getContrastInk, getLucideIcon } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +36,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
   const [editing, setEditing] = React.useState<CategoryWithUsage | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<CategoryWithUsage | null>(null);
   const [selectedIcon, setSelectedIcon] = React.useState("tag");
-  const [selectedColor, setSelectedColor] = React.useState("#C4332C");
+  const [selectedColor, setSelectedColor] = React.useState("#F29A82");
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -46,7 +46,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
   const openCreate = () => {
     setEditing(null);
     setSelectedIcon(activeTab === "income" ? "briefcase" : "utensils");
-    setSelectedColor(activeTab === "income" ? "#1D7A42" : "#C4332C");
+    setSelectedColor(activeTab === "income" ? "#8CD1B3" : "#F29A82");
     setFeedback(null);
     setDialogOpen(true);
   };
@@ -141,10 +141,10 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           role="tab"
           aria-selected={activeTab === "expense"}
           onClick={() => setActiveTab("expense")}
-          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "expense"
-              ? "border-2 border-black bg-[var(--danger)] text-white"
-              : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
+              ? "border-2 border-[var(--border-ink)] bg-[var(--danger)] text-[var(--ink)]"
+              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
           }`}
         >
           Pengeluaran ({categories.filter((c) => !c.is_archived && c.type === "expense").length})
@@ -154,10 +154,10 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           role="tab"
           aria-selected={activeTab === "income"}
           onClick={() => setActiveTab("income")}
-          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+          className={`font-display min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
             activeTab === "income"
-              ? "border-2 border-black bg-[var(--success)] text-white"
-              : "border-2 border-transparent text-black hover:bg-[var(--surface-subtle)]"
+              ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
+              : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
           }`}
         >
           Pemasukan ({categories.filter((c) => !c.is_archived && c.type === "income").length})
@@ -186,8 +186,11 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-black text-white"
-                      style={{ backgroundColor: cat.color }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                      style={{
+                        backgroundColor: cat.color,
+                        color: getContrastInk(cat.color),
+                      }}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
@@ -223,7 +226,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                       {cat.usage_count > 0 ? (
                         <Archive className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
                       )}
                     </Button>
                   </div>

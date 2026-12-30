@@ -18,7 +18,7 @@ import {
   formatMonthLabel,
   formatSignedIDR,
 } from "@/lib/format";
-import { ACCOUNT_TYPE_LABELS, getLucideIcon } from "@/lib/icons";
+import { ACCOUNT_TYPE_LABELS, getContrastInk, getLucideIcon } from "@/lib/icons";
 import {
   ExpenseCategoryChart,
   IncomeExpenseBarChart,
@@ -76,28 +76,28 @@ export function DashboardView({ data }: { data: DashboardData }) {
       </div>
 
       <section aria-label="Ringkasan saldo dan arus kas" className="grid gap-4 md:grid-cols-12">
-        <Card elevation="hero" className="bg-[var(--primary)] md:col-span-6">
+        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-6">
           <CardContent className="flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-black/80">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   Total Saldo Seluruh Akun
                 </p>
-                <Badge variant="default" className="bg-white">
+                <Badge variant="default">
                   {data.accounts.length} Akun Aktif
                 </Badge>
               </div>
-              <p className="font-money mt-2 text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+              <p className="font-money mt-2 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
                 {formatIDR(data.totalBalance)}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-black pt-3 text-xs">
-              <span className="font-bold text-black/80">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--border-ink)] pt-3 text-xs">
+              <span className="font-semibold text-[var(--ink-muted)]">
                 Arus kas bersih ({formatMonthLabel(data.month)}):
               </span>
               <span
-                className={`font-money border-2 border-black px-2 py-0.5 font-extrabold ${
+                className={`font-money border-2 border-[var(--border-ink)] px-2 py-0.5 font-extrabold text-[var(--ink)] ${
                   data.netCashflow >= 0 ? "bg-[var(--success-soft)]" : "bg-[var(--danger-soft)]"
                 }`}
               >
@@ -111,18 +111,16 @@ export function DashboardView({ data }: { data: DashboardData }) {
         <div className="grid gap-4 sm:grid-cols-2 md:col-span-6">
           <Card className="flex flex-col justify-between">
             <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  Total Pemasukan
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <Badge variant="income">Pemasukan</Badge>
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--success-soft)]"
+                  className="flex h-8 w-8 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--success-soft)]"
                 >
-                  <ArrowDownLeft className="h-4 w-4 text-[var(--success)]" />
+                  <ArrowDownLeft className="h-4 w-4 text-[var(--income-text)]" />
                 </span>
               </div>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--success)]">
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--income-text)]">
                 +{formatIDR(data.periodIncome)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
@@ -133,18 +131,16 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
           <Card className="flex flex-col justify-between">
             <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  Total Pengeluaran
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <Badge variant="expense">Pengeluaran</Badge>
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 items-center justify-center border-2 border-black bg-[var(--danger-soft)]"
+                  className="flex h-8 w-8 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger-soft)]"
                 >
-                  <ArrowUpRight className="h-4 w-4 text-[var(--danger)]" />
+                  <ArrowUpRight className="h-4 w-4 text-[var(--expense-text)]" />
                 </span>
               </div>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--danger)]">
+              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
                 -{formatIDR(data.periodExpense)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
@@ -222,13 +218,16 @@ export function DashboardView({ data }: { data: DashboardData }) {
                       <div className="flex min-w-0 items-center gap-3">
                         <span
                           aria-hidden="true"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black text-white"
-                          style={{ backgroundColor: tx.category?.color ?? "#4B4B48" }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                          style={{
+                            backgroundColor: tx.category?.color ?? "#D4CFC4",
+                            color: getContrastInk(tx.category?.color ?? "#D4CFC4"),
+                          }}
                         >
                           <CatIcon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-black">{tx.title}</p>
+                          <p className="truncate text-sm font-bold text-[var(--ink)]">{tx.title}</p>
                           <p className="truncate text-xs text-[var(--ink-muted)]">
                             {formatDateID(tx.transaction_date)} &middot;{" "}
                             {tx.category?.name ?? "Kategori"} &middot; {tx.account?.name ?? "Akun"}
@@ -237,7 +236,9 @@ export function DashboardView({ data }: { data: DashboardData }) {
                       </div>
                       <p
                         className={`font-money shrink-0 text-sm font-extrabold ${
-                          tx.type === "income" ? "text-[var(--success)]" : "text-[var(--danger)]"
+                          tx.type === "income"
+                            ? "text-[var(--income-text)]"
+                            : "text-[var(--expense-text)]"
                         }`}
                       >
                         {formatSignedIDR(tx.amount, tx.type)}
@@ -285,8 +286,11 @@ export function DashboardView({ data }: { data: DashboardData }) {
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
                           aria-hidden="true"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black text-white"
-                          style={{ backgroundColor: acc.color }}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                          style={{
+                            backgroundColor: acc.color,
+                            color: getContrastInk(acc.color),
+                          }}
                         >
                           <AccIcon className="h-4 w-4" />
                         </span>

@@ -8,11 +8,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-[var(--surface-subtle)] text-[var(--ink)]",
-        primary: "bg-[var(--primary)] text-[var(--primary-ink)]",
-        income: "bg-[var(--success-soft)] text-[var(--ink)]",
-        expense: "bg-[var(--danger-soft)] text-[var(--ink)]",
-        info: "bg-[var(--info-soft)] text-[var(--ink)]",
-        warning: "bg-[var(--warning-soft)] text-[var(--ink)]",
+        primary: "bg-[var(--primary)] text-[var(--ink)]",
+        income: "bg-[var(--primary)] text-[var(--ink)]",
+        expense: "bg-[var(--danger)] text-[var(--ink)]",
+        info: "bg-[var(--info)] text-[var(--ink)]",
+        warning: "bg-[var(--warning)] text-[var(--ink)]",
       },
     },
     defaultVariants: {

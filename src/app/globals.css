@@ -1,37 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  /* Semantic surface and ink tokens (Light Mode, Phase 1) */
-  --canvas: #f6f5f0;
+  /* Semantic surface and ink tokens (Soft Calm Light Mode, Phase 1) */
+  --canvas: #faf8f2;
   --surface: #ffffff;
-  --surface-subtle: #eeece4;
-  --ink: #000000;
-  --ink-muted: #4b4b48;
-  --border-ink: #000000;
-  --shadow-ink: #000000;
+  --surface-subtle: #f2efe7;
+  --ink: #111111;
+  --ink-muted: #52514d;
+  --border-ink: #111111;
+  --shadow-ink: #111111;
 
-  /* Calm Raw Neubrutalism palette verified >= 4.5:1 WCAG AA */
-  --primary: #f5dc4c;
-  --primary-hover: #e5cb39;
-  --primary-ink: #000000;
+  /* Soft pastel fill tokens (paired with --ink #111111, all >= 8.7:1 WCAG AA) */
+  --primary: #8cd1b3;
+  --primary-hover: #78c3a3;
+  --primary-ink: #111111;
 
-  --danger: #c4332c;
-  --danger-hover: #a62822;
-  --danger-soft: #fdeae9;
-  --danger-ink: #ffffff;
+  --danger: #f29a82;
+  --danger-hover: #e7866c;
+  --danger-soft: #fdece7;
+  --danger-ink: #111111;
 
-  --info: #2265b8;
-  --info-hover: #1a5299;
-  --info-soft: #e8f1fc;
-  --info-ink: #ffffff;
+  --info: #8ec5e8;
+  --info-hover: #78b5dc;
+  --info-soft: #eaf4fb;
+  --info-ink: #111111;
 
-  --success: #1d7a42;
-  --success-hover: #156134;
-  --success-soft: #e7f6ed;
-  --success-ink: #ffffff;
+  --success: #8cd1b3;
+  --success-hover: #78c3a3;
+  --success-soft: #e6f5ee;
+  --success-ink: #111111;
 
-  --warning: #9c5b18;
-  --warning-soft: #fdf2e6;
+  --warning: #f3d27a;
+  --warning-soft: #fcf4dc;
+
+  /* Muted deep text tokens for legibility on white/cream surfaces (>= 5.7:1 WCAG AA) */
+  --income-text: #1f6e4e;
+  --expense-text: #b53d2a;
+  --info-text: #1f5e8c;
+  --focus-ring: #1f5e8c;
 
   --radius-none: 0px;
   --shadow-sm: 2px 2px 0 var(--shadow-ink);
@@ -141,7 +147,7 @@ h3,
   background: linear-gradient(
     90deg,
     var(--surface-subtle) 25%,
-    #e2dfd4 50%,
+    #e6e2d7 50%,
     var(--surface-subtle) 75%
   );
   background-size: 200% 100%;

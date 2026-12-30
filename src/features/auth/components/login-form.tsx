@@ -64,7 +64,7 @@ export function LoginForm({ nextPath = "/", urlError, urlMessage }: LoginFormPro
               </Label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-bold underline underline-offset-4 hover:text-[var(--info)]"
+                className="text-xs font-bold underline underline-offset-4 hover:text-[var(--info-text)]"
               >
                 Lupa password?
               </Link>

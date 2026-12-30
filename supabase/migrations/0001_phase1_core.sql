@@ -203,20 +203,20 @@ begin
   on conflict (id) do nothing;
 
   insert into public.accounts (user_id, name, type, initial_balance, icon, color)
-  values (new.id, 'Tunai', 'cash', 0, 'banknote', '#1D7A42');
+  values (new.id, 'Tunai', 'cash', 0, 'banknote', '#8CD1B3');
 
   insert into public.categories (user_id, name, type, icon, color) values
-    (new.id, 'Gaji', 'income', 'briefcase', '#1D7A42'),
-    (new.id, 'Freelance', 'income', 'laptop', '#2265B8'),
-    (new.id, 'Bonus', 'income', 'gift', '#9C5B18'),
-    (new.id, 'Pemasukan Lainnya', 'income', 'plus-circle', '#197274'),
-    (new.id, 'Makan & Minum', 'expense', 'utensils', '#C4332C'),
-    (new.id, 'Transportasi', 'expense', 'car', '#2265B8'),
-    (new.id, 'Tagihan & Utilitas', 'expense', 'receipt', '#9C5B18'),
-    (new.id, 'Belanja', 'expense', 'shopping-bag', '#9A3F7F'),
-    (new.id, 'Kesehatan', 'expense', 'heart-pulse', '#B52D46'),
-    (new.id, 'Hiburan', 'expense', 'film', '#5846B8'),
-    (new.id, 'Pengeluaran Lainnya', 'expense', 'tag', '#4B4B48')
+    (new.id, 'Gaji', 'income', 'briefcase', '#8CD1B3'),
+    (new.id, 'Freelance', 'income', 'laptop', '#8EC5E8'),
+    (new.id, 'Bonus', 'income', 'gift', '#F3D27A'),
+    (new.id, 'Pemasukan Lainnya', 'income', 'plus-circle', '#96D2CE'),
+    (new.id, 'Makan & Minum', 'expense', 'utensils', '#F29A82'),
+    (new.id, 'Transportasi', 'expense', 'car', '#8EC5E8'),
+    (new.id, 'Tagihan & Utilitas', 'expense', 'receipt', '#F3D27A'),
+    (new.id, 'Belanja', 'expense', 'shopping-bag', '#EBB1C5'),
+    (new.id, 'Kesehatan', 'expense', 'heart-pulse', '#F3BC91'),
+    (new.id, 'Hiburan', 'expense', 'film', '#C4B5E6'),
+    (new.id, 'Pengeluaran Lainnya', 'expense', 'tag', '#D4CFC4')
   on conflict (user_id, name, type) do nothing;
 
   return new;

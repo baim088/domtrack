@@ -40,10 +40,8 @@ export function ConfirmDialog({
         <DialogHeader>
           <div className="mb-2 flex items-center gap-2">
             <span
-              className={`flex h-8 w-8 items-center justify-center border-2 border-black ${
-                variant === "danger"
-                  ? "bg-[var(--danger)] text-white"
-                  : "bg-[var(--primary)] text-black"
+              className={`flex h-8 w-8 items-center justify-center border-2 border-black text-[var(--ink)] ${
+                variant === "danger" ? "bg-[var(--danger)]" : "bg-[var(--warning)]"
               }`}
             >
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />

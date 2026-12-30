@@ -32,7 +32,7 @@ import {
   formatSignedIDR,
   todayISO,
 } from "@/lib/format";
-import { getLucideIcon } from "@/lib/icons";
+import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -281,10 +281,10 @@ export function TransactionsManager({
                 <span>
                   Hasil: <span className="font-mono">{transactions.length}</span> transaksi
                 </span>
-                <span className="font-money text-[var(--success)]">
+                <span className="font-money text-[var(--income-text)]">
                   Masuk: +{formatIDR(totalIncome)}
                 </span>
-                <span className="font-money text-[var(--danger)]">
+                <span className="font-money text-[var(--expense-text)]">
                   Keluar: -{formatIDR(totalExpense)}
                 </span>
               </div>
@@ -373,11 +373,14 @@ export function TransactionsManager({
                         ) : null}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
-                        <span className="inline-flex items-center gap-1.5 border-2 border-black bg-white px-2 py-0.5 text-xs font-bold">
+                        <span className="inline-flex items-center gap-1.5 border-2 border-[var(--border-ink)] bg-white px-2 py-0.5 text-xs font-bold">
                           <span
                             aria-hidden="true"
-                            className="inline-flex h-4 w-4 items-center justify-center text-white"
-                            style={{ backgroundColor: tx.category?.color ?? "#4B4B48" }}
+                            className="inline-flex h-4 w-4 items-center justify-center"
+                            style={{
+                              backgroundColor: tx.category?.color ?? "#D4CFC4",
+                              color: getContrastInk(tx.category?.color ?? "#D4CFC4"),
+                            }}
                           >
                             <CatIcon className="h-3 w-3" />
                           </span>
@@ -389,7 +392,9 @@ export function TransactionsManager({
                       </td>
                       <td
                         className={`font-money whitespace-nowrap px-4 py-3 text-right font-extrabold ${
-                          tx.type === "income" ? "text-[var(--success)]" : "text-[var(--danger)]"
+                          tx.type === "income"
+                            ? "text-[var(--income-text)]"
+                            : "text-[var(--expense-text)]"
                         }`}
                       >
                         {formatSignedIDR(tx.amount, tx.type)}
@@ -413,7 +418,7 @@ export function TransactionsManager({
                             aria-label={`Hapus ${tx.title}`}
                             onClick={() => setDeleteTarget(tx)}
                           >
-                            <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
+                            <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
                           </Button>
                         </div>
                       </td>
@@ -437,7 +442,9 @@ export function TransactionsManager({
                     </div>
                     <p
                       className={`font-money shrink-0 text-sm font-extrabold ${
-                        tx.type === "income" ? "text-[var(--success)]" : "text-[var(--danger)]"
+                        tx.type === "income"
+                          ? "text-[var(--income-text)]"
+                          : "text-[var(--expense-text)]"
                       }`}
                     >
                       {formatSignedIDR(tx.amount, tx.type)}
@@ -480,7 +487,7 @@ export function TransactionsManager({
                         aria-label={`Hapus ${tx.title}`}
                         onClick={() => setDeleteTarget(tx)}
                       >
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
                       </Button>
                     </div>
                   </div>
@@ -508,10 +515,10 @@ export function TransactionsManager({
                   type="button"
                   aria-pressed={txType === "expense"}
                   onClick={() => setTxType("expense")}
-                  className={`font-display min-h-[44px] border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     txType === "expense"
-                      ? "bg-[var(--danger)] text-white shadow-[3px_3px_0_#000]"
-                      : "bg-white text-black hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--danger)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Pengeluaran
@@ -520,10 +527,10 @@ export function TransactionsManager({
                   type="button"
                   aria-pressed={txType === "income"}
                   onClick={() => setTxType("income")}
-                  className={`font-display min-h-[44px] border-2 border-black py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     txType === "income"
-                      ? "bg-[var(--success)] text-white shadow-[3px_3px_0_#000]"
-                      : "bg-white text-black hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--primary)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Pemasukan
@@ -664,14 +671,14 @@ export function TransactionsManager({
                   <button
                     type="button"
                     onClick={() => setRemoveReceipt(true)}
-                    className="font-bold text-[var(--danger)] underline underline-offset-2"
+                    className="font-bold text-[var(--expense-text)] underline underline-offset-2"
                   >
                     Hapus struk
                   </button>
                 </div>
               ) : null}
               {removeReceipt ? (
-                <p className="mt-1 text-xs font-semibold text-[var(--danger)]">
+                <p className="mt-1 text-xs font-semibold text-[var(--expense-text)]">
                   Struk lama akan dihapus saat perubahan disimpan.
                 </p>
               ) : null}

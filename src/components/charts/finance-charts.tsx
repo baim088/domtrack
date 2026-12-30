@@ -112,16 +112,16 @@ export function IncomeExpenseBarChart({ data }: { data: CashflowPoint[] }) {
           <Bar
             dataKey="income"
             name="Pemasukan"
-            fill="#1D7A42"
-            stroke="#000000"
+            fill="#8CD1B3"
+            stroke="#111111"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
           />
           <Bar
             dataKey="expense"
             name="Pengeluaran"
-            fill="#C4332C"
-            stroke="#000000"
+            fill="#F29A82"
+            stroke="#111111"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
           />
