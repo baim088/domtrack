@@ -120,6 +120,37 @@ export async function forgotPasswordAction(
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const supabase = await createClient();
+
+  const { data: isRegistered, error: checkError } = await supabase.rpc("check_registered_email", {
+    target_email: parsed.data.email,
+  });
+
+  if (checkError) {
+    const msg = checkError.message.toLowerCase();
+    if (
+      checkError.code === "42883" ||
+      checkError.code === "PGRST202" ||
+      msg.includes("does not exist") ||
+      msg.includes("schema cache")
+    ) {
+      return {
+        error:
+          "Fungsi verifikasi email belum aktif di database. Jalankan file migrasi 0007_check_registered_email.sql di Supabase SQL Editor dulu, ya.",
+      };
+    }
+    return {
+      error: "Ada masalah saat memeriksa email kamu. Coba lagi sebentar, ya.",
+    };
+  }
+
+  if (!isRegistered) {
+    return {
+      fieldErrors: {
+        email: ["Email ini belum terdaftar di DomTrack. Cek lagi atau daftar akun baru, ya."],
+      },
+    };
+  }
+
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
   });
@@ -129,7 +160,8 @@ export async function forgotPasswordAction(
   }
 
   return {
-    success: "Sip! Tautan atur ulang kata sandi sudah dikirim kalau emailmu terdaftar.",
+    success:
+      "Sip! Tautan atur ulang kata sandi sudah dikirim ke email kamu. Cek kotak masuk atau folder spam, ya.",
   };
 }
 
