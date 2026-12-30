@@ -1,0 +1,181 @@
+import Link from "next/link";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, PieChart } from "lucide-react";
+import type { MonthlyBudgetSummary } from "@/features/budgets/queries";
+import { formatIDR, formatMonthLabel } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+
+interface FinancialSummaryCardsProps {
+  month: string;
+  periodIncome: number;
+  periodExpense: number;
+  periodIncomeCount: number;
+  periodExpenseCount: number;
+  budgetSummary: MonthlyBudgetSummary;
+}
+
+export function FinancialSummaryCards({
+  month,
+  periodIncome,
+  periodExpense,
+  periodIncomeCount,
+  periodExpenseCount,
+  budgetSummary,
+}: FinancialSummaryCardsProps) {
+  const monthLabel = formatMonthLabel(month);
+  const hasBudgets = budgetSummary.budgets.length > 0;
+  const budgetUsedPercent =
+    budgetSummary.totalBudget > 0
+      ? Math.round((budgetSummary.totalSpent / budgetSummary.totalBudget) * 100)
+      : 0;
+
+  return (
+    <section
+      aria-label="Ringkasan pemasukan, pengeluaran, dan sisa anggaran"
+      className="grid gap-4 md:grid-cols-3"
+    >
+      <Card className="flex flex-col justify-between">
+        <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant="income">Pemasukan</Badge>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--success-soft)]"
+            >
+              <ArrowDownLeft className="h-4 w-4 text-[var(--income-text)]" />
+            </span>
+          </div>
+
+          {periodIncomeCount === 0 ? (
+            <div className="space-y-2">
+              <p className="font-display text-base font-bold text-[var(--ink)]">
+                Belum ada pemasukan
+              </p>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Belum ada transaksi masuk pada {monthLabel}.
+              </p>
+              <Link
+                href="/transactions?new=1"
+                className="font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline"
+              >
+                Tambah Transaksi
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
+                +{formatIDR(periodIncome)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {periodIncomeCount} transaksi &middot; {monthLabel}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="flex flex-col justify-between">
+        <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant="expense">Pengeluaran</Badge>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger-soft)]"
+            >
+              <ArrowUpRight className="h-4 w-4 text-[var(--expense-text)]" />
+            </span>
+          </div>
+
+          {periodExpenseCount === 0 ? (
+            <div className="space-y-2">
+              <p className="font-display text-base font-bold text-[var(--ink)]">
+                Belum ada pengeluaran
+              </p>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Belum ada transaksi keluar pada {monthLabel}.
+              </p>
+              <Link
+                href="/transactions?new=1"
+                className="font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline"
+              >
+                Tambah Transaksi
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
+                -{formatIDR(periodExpense)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {periodIncome > 0
+                  ? `${Math.round((periodExpense / periodIncome) * 100)}% dari pemasukan (${periodExpenseCount} transaksi)`
+                  : `${periodExpenseCount} transaksi · ${monthLabel}`}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="flex flex-col justify-between">
+        <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <Badge
+              variant={
+                !hasBudgets
+                  ? "default"
+                  : budgetSummary.totalRemaining < 0
+                    ? "expense"
+                    : budgetUsedPercent >= 80
+                      ? "warning"
+                      : "info"
+              }
+            >
+              Sisa Anggaran
+            </Badge>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--info-soft)]"
+            >
+              <PieChart className="h-4 w-4 text-[var(--info-text)]" />
+            </span>
+          </div>
+
+          {!hasBudgets ? (
+            <div className="space-y-2">
+              <p className="font-display text-base font-bold text-[var(--ink)]">
+                Belum ada anggaran
+              </p>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Atur batas pengeluaran agar sisa dana bulan ini terpantau.
+              </p>
+              <Link
+                href={`/budgets?month=${month}&new=1`}
+                className="font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline"
+              >
+                Tambah Anggaran
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <p
+                className={`font-money text-2xl font-extrabold ${
+                  budgetSummary.totalRemaining < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
+                }`}
+              >
+                {budgetSummary.totalRemaining < 0
+                  ? `-${formatIDR(Math.abs(budgetSummary.totalRemaining))}`
+                  : formatIDR(budgetSummary.totalRemaining)}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                Terpakai {budgetUsedPercent}% dari total {formatIDR(budgetSummary.totalBudget)}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}

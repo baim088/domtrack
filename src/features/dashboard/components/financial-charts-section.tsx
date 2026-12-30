@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import {
+  ExpenseCategoryChart,
+  IncomeExpenseBarChart,
+  type CashflowPoint,
+  type CategoryBreakdownItem,
+} from "@/components/charts/finance-charts";
+import { formatMonthLabel } from "@/lib/format";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+interface FinancialChartsSectionProps {
+  month: string;
+  cashflowTrend: CashflowPoint[];
+  expenseByCategory: CategoryBreakdownItem[];
+}
+
+export function FinancialChartsSection({
+  month,
+  cashflowTrend,
+  expenseByCategory,
+}: FinancialChartsSectionProps) {
+  const monthLabel = formatMonthLabel(month);
+
+  return (
+    <section aria-label="Grafik arus kas dan kategori pengeluaran" className="grid gap-6 xl:grid-cols-2">
+      <Card className="flex flex-col">
+        <CardHeader className="flex-row items-start justify-between gap-2">
+          <div>
+            <CardTitle>Pemasukan vs Pengeluaran</CardTitle>
+            <CardDescription>Perbandingan 6 bulan hingga {monthLabel}</CardDescription>
+          </div>
+          <Link
+            href="/reports"
+            className="font-display inline-flex shrink-0 items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          >
+            Laporan
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </CardHeader>
+        <CardContent className="flex flex-1 flex-col justify-between gap-4">
+          <IncomeExpenseBarChart data={cashflowTrend} height={270} />
+          <div className="flex flex-wrap items-center gap-4 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--primary)]"
+              />
+              Pemasukan
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--danger)]"
+              />
+              Pengeluaran
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card elevation="flat" className="flex flex-col">
+        <CardHeader>
+          <CardTitle>Pengeluaran per Kategori</CardTitle>
+          <CardDescription>Distribusi biaya khusus pengeluaran pada {monthLabel}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-1 flex-col justify-between gap-4">
+          <ExpenseCategoryChart items={expenseByCategory} maxItems={4} compact />
+          {expenseByCategory.length > 0 ? (
+            <div className="flex items-center justify-between gap-2 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+              <span>{expenseByCategory.length} kategori pengeluaran aktif</span>
+              <Link
+                href="/reports"
+                className="font-display inline-flex items-center gap-1 text-[var(--ink)] underline-offset-4 hover:underline"
+              >
+                Rincian
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}

@@ -1,0 +1,101 @@
+import Link from "next/link";
+import { ArrowRight, Plus, ReceiptText } from "lucide-react";
+import type { TransactionWithRelations } from "@/types/database.types";
+import { formatDateID, formatMonthLabel, formatSignedIDR } from "@/lib/format";
+import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/skeleton";
+
+interface RecentTransactionsCardProps {
+  month: string;
+  transactions: TransactionWithRelations[];
+}
+
+export function RecentTransactionsCard({ month, transactions }: RecentTransactionsCardProps) {
+  const monthLabel = formatMonthLabel(month);
+
+  return (
+    <Card>
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
+        <div>
+          <CardTitle>Transaksi Terbaru</CardTitle>
+          <CardDescription>Aktivitas pemasukan dan pengeluaran pada {monthLabel}</CardDescription>
+        </div>
+        <Link
+          href={`/transactions?month=${month}`}
+          className="font-display inline-flex min-h-[36px] shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        >
+          Semua Transaksi
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </CardHeader>
+
+      <CardContent className={transactions.length > 0 ? "p-0" : undefined}>
+        {transactions.length === 0 ? (
+          <EmptyState
+            icon={ReceiptText}
+            title="Belum ada transaksi di periode ini"
+            description="Mulai catat pemasukan atau pengeluaran agar ringkasan dashboard terisi otomatis."
+            className="py-8"
+            action={
+              <Button asChild size="sm">
+                <Link href="/transactions?new=1">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Tambah Transaksi
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <div className="divide-y-2 divide-[var(--border-ink)]">
+            {transactions.map((tx) => {
+              const CatIcon = getLucideIcon(tx.category?.icon);
+              return (
+                <div
+                  key={tx.id}
+                  className="flex flex-wrap items-center justify-between gap-3 bg-[var(--surface)] px-4 py-3.5 sm:px-5"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                      style={{
+                        backgroundColor: tx.category?.color ?? "#D4CFC4",
+                        color: getContrastInk(tx.category?.color ?? "#D4CFC4"),
+                      }}
+                    >
+                      <CatIcon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate text-sm font-bold text-[var(--ink)]">{tx.title}</p>
+                        <Badge variant={tx.type === "income" ? "income" : "expense"}>
+                          {tx.category?.name ?? "Kategori"}
+                        </Badge>
+                      </div>
+                      <p className="mt-0.5 truncate font-mono text-xs text-[var(--ink-muted)]">
+                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Akun"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p
+                    className={`font-money shrink-0 text-sm font-extrabold sm:text-base ${
+                      tx.type === "income"
+                        ? "text-[var(--income-text)]"
+                        : "text-[var(--expense-text)]"
+                    }`}
+                  >
+                    {formatSignedIDR(tx.amount, tx.type)}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
