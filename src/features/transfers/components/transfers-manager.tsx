@@ -11,7 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { FieldError, Input, Label, NativeSelect, Textarea } from "@/components/ui/input";
+import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
 
 interface TransfersManagerProps {
@@ -106,19 +113,30 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
               <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <Label htmlFor="from-acc">Akun Asal</Label>
-                  <NativeSelect
-                    id="from-acc"
-                    name="from_account_id"
-                    value={fromId}
-                    onChange={(e) => setFromId(e.target.value)}
-                    hasError={Boolean(feedback?.fieldErrors?.from_account_id)}
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatIDR(acc.current_balance)})
-                      </option>
-                    ))}
-                  </NativeSelect>
+                  <Select name="from_account_id" value={fromId} onValueChange={setFromId}>
+                    <SelectTrigger
+                      id="from-acc"
+                      hasError={Boolean(feedback?.fieldErrors?.from_account_id)}
+                    >
+                      <SelectValue placeholder="Pilih akun asal" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((acc) => (
+                        <SelectItem key={acc.id} value={acc.id}>
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                              style={{ backgroundColor: acc.color }}
+                            />
+                            <span>
+                              {acc.name} ({formatIDR(acc.current_balance)})
+                            </span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   {selectedFrom ? (
                     <p className="font-money mt-1 text-xs text-[var(--ink-muted)]">
                       Saldo saat ini: {formatIDR(selectedFrom.current_balance)}
@@ -129,19 +147,30 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
 
                 <div>
                   <Label htmlFor="to-acc">Akun Tujuan</Label>
-                  <NativeSelect
-                    id="to-acc"
-                    name="to_account_id"
-                    value={toId}
-                    onChange={(e) => setToId(e.target.value)}
-                    hasError={Boolean(feedback?.fieldErrors?.to_account_id)}
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatIDR(acc.current_balance)})
-                      </option>
-                    ))}
-                  </NativeSelect>
+                  <Select name="to_account_id" value={toId} onValueChange={setToId}>
+                    <SelectTrigger
+                      id="to-acc"
+                      hasError={Boolean(feedback?.fieldErrors?.to_account_id)}
+                    >
+                      <SelectValue placeholder="Pilih akun tujuan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((acc) => (
+                        <SelectItem key={acc.id} value={acc.id}>
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                              style={{ backgroundColor: acc.color }}
+                            />
+                            <span>
+                              {acc.name} ({formatIDR(acc.current_balance)})
+                            </span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   {selectedTo ? (
                     <p className="font-money mt-1 text-xs text-[var(--ink-muted)]">
                       Saldo saat ini: {formatIDR(selectedTo.current_balance)}

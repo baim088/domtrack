@@ -22,7 +22,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError, Input, Label, NativeSelect } from "@/components/ui/input";
+import { FieldError, Input, Label } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
 
 interface CategoriesManagerProps {
@@ -299,15 +306,19 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
 
             <div>
               <Label htmlFor="cat-type">Jenis Kategori</Label>
-              <NativeSelect
-                id="cat-type"
+              <Select
                 name="type"
                 defaultValue={editing?.type ?? activeTab}
                 disabled={Boolean(editing && editing.usage_count > 0)}
               >
-                <option value="expense">Pengeluaran</option>
-                <option value="income">Pemasukan</option>
-              </NativeSelect>
+                <SelectTrigger id="cat-type">
+                  <SelectValue placeholder="Pilih jenis kategori" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="expense">Pengeluaran</SelectItem>
+                  <SelectItem value="income">Pemasukan</SelectItem>
+                </SelectContent>
+              </Select>
               {editing && editing.usage_count > 0 ? (
                 <>
                   <input type="hidden" name="type" value={editing.type} />

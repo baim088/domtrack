@@ -33,7 +33,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError, Input, Label, NativeSelect } from "@/components/ui/input";
+import { FieldError, Input, Label } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
 
 interface BudgetsManagerProps {
@@ -388,19 +395,32 @@ export function BudgetsManager({ summary, expenseCategories }: BudgetsManagerPro
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label htmlFor="budget-category">Kategori Pengeluaran</Label>
-              <NativeSelect
-                id="budget-category"
+              <Select
                 name="category_id"
+                defaultValue={editing?.category_id ?? availableCategories[0]?.id}
                 required
-                defaultValue={editing?.category_id ?? availableCategories[0]?.id ?? ""}
-                hasError={Boolean(feedback?.fieldErrors?.category_id)}
               >
-                {availableCategories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </NativeSelect>
+                <SelectTrigger
+                  id="budget-category"
+                  hasError={Boolean(feedback?.fieldErrors?.category_id)}
+                >
+                  <SelectValue placeholder="Pilih kategori pengeluaran" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableCategories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      <span className="inline-flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                          style={{ backgroundColor: cat.color }}
+                        />
+                        <span>{cat.name}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FieldError message={feedback?.fieldErrors?.category_id?.[0]} />
             </div>
 

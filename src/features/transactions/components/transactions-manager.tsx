@@ -44,7 +44,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError, Input, Label, NativeSelect, Textarea } from "@/components/ui/input";
+import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
 
 interface TransactionsManagerProps {
@@ -232,47 +239,64 @@ export function TransactionsManager({
 
               <div className="md:col-span-2">
                 <Label htmlFor="filter-type">Jenis</Label>
-                <NativeSelect
-                  id="filter-type"
-                  value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value)}
-                >
-                  <option value="all">Semua Jenis</option>
-                  <option value="expense">Pengeluaran</option>
-                  <option value="income">Pemasukan</option>
-                </NativeSelect>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger id="filter-type">
+                    <SelectValue placeholder="Semua Jenis" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Jenis</SelectItem>
+                    <SelectItem value="expense">Pengeluaran</SelectItem>
+                    <SelectItem value="income">Pemasukan</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="md:col-span-2">
                 <Label htmlFor="filter-account">Akun</Label>
-                <NativeSelect
-                  id="filter-account"
-                  value={accountFilter}
-                  onChange={(e) => setAccountFilter(e.target.value)}
-                >
-                  <option value="all">Semua Akun</option>
-                  {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id}>
-                      {acc.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                <Select value={accountFilter} onValueChange={setAccountFilter}>
+                  <SelectTrigger id="filter-account">
+                    <SelectValue placeholder="Semua Akun" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Akun</SelectItem>
+                    {accounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                            style={{ backgroundColor: acc.color }}
+                          />
+                          <span>{acc.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="md:col-span-2">
                 <Label htmlFor="filter-category">Kategori</Label>
-                <NativeSelect
-                  id="filter-category"
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                >
-                  <option value="all">Semua Kategori</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                  <SelectTrigger id="filter-category">
+                    <SelectValue placeholder="Semua Kategori" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Kategori</SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                            style={{ backgroundColor: cat.color }}
+                          />
+                          <span>{cat.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -587,24 +611,41 @@ export function TransactionsManager({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="tx-account">Akun Sumber Dana</Label>
-                <NativeSelect
-                  id="tx-account"
+                <Select
                   name="account_id"
                   required
-                  defaultValue={editing?.account_id ?? activeAccounts[0]?.id ?? ""}
-                  hasError={Boolean(feedback?.fieldErrors?.account_id)}
+                  defaultValue={editing?.account_id ?? activeAccounts[0]?.id}
                 >
-                  {activeAccounts.map((acc) => (
-                    <option key={acc.id} value={acc.id}>
-                      {acc.name} ({formatIDR(acc.current_balance)})
-                    </option>
-                  ))}
-                  {editing &&
-                  editing.account &&
-                  !activeAccounts.some((a) => a.id === editing.account_id) ? (
-                    <option value={editing.account_id}>{editing.account.name} (Arsip)</option>
-                  ) : null}
-                </NativeSelect>
+                  <SelectTrigger
+                    id="tx-account"
+                    hasError={Boolean(feedback?.fieldErrors?.account_id)}
+                  >
+                    <SelectValue placeholder="Pilih akun sumber dana" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {activeAccounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                            style={{ backgroundColor: acc.color }}
+                          />
+                          <span>
+                            {acc.name} ({formatIDR(acc.current_balance)})
+                          </span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                    {editing &&
+                    editing.account &&
+                    !activeAccounts.some((a) => a.id === editing.account_id) ? (
+                      <SelectItem value={editing.account_id}>
+                        {editing.account.name} (Arsip)
+                      </SelectItem>
+                    ) : null}
+                  </SelectContent>
+                </Select>
                 <FieldError message={feedback?.fieldErrors?.account_id?.[0]} />
               </div>
 
@@ -612,30 +653,45 @@ export function TransactionsManager({
                 <Label htmlFor="tx-category">
                   Kategori {txType === "income" ? "Pemasukan" : "Pengeluaran"}
                 </Label>
-                <NativeSelect
-                  id="tx-category"
+                <Select
+                  key={txType}
                   name="category_id"
                   required
-                  key={txType}
                   defaultValue={
                     editing && editing.type === txType
                       ? editing.category_id
-                      : matchingCategories[0]?.id ?? ""
+                      : matchingCategories[0]?.id
                   }
-                  hasError={Boolean(feedback?.fieldErrors?.category_id)}
                 >
-                  {matchingCategories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                  {editing &&
-                  editing.type === txType &&
-                  editing.category &&
-                  !matchingCategories.some((c) => c.id === editing.category_id) ? (
-                    <option value={editing.category_id}>{editing.category.name} (Arsip)</option>
-                  ) : null}
-                </NativeSelect>
+                  <SelectTrigger
+                    id="tx-category"
+                    hasError={Boolean(feedback?.fieldErrors?.category_id)}
+                  >
+                    <SelectValue placeholder="Pilih kategori" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {matchingCategories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-3 w-3 shrink-0 border border-[var(--border-ink)]"
+                            style={{ backgroundColor: cat.color }}
+                          />
+                          <span>{cat.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                    {editing &&
+                    editing.type === txType &&
+                    editing.category &&
+                    !matchingCategories.some((c) => c.id === editing.category_id) ? (
+                      <SelectItem value={editing.category_id}>
+                        {editing.category.name} (Arsip)
+                      </SelectItem>
+                    ) : null}
+                  </SelectContent>
+                </Select>
                 <FieldError message={feedback?.fieldErrors?.category_id?.[0]} />
               </div>
             </div>

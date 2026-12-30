@@ -38,7 +38,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError, Input, Label, NativeSelect } from "@/components/ui/input";
+import { FieldError, Input, Label } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
 
 interface AccountsManagerProps {
@@ -351,11 +358,16 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="acc-type">Jenis Akun</Label>
-                <NativeSelect id="acc-type" name="type" defaultValue={editing?.type ?? "bank"}>
-                  <option value="cash">Tunai (Cash)</option>
-                  <option value="bank">Rekening Bank</option>
-                  <option value="e_wallet">E-Wallet</option>
-                </NativeSelect>
+                <Select name="type" defaultValue={editing?.type ?? "bank"}>
+                  <SelectTrigger id="acc-type">
+                    <SelectValue placeholder="Pilih jenis akun" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="cash">Tunai (Cash)</SelectItem>
+                    <SelectItem value="bank">Rekening Bank</SelectItem>
+                    <SelectItem value="e_wallet">E-Wallet</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
