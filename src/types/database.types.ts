@@ -5,6 +5,16 @@ export type RecurringFrequency = "daily" | "weekly" | "monthly" | "yearly";
 export type DebtType = "debt" | "receivable";
 export type DebtStatus = "unpaid" | "partial" | "paid";
 export type WishlistPriority = "low" | "medium" | "high";
+export type ThemePreference = "light" | "dark" | "system";
+export type DateFormatPreference = "dd MMM yyyy" | "dd/MM/yyyy" | "yyyy-MM-dd";
+export type NotificationKind =
+  | "budget_warning"
+  | "budget_exceeded"
+  | "recurring_due"
+  | "debt_due"
+  | "debt_overdue"
+  | "saving_goal_reminder"
+  | "saving_goal_completed";
 
 export type ProfileRow = {
   id: string;
@@ -216,6 +226,31 @@ export type WishlistRow = {
   is_purchased: boolean;
   purchased_at: string | null;
   note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type NotificationRow = {
+  id: string;
+  user_id: string;
+  dedupe_key: string;
+  kind: NotificationKind;
+  title: string;
+  message: string;
+  href: string | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+export type UserPreferencesRow = {
+  user_id: string;
+  theme: ThemePreference;
+  date_format: DateFormatPreference;
+  currency: string;
+  notify_budget: boolean;
+  notify_recurring: boolean;
+  notify_debt: boolean;
+  notify_savings: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -570,6 +605,49 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      notifications: {
+        Row: NotificationRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          dedupe_key: string;
+          kind: NotificationKind;
+          title: string;
+          message: string;
+          href?: string | null;
+          is_read?: boolean;
+        };
+        Update: {
+          is_read?: boolean;
+          title?: string;
+          message?: string;
+          href?: string | null;
+        };
+        Relationships: [];
+      };
+      user_preferences: {
+        Row: UserPreferencesRow;
+        Insert: {
+          user_id: string;
+          theme?: ThemePreference;
+          date_format?: DateFormatPreference;
+          currency?: string;
+          notify_budget?: boolean;
+          notify_recurring?: boolean;
+          notify_debt?: boolean;
+          notify_savings?: boolean;
+        };
+        Update: {
+          theme?: ThemePreference;
+          date_format?: DateFormatPreference;
+          currency?: string;
+          notify_budget?: boolean;
+          notify_recurring?: boolean;
+          notify_debt?: boolean;
+          notify_savings?: boolean;
+        };
+        Relationships: [];
       };
     };
     Views: {
