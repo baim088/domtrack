@@ -76,7 +76,13 @@ function BrutalistPieTooltip({ active, payload }: CustomTooltipProps) {
   );
 }
 
-export function IncomeExpenseBarChart({ data }: { data: CashflowPoint[] }) {
+export function IncomeExpenseBarChart({
+  data,
+  height = 290,
+}: {
+  data: CashflowPoint[];
+  height?: number;
+}) {
   const hasAnyValue = data.some((d) => d.income > 0 || d.expense > 0);
 
   if (!hasAnyValue) {
@@ -91,7 +97,7 @@ export function IncomeExpenseBarChart({ data }: { data: CashflowPoint[] }) {
   }
 
   return (
-    <div className="h-[290px] w-full">
+    <div className="w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#d4d2c7" vertical={false} />
@@ -131,7 +137,15 @@ export function IncomeExpenseBarChart({ data }: { data: CashflowPoint[] }) {
   );
 }
 
-export function ExpenseCategoryChart({ items }: { items: CategoryBreakdownItem[] }) {
+export function ExpenseCategoryChart({
+  items,
+  maxItems = 6,
+  compact = false,
+}: {
+  items: CategoryBreakdownItem[];
+  maxItems?: number;
+  compact?: boolean;
+}) {
   if (items.length === 0) {
     return (
       <EmptyState
@@ -143,9 +157,12 @@ export function ExpenseCategoryChart({ items }: { items: CategoryBreakdownItem[]
     );
   }
 
+  const visibleItems = items.slice(0, maxItems);
+  const hiddenCount = Math.max(0, items.length - visibleItems.length);
+
   return (
-    <div className="space-y-4">
-      <div className="h-[210px] w-full">
+    <div className={compact ? "space-y-3" : "space-y-4"}>
+      <div className={compact ? "h-[168px] w-full" : "h-[210px] w-full"}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -154,8 +171,8 @@ export function ExpenseCategoryChart({ items }: { items: CategoryBreakdownItem[]
               nameKey="name"
               cx="50%"
               cy="50%"
-              innerRadius={44}
-              outerRadius={82}
+              innerRadius={compact ? 38 : 44}
+              outerRadius={compact ? 70 : 82}
               stroke="#000000"
               strokeWidth={2}
             >
@@ -169,7 +186,7 @@ export function ExpenseCategoryChart({ items }: { items: CategoryBreakdownItem[]
       </div>
 
       <div className="space-y-2">
-        {items.slice(0, 6).map((item) => (
+        {visibleItems.map((item) => (
           <div key={item.id} className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="flex min-w-0 items-center gap-2 font-bold">
@@ -195,6 +212,11 @@ export function ExpenseCategoryChart({ items }: { items: CategoryBreakdownItem[]
             </div>
           </div>
         ))}
+        {hiddenCount > 0 ? (
+          <p className="pt-1 font-mono text-[11px] font-semibold text-[var(--ink-muted)]">
+            +{hiddenCount} kategori pengeluaran lainnya tersedia di Laporan
+          </p>
+        ) : null}
       </div>
     </div>
   );

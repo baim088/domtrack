@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccountBalances } from "@/features/accounts/queries";
 import { getMonthlyBudgets, type MonthlyBudgetSummary } from "@/features/budgets/queries";
 import { getSavingsSummary, type SavingsSummary } from "@/features/savings/queries";
-import { getMonthRange } from "@/lib/format";
+import { formatIDR, getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type {
   AccountBalanceRow,
@@ -13,11 +13,22 @@ import type {
   CategoryBreakdownItem,
 } from "@/components/charts/finance-charts";
 
+export type InsightTone = "positive" | "warning" | "danger" | "neutral";
+
+export interface DashboardInsight {
+  id: string;
+  tone: InsightTone;
+  title: string;
+  detail: string;
+}
+
 export interface DashboardData {
   month: string;
   totalBalance: number;
   periodIncome: number;
   periodExpense: number;
+  periodIncomeCount: number;
+  periodExpenseCount: number;
   netCashflow: number;
   accounts: AccountBalanceRow[];
   recentTransactions: TransactionWithRelations[];
@@ -25,6 +36,7 @@ export interface DashboardData {
   expenseByCategory: CategoryBreakdownItem[];
   budgetSummary: MonthlyBudgetSummary;
   savingsSummary: SavingsSummary;
+  insights: DashboardInsight[];
 }
 
 function shiftMonth(yearMonth: string, offset: number): string {
@@ -85,6 +97,8 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
 
   let periodIncome = 0;
   let periodExpense = 0;
+  let periodIncomeCount = 0;
+  let periodExpenseCount = 0;
   const catTotals = new Map<
     string,
     { id: string; name: string; color: string; total: number; count: number }
@@ -102,8 +116,10 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
     if (ym === month) {
       if (row.type === "income") {
         periodIncome += amount;
+        periodIncomeCount += 1;
       } else {
         periodExpense += amount;
+        periodExpenseCount += 1;
         const cat = row.category as unknown as { id: string; name: string; color: string } | null;
         const catId = cat?.id ?? "uncategorized";
         const prev = catTotals.get(catId) ?? {
@@ -141,17 +157,110 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
     amount: toNumber(tx.amount),
   }));
 
+  const sortedBudgets = [...budgetSummary.budgets].sort((a, b) => b.percentage - a.percentage);
+  const normalizedBudgetSummary: MonthlyBudgetSummary = {
+    ...budgetSummary,
+    budgets: sortedBudgets,
+  };
+
+  const insights: DashboardInsight[] = [];
+
+  if (normalizedBudgetSummary.exceededCount > 0) {
+    const topExceeded = sortedBudgets.find((b) => b.status === "exceeded");
+    insights.push({
+      id: "budget-exceeded",
+      tone: "danger",
+      title: `${normalizedBudgetSummary.exceededCount} anggaran melewati batas`,
+      detail: topExceeded
+        ? `${topExceeded.category?.name ?? "Kategori"} sudah terpakai ${Math.round(topExceeded.percentage)}% dari batas bulanan.`
+        : "Periksa alokasi pengeluaran agar tetap sesuai batas bulanan.",
+    });
+  } else if (normalizedBudgetSummary.warningCount > 0) {
+    const topWarning = sortedBudgets.find((b) => b.status === "warning");
+    insights.push({
+      id: "budget-warning",
+      tone: "warning",
+      title: `${normalizedBudgetSummary.warningCount} anggaran hampir habis`,
+      detail: topWarning
+        ? `${topWarning.category?.name ?? "Kategori"} telah mencapai ${Math.round(topWarning.percentage)}% dengan sisa ${formatIDR(topWarning.remaining_amount)}.`
+        : "Beberapa pos pengeluaran sudah mendekati batas bulan ini.",
+    });
+  }
+
+  const prevMonthKey = shiftMonth(month, -1);
+  const prevMonthExpense = trendMap.get(prevMonthKey)?.expense ?? 0;
+  if (periodExpenseCount > 0 && prevMonthExpense > 0) {
+    const diff = periodExpense - prevMonthExpense;
+    const pctChange = Math.round((Math.abs(diff) / prevMonthExpense) * 100);
+    if (pctChange >= 3) {
+      insights.push({
+        id: "expense-mom",
+        tone: diff > 0 ? "warning" : "positive",
+        title:
+          diff > 0
+            ? `Pengeluaran naik ${pctChange}% dari bulan lalu`
+            : `Pengeluaran turun ${pctChange}% dari bulan lalu`,
+        detail: `Selisih ${formatIDR(Math.abs(diff))} dibanding total pengeluaran bulan sebelumnya (${formatIDR(prevMonthExpense)}).`,
+      });
+    }
+  }
+
+  if (expenseByCategory.length > 0 && insights.length < 3) {
+    const topCat = expenseByCategory[0];
+    insights.push({
+      id: "top-expense-category",
+      tone: "neutral",
+      title: `${topCat.name} jadi pos pengeluaran terbesar`,
+      detail: `Menyumbang ${Math.round(topCat.percentage)}% (${formatIDR(topCat.total)}) dari total pengeluaran periode ini.`,
+    });
+  }
+
+  if (periodIncomeCount > 0 && periodExpenseCount > 0 && insights.length < 3) {
+    const net = periodIncome - periodExpense;
+    const saveRatio = Math.round((net / periodIncome) * 100);
+    insights.push({
+      id: "cashflow-balance",
+      tone: net >= 0 ? "positive" : "danger",
+      title:
+        net >= 0
+          ? `Arus kas surplus ${saveRatio}% bulan ini`
+          : "Pengeluaran melebihi pemasukan bulan ini",
+      detail:
+        net >= 0
+          ? `Tersisa arus kas bersih +${formatIDR(net)} yang dapat dialokasikan ke tabungan.`
+          : `Defisit sebesar -${formatIDR(Math.abs(net))} pada periode ini.`,
+    });
+  }
+
+  if (savingsSummary.goals.length > 0 && insights.length < 3) {
+    const activeGoal =
+      savingsSummary.goals.find((g) => !g.is_completed) ?? savingsSummary.goals[0];
+    insights.push({
+      id: "savings-momentum",
+      tone: activeGoal.is_completed ? "positive" : "neutral",
+      title: activeGoal.is_completed
+        ? `Target "${activeGoal.name}" telah tercapai`
+        : `Progres "${activeGoal.name}" mencapai ${Math.round(activeGoal.percentage)}%`,
+      detail: activeGoal.is_completed
+        ? `Dana terkumpul penuh sebesar ${formatIDR(activeGoal.current_amount)}.`
+        : `Masih perlu ${formatIDR(activeGoal.remaining_amount)} lagi untuk mencapai target.`,
+    });
+  }
+
   return {
     month,
     totalBalance,
     periodIncome,
     periodExpense,
+    periodIncomeCount,
+    periodExpenseCount,
     netCashflow: periodIncome - periodExpense,
     accounts,
     recentTransactions,
     cashflowTrend,
     expenseByCategory,
-    budgetSummary,
+    budgetSummary: normalizedBudgetSummary,
     savingsSummary,
+    insights: insights.slice(0, 3),
   };
 }
