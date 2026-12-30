@@ -68,7 +68,7 @@ export function exportReportToExcel(report: ReportData) {
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
  <Styles>
   <Style ss:ID="Title"><Font ss:Bold="1" ss:Size="13"/></Style>
-  <Style ss:ID="Header"><Font ss:Bold="1"/><Interior ss:Color="#F5D84B" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Header"><Font ss:Bold="1"/><Interior ss:Color="#C1E8FF" ss:Pattern="Solid"/></Style>
   <Style ss:ID="Bold"><Font ss:Bold="1"/></Style>
   <Style ss:ID="Money"><NumberFormat ss:Format="#,##0"/></Style>
   <Style ss:ID="MoneyBold"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0"/></Style>
@@ -145,13 +145,13 @@ export function exportReportToPDF(report: ReportData) {
     body { font-family: "Segoe UI", Arial, sans-serif; color: #171717; margin: 0; padding: 24px; font-size: 12px; line-height: 1.5; }
     .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #171717; padding-bottom: 12px; margin-bottom: 20px; }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-    .badge { display: inline-block; background: #F5D84B; border: 2px solid #171717; padding: 2px 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+    .badge { display: inline-block; background: #C1E8FF; border: 2px solid #171717; padding: 2px 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
     .muted { color: #54524c; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
     .card { border: 2px solid #171717; padding: 12px; }
     .card-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #54524c; }
     .card-value { font-family: Consolas, monospace; font-size: 18px; font-weight: 800; margin-top: 4px; }
-    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin: 20px 0 8px; border-left: 4px solid #F5D84B; padding-left: 8px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin: 20px 0 8px; border-left: 4px solid #C1E8FF; padding-left: 8px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
     th, td { border: 1px solid #171717; padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: #EFECE3; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }

@@ -2,7 +2,7 @@
   <rect width="128" height="128" fill="#111111" />
   <g transform="translate(8 24) scale(0.78)">
     <g transform="translate(14 0) skewX(-11)">
-      <path d="M 8 18 H 54 L 68 32 V 62 L 54 76 H 8 Z" fill="#F5D84B" stroke="#111111" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M 8 18 H 54 L 68 32 V 62 L 54 76 H 8 Z" fill="#C1E8FF" stroke="#111111" strokeWidth="6" strokeLinejoin="round" />
       <path d="M 27 38 H 45 L 50 43 V 51 L 45 56 H 27 Z" fill="#111111" />
       <path d="M 62 18 H 107 L 113 24 V 39 H 97 V 76 H 73 V 39 H 62 Z" fill="#FFFFFF" stroke="#111111" strokeWidth="6" strokeLinejoin="round" />
     </g>

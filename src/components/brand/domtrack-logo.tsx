@@ -28,14 +28,14 @@ export function DomTrackMark({ className }: DomTrackMarkProps) {
           <path d={tPath} fill="#111111" stroke="#111111" strokeWidth="11" strokeLinejoin="round" />
         </g>
 
-        <path d={dPath} fill="#F5D84B" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
+        <path d={dPath} fill="#C1E8FF" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
         <path d={dHole} fill="#111111" />
         <path d={tPath} fill="#FFFFFF" stroke="#111111" strokeWidth="7" strokeLinejoin="round" />
       </g>
 
       <g className="transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-        <path d="M 121 16 L 127 5" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
-        <path d="M 128 22 L 139 15" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
+        <path d="M 121 16 L 127 5" stroke="#EC976D" strokeWidth="6" strokeLinecap="round" />
+        <path d="M 128 22 L 139 15" stroke="#EC976D" strokeWidth="6" strokeLinecap="round" />
       </g>
     </svg>
   );

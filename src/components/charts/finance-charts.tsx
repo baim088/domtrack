@@ -119,7 +119,7 @@ export function IncomeExpenseBarChart({
           <Bar
             dataKey="income"
             name="Pemasukan"
-            fill="#8CD1B3"
+            fill="#B8E6C1"
             stroke="#171717"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
@@ -127,7 +127,7 @@ export function IncomeExpenseBarChart({
           <Bar
             dataKey="expense"
             name="Pengeluaran"
-            fill="#F29A82"
+            fill="#F5A6A6"
             stroke="#171717"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
