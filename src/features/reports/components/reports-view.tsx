@@ -1,17 +1,31 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  ReceiptText,
+} from "lucide-react";
 import type { ReportData, ReportPeriod } from "@/features/reports/queries";
-import { formatIDR } from "@/lib/format";
+import { formatIDR, todayISO } from "@/lib/format";
+import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import {
   ExpenseCategoryChart,
   IncomeExpenseBarChart,
 } from "@/components/charts/finance-charts";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/skeleton";
 
 const PERIOD_OPTIONS: Array<{ value: ReportPeriod; label: string }> = [
   { value: "daily", label: "Harian" },
@@ -20,9 +34,44 @@ const PERIOD_OPTIONS: Array<{ value: ReportPeriod; label: string }> = [
   { value: "yearly", label: "Tahunan" },
 ];
 
+function shiftAnchorClient(period: ReportPeriod, anchorDate: string, delta: number): string {
+  const [y, m, d] = anchorDate.split("-").map(Number);
+  if (!y || !m || !d) return todayISO();
+
+  const fmt = (date: Date) =>
+    `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(
+      date.getUTCDate()
+    ).padStart(2, "0")}`;
+
+  if (period === "daily") {
+    return fmt(new Date(Date.UTC(y, m - 1, d + delta)));
+  }
+  if (period === "weekly") {
+    return fmt(new Date(Date.UTC(y, m - 1, d + delta * 7)));
+  }
+  if (period === "yearly") {
+    const ny = y + delta;
+    const maxDay = new Date(Date.UTC(ny, m, 0)).getUTCDate();
+    return fmt(new Date(Date.UTC(ny, m - 1, Math.min(d, maxDay))));
+  }
+
+  const totalMonths = y * 12 + (m - 1) + delta;
+  const ny = Math.floor(totalMonths / 12);
+  const nm = ((totalMonths % 12) + 12) % 12;
+  const maxDay = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  return fmt(new Date(Date.UTC(ny, nm, Math.min(d, maxDay))));
+}
+
+function getPercentDelta(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 export function ReportsView({ report }: { report: ReportData }) {
   const router = useRouter();
+  const [breakdownTab, setBreakdownTab] = React.useState<"expense" | "income">("expense");
 
+  const today = todayISO();
   const navigate = (nextPeriod: ReportPeriod, nextDate: string) => {
     const params = new URLSearchParams({
       period: nextPeriod,
@@ -33,33 +82,37 @@ export function ReportsView({ report }: { report: ReportData }) {
 
   const expenseRatio =
     report.totalIncome > 0 ? Math.round((report.totalExpense / report.totalIncome) * 100) : null;
+  const incomeDelta = getPercentDelta(report.totalIncome, report.previousIncome);
+  const expenseDelta = getPercentDelta(report.totalExpense, report.previousExpense);
+  const netDiff = report.netCashflow - report.previousNetCashflow;
+
+  const activeBreakdown =
+    breakdownTab === "expense" ? report.expenseByCategory : report.incomeByCategory;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Basic Financial Reports
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Laporan Keuangan
-          </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--ink-muted)]">
-            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Periode aktif: <strong className="text-black">{report.rangeLabel}</strong> (
-              {report.transactionCount} transaksi)
-            </span>
-          </p>
-        </div>
+    <div className="space-y-6 nb-enter">
+      <header>
+        <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+          Financial Reports &middot; {report.rangeLabel}
+        </p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Laporan Keuangan</h1>
+        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-[var(--ink-muted)]">
+          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            Ringkasan arus kas untuk <strong className="text-[var(--ink)]">{report.rangeLabel}</strong>{" "}
+            ({report.transactionCount} transaksi). Transfer antar-akun dikecualikan.
+          </span>
+        </p>
+      </header>
 
-        <div className="flex flex-wrap items-end gap-3">
+      <Card elevation="flat">
+        <CardContent className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Label>Jenis Periode</Label>
             <div
               role="tablist"
               aria-label="Pilih jenis periode laporan"
-              className="flex flex-wrap border-2 border-black bg-white p-1 shadow-[2px_2px_0_#000]"
+              className="flex flex-wrap border-2 border-[var(--border-ink)] bg-[var(--surface)] p-1 shadow-[2px_2px_0_var(--shadow-ink)]"
             >
               {PERIOD_OPTIONS.map((opt) => (
                 <button
@@ -68,10 +121,10 @@ export function ReportsView({ report }: { report: ReportData }) {
                   role="tab"
                   aria-selected={report.period === opt.value}
                   onClick={() => navigate(opt.value, report.anchorDate)}
-                  className={`font-display min-h-[44px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                  className={`font-display min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     report.period === opt.value
-                      ? "border-2 border-black bg-[var(--primary)] text-black"
-                      : "border-2 border-transparent text-black hover:bg-[var(--warning-soft)]"
+                      ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
+                      : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
                   }`}
                 >
                   {opt.label}
@@ -80,173 +133,397 @@ export function ReportsView({ report }: { report: ReportData }) {
             </div>
           </div>
 
-          <div>
-            <Label htmlFor="report-date">Tanggal Acuan</Label>
-            <Input
-              id="report-date"
-              type="date"
-              value={report.anchorDate}
-              onChange={(e) => e.target.value && navigate(report.period, e.target.value)}
-              className="w-48"
-            />
+          <div className="flex flex-wrap items-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              aria-label="Periode sebelumnya"
+              onClick={() =>
+                navigate(report.period, shiftAnchorClient(report.period, report.anchorDate, -1))
+              }
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </Button>
+
+            <div>
+              <Label htmlFor="report-date" className="mb-1">
+                Tanggal Acuan
+              </Label>
+              <Input
+                id="report-date"
+                type="date"
+                value={report.anchorDate}
+                onChange={(e) => e.target.value && navigate(report.period, e.target.value)}
+                className="w-48"
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              aria-label="Periode berikutnya"
+              onClick={() =>
+                navigate(report.period, shiftAnchorClient(report.period, report.anchorDate, 1))
+              }
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+
+            {report.anchorDate !== today ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => navigate(report.period, today)}
+              >
+                Hari Ini
+              </Button>
+            ) : null}
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      <div className="grid gap-4 md:grid-cols-12">
-        <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
-          <CardContent className="p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-              Selisih Arus Kas Bersih
-            </p>
-            <p className="font-money mt-2 text-3xl font-extrabold text-[var(--ink)]">
-              {report.netCashflow >= 0 ? "+" : ""}
-              {formatIDR(report.netCashflow)}
-            </p>
-            <p className="mt-2 text-xs font-semibold text-[var(--ink-muted)]">
-              {expenseRatio !== null
-                ? `Rasio pengeluaran terhadap pemasukan: ${expenseRatio}%`
-                : "Transfer antar-akun dikecualikan dari laporan arus kas."}
-            </p>
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-4 sm:grid-cols-2 md:col-span-7">
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="income">Pemasukan</Badge>
-                <TrendingUp className="h-5 w-5 text-[var(--income-text)]" aria-hidden="true" />
-              </div>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--income-text)]">
-                +{formatIDR(report.totalIncome)}
-              </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
-                {report.incomeByCategory.length} kategori pemasukan aktif
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="expense">Pengeluaran</Badge>
-                <TrendingDown className="h-5 w-5 text-[var(--expense-text)]" aria-hidden="true" />
-              </div>
-              <p className="font-money mt-3 text-2xl font-extrabold text-[var(--expense-text)]">
-                -{formatIDR(report.totalExpense)}
-              </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
-                {report.expenseByCategory.length} kategori pengeluaran aktif
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader>
-            <CardTitle>Grafik Pemasukan vs Pengeluaran</CardTitle>
-            <CardDescription>Rincian periode {report.rangeLabel}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <IncomeExpenseBarChart data={report.series} />
-          </CardContent>
-        </Card>
-
-        <Card elevation="flat" className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>Pengeluaran Berdasarkan Kategori</CardTitle>
-            <CardDescription>Komposisi biaya pada {report.rangeLabel}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ExpenseCategoryChart items={report.expenseByCategory} />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card elevation="flat">
-          <CardHeader>
-            <CardTitle>Rincian Kategori Pengeluaran</CardTitle>
-          </CardHeader>
-          <CardContent className={report.expenseByCategory.length > 0 ? "p-0" : undefined}>
-            {report.expenseByCategory.length === 0 ? (
-              <p className="text-sm text-[var(--ink-muted)]">
-                Tidak ada transaksi pengeluaran pada periode ini.
-              </p>
-            ) : (
-              <div className="divide-y-2 divide-black">
-                {report.expenseByCategory.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm"
+      <Card elevation="hero" className="bg-[var(--surface)]">
+        <CardContent className="p-5 sm:p-6">
+          {report.transactionCount === 0 ? (
+            <EmptyState
+              icon={BarChart3}
+              title={`Belum ada transaksi pada ${report.rangeLabel}`}
+              description="Catat pemasukan atau pengeluaran pada periode ini untuk melihat arus kas bersih dan analisis laporan."
+              className="py-8"
+              action={
+                <Button asChild size="sm">
+                  <Link href="/transactions?new=1">
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Tambah Transaksi
+                  </Link>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                    Arus Kas Bersih &middot; {report.rangeLabel}
+                  </p>
+                  <Badge
+                    variant={
+                      report.netCashflow > 0
+                        ? "income"
+                        : report.netCashflow < 0
+                          ? "expense"
+                          : "default"
+                    }
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 border-2 border-black"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="truncate font-bold">{item.name}</span>
-                      <Badge>{item.count}x</Badge>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="font-money font-extrabold text-[var(--expense-text)]">
-                        {formatIDR(item.total)}
-                      </p>
-                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                        {item.percentage.toFixed(1)}%
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                    {report.netCashflow > 0
+                      ? "Surplus"
+                      : report.netCashflow < 0
+                        ? "Defisit"
+                        : "Seimbang"}
+                  </Badge>
+                </div>
+
+                <p
+                  className={`font-money mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${
+                    report.netCashflow < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
+                  }`}
+                >
+                  {report.netCashflow >= 0 ? "+" : "-"}
+                  {formatIDR(Math.abs(report.netCashflow))}
+                </p>
+
+                <p className="mt-2 text-xs font-medium text-[var(--ink-muted)]">
+                  {expenseRatio !== null
+                    ? `Rasio pengeluaran terhadap pemasukan: ${expenseRatio}%`
+                    : "Belum ada pemasukan untuk menghitung rasio pengeluaran pada periode ini."}
+                </p>
+              </div>
+
+              {report.previousTransactionCount > 0 ? (
+                <div className="border-2 border-[var(--border-ink)] bg-[var(--canvas)] px-3.5 py-2.5 text-xs">
+                  <p className="font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                    Vs {report.previousRangeLabel}
+                  </p>
+                  <p
+                    className={`font-money mt-1 text-sm font-extrabold ${
+                      netDiff >= 0 ? "text-[var(--income-text)]" : "text-[var(--expense-text)]"
+                    }`}
+                  >
+                    {netDiff >= 0 ? "+" : "-"}
+                    {formatIDR(Math.abs(netDiff))}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <section aria-label="Total pemasukan dan pengeluaran" className="grid gap-4 md:grid-cols-2">
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="income">Total Pemasukan</Badge>
+                {incomeDelta !== null ? (
+                  <Badge variant={incomeDelta >= 0 ? "income" : "warning"}>
+                    {incomeDelta >= 0 ? `+${incomeDelta}%` : `${incomeDelta}%`} vs lalu
+                  </Badge>
+                ) : null}
+              </div>
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--success-soft)]"
+              >
+                <ArrowDownLeft className="h-4 w-4 text-[var(--income-text)]" />
+              </span>
+            </div>
+
+            {report.incomeCount === 0 ? (
+              <div className="space-y-1.5">
+                <p className="font-display text-base font-bold text-[var(--ink)]">
+                  Belum ada pemasukan
+                </p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Tidak ada transaksi masuk pada {report.rangeLabel}.
+                </p>
+                <Link
+                  href="/transactions?new=1"
+                  className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline"
+                >
+                  Tambah Transaksi
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            ) : (
+              <div>
+                <p className="font-money text-2xl font-extrabold text-[var(--income-text)] sm:text-3xl">
+                  +{formatIDR(report.totalIncome)}
+                </p>
+                <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                  {report.incomeCount} transaksi &middot; {report.incomeByCategory.length} kategori
+                  pemasukan
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card elevation="flat">
-          <CardHeader>
-            <CardTitle>Rincian Kategori Pemasukan</CardTitle>
-          </CardHeader>
-          <CardContent className={report.incomeByCategory.length > 0 ? "p-0" : undefined}>
-            {report.incomeByCategory.length === 0 ? (
-              <p className="text-sm text-[var(--ink-muted)]">
-                Tidak ada transaksi pemasukan pada periode ini.
-              </p>
+        <Card className="flex flex-col justify-between">
+          <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="expense">Total Pengeluaran</Badge>
+                {expenseDelta !== null ? (
+                  <Badge variant={expenseDelta <= 0 ? "income" : "expense"}>
+                    {expenseDelta > 0 ? `+${expenseDelta}%` : `${expenseDelta}%`} vs lalu
+                  </Badge>
+                ) : null}
+              </div>
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger-soft)]"
+              >
+                <ArrowUpRight className="h-4 w-4 text-[var(--expense-text)]" />
+              </span>
+            </div>
+
+            {report.expenseCount === 0 ? (
+              <div className="space-y-1.5">
+                <p className="font-display text-base font-bold text-[var(--ink)]">
+                  Belum ada pengeluaran
+                </p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Tidak ada transaksi keluar pada {report.rangeLabel}.
+                </p>
+                <Link
+                  href="/transactions?new=1"
+                  className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline"
+                >
+                  Tambah Transaksi
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
             ) : (
-              <div className="divide-y-2 divide-black">
-                {report.incomeByCategory.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 border-2 border-black"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="truncate font-bold">{item.name}</span>
-                      <Badge variant="income">{item.count}x</Badge>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="font-money font-extrabold text-[var(--income-text)]">
-                        {formatIDR(item.total)}
-                      </p>
-                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                        {item.percentage.toFixed(1)}%
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              <div>
+                <p className="font-money text-2xl font-extrabold text-[var(--expense-text)] sm:text-3xl">
+                  -{formatIDR(report.totalExpense)}
+                </p>
+                <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                  {report.expenseCount} transaksi &middot; {report.expenseByCategory.length} kategori
+                  pengeluaran
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
-      </div>
+      </section>
+
+      <section aria-label="Grafik arus kas dan komposisi pengeluaran" className="grid gap-6 xl:grid-cols-2">
+        <Card className="flex flex-col">
+          <CardHeader>
+            <CardTitle>Tren Pemasukan vs Pengeluaran</CardTitle>
+            <CardDescription>Rincian per periode pada {report.rangeLabel}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-1 flex-col justify-between gap-4">
+            <IncomeExpenseBarChart data={report.series} height={270} />
+            <div className="flex flex-wrap items-center gap-4 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--primary)]"
+                />
+                Pemasukan
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-3 w-3 border-2 border-[var(--border-ink)] bg-[var(--danger)]"
+                />
+                Pengeluaran
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card elevation="flat" className="flex flex-col">
+          <CardHeader>
+            <CardTitle>Komposisi Pengeluaran</CardTitle>
+            <CardDescription>Distribusi kategori pengeluaran pada {report.rangeLabel}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-1 flex-col justify-between gap-4">
+            <ExpenseCategoryChart items={report.expenseByCategory} maxItems={4} compact />
+            {report.expenseByCategory.length > 0 ? (
+              <p className="border-t-2 border-[var(--border-ink)] pt-3 font-mono text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                Total {report.expenseByCategory.length} kategori pengeluaran aktif
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      </section>
+
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+          <div>
+            <CardTitle>Rincian per Kategori</CardTitle>
+            <CardDescription>
+              Proporsi {breakdownTab === "expense" ? "pengeluaran" : "pemasukan"} pada{" "}
+              {report.rangeLabel}
+            </CardDescription>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Pilih rincian kategori"
+            className="flex border-2 border-[var(--border-ink)] bg-[var(--surface)] p-1 shadow-[2px_2px_0_var(--shadow-ink)]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={breakdownTab === "expense"}
+              onClick={() => setBreakdownTab("expense")}
+              className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                breakdownTab === "expense"
+                  ? "border-2 border-[var(--border-ink)] bg-[var(--danger)] text-[var(--ink)]"
+                  : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+              }`}
+            >
+              Pengeluaran ({report.expenseByCategory.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={breakdownTab === "income"}
+              onClick={() => setBreakdownTab("income")}
+              className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                breakdownTab === "income"
+                  ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
+                  : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+              }`}
+            >
+              Pemasukan ({report.incomeByCategory.length})
+            </button>
+          </div>
+        </CardHeader>
+
+        <CardContent className={activeBreakdown.length > 0 ? "p-0 sm:p-0" : undefined}>
+          {activeBreakdown.length === 0 ? (
+            <EmptyState
+              icon={ReceiptText}
+              title={`Belum ada kategori ${breakdownTab === "expense" ? "pengeluaran" : "pemasukan"}`}
+              description={`Tidak ada transaksi ${breakdownTab === "expense" ? "pengeluaran" : "pemasukan"} yang tercatat pada ${report.rangeLabel}.`}
+              className="py-8"
+            />
+          ) : (
+            <div className="divide-y-2 divide-[var(--border-ink)]">
+              {activeBreakdown.map((item) => {
+                const IconComp = getLucideIcon(item.icon);
+                const barWidth = Math.min(100, Math.max(3, item.percentage));
+                return (
+                  <div
+                    key={item.id}
+                    className="space-y-2 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--warning-soft)]/50 sm:px-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
+                          style={{
+                            backgroundColor: item.color,
+                            color: getContrastInk(item.color),
+                          }}
+                        >
+                          <IconComp className="h-4 w-4" />
+                        </span>
+                        <span className="truncate text-sm font-bold text-[var(--ink)]">
+                          {item.name}
+                        </span>
+                        <Badge variant="default">{item.count}x</Badge>
+                      </div>
+
+                      <div className="flex shrink-0 items-baseline gap-3">
+                        <span className="font-mono text-xs font-bold text-[var(--ink-muted)]">
+                          {item.percentage.toFixed(1)}%
+                        </span>
+                        <span
+                          className={`font-money text-sm font-extrabold sm:text-base ${
+                            breakdownTab === "expense"
+                              ? "text-[var(--expense-text)]"
+                              : "text-[var(--income-text)]"
+                          }`}
+                        >
+                          {breakdownTab === "expense" ? "-" : "+"}
+                          {formatIDR(item.total)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="h-2.5 w-full border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)]">
+                      <div
+                        className="h-full border-r-2 border-[var(--border-ink)]"
+                        style={{
+                          width: `${barWidth}%`,
+                          backgroundColor: item.color,
+                          borderRightWidth: barWidth >= 100 ? 0 : 2,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
