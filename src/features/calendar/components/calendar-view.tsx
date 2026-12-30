@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  HandCoins,
   PiggyBank,
   Plus,
   Repeat,
@@ -41,6 +42,7 @@ const FILTER_OPTIONS: Array<{ value: FilterKind; label: string }> = [
   { value: "all", label: "Semua" },
   { value: "transaction", label: "Transaksi" },
   { value: "recurring_scheduled", label: "Jadwal Rutin" },
+  { value: "debt_due", label: "Jatuh Tempo" },
   { value: "transfer", label: "Transfer" },
   { value: "savings_target", label: "Target Tabungan" },
 ];
@@ -84,6 +86,9 @@ function getEventBadge(event: CalendarEvent): {
   }
   if (event.kind === "recurring_scheduled") {
     return { label: "Jadwal Rutin", variant: "warning" };
+  }
+  if (event.kind === "debt_due") {
+    return { label: "Jatuh Tempo", variant: "expense" };
   }
   return { label: "Target Tabungan", variant: "income" };
 }
@@ -464,9 +469,11 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                   const IconComp =
                     event.kind === "transfer"
                       ? ArrowLeftRight
-                      : event.kind === "savings_target"
-                        ? PiggyBank
-                        : getLucideIcon(event.icon);
+                      : event.kind === "debt_due"
+                        ? HandCoins
+                        : event.kind === "savings_target"
+                          ? PiggyBank
+                          : getLucideIcon(event.icon);
 
                   return (
                     <div

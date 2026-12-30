@@ -9,6 +9,8 @@ import {
   BarChart3,
   CalendarDays,
   ChevronRight,
+  HandCoins,
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -52,6 +54,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/transactions", label: "Transaksi", icon: ReceiptText },
       { href: "/recurring", label: "Berulang", icon: Repeat },
       { href: "/transfers", label: "Transfer", icon: ArrowLeftRight },
+      { href: "/debts", label: "Utang", icon: HandCoins },
     ],
   },
   {
@@ -59,6 +62,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { href: "/budgets", label: "Anggaran", icon: PieChart },
       { href: "/savings", label: "Tabungan", icon: PiggyBank },
+      { href: "/wishlist", label: "Wishlist", icon: Heart },
     ],
   },
   {

@@ -8,7 +8,8 @@ export type CalendarEventKind =
   | "transaction"
   | "transfer"
   | "recurring_scheduled"
-  | "savings_target";
+  | "savings_target"
+  | "debt_due";
 
 export interface CalendarEvent {
   id: string;
@@ -56,7 +57,7 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
   const supabase = await createClient();
   const { start, end } = getMonthRange(month);
 
-  const [txRes, transferRes, recurringRes, savingsRes] = await Promise.all([
+  const [txRes, transferRes, recurringRes, savingsRes, debtRes] = await Promise.all([
     supabase
       .from("transactions")
       .select("*, account:accounts(id, name, color), category:categories(id, name, icon, color)")
@@ -84,6 +85,12 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
       .eq("is_archived", false)
       .gte("target_date", start)
       .lte("target_date", end),
+    supabase
+      .from("debt_progress")
+      .select("id, type, person_name, title, remaining_amount, due_date, status, note")
+      .neq("status", "paid")
+      .gte("due_date", start)
+      .lte("due_date", end),
   ]);
 
   if (txRes.error) throw new Error(txRes.error.message);
@@ -95,6 +102,9 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
   }
   if (savingsRes.error && !isMissingTable(savingsRes.error)) {
     throw new Error(savingsRes.error.message);
+  }
+  if (debtRes.error && !isMissingTable(debtRes.error)) {
+    throw new Error(debtRes.error.message);
   }
 
   const days: Record<string, CalendarDaySummary> = {};
@@ -250,6 +260,26 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
       icon: goal.icon ?? "piggy-bank",
       note: goal.note,
       href: "/savings",
+    });
+    totalEvents += 1;
+  }
+
+  for (const debt of debtRes.data ?? []) {
+    if (!debt.due_date) continue;
+    const dueDate = String(debt.due_date).slice(0, 10);
+    const day = ensureDay(dueDate);
+    day.events.push({
+      id: `debt-${debt.id}`,
+      date: dueDate,
+      kind: "debt_due",
+      title: `${debt.type === "debt" ? "Jatuh Tempo Utang" : "Jatuh Tempo Piutang"}: ${debt.title}`,
+      subtitle: `Pihak: ${debt.person_name}`,
+      amount: toNumber(debt.remaining_amount),
+      txType: debt.type === "debt" ? "expense" : "income",
+      color: debt.type === "debt" ? "#F29A82" : "#8CD1B3",
+      icon: "wallet",
+      note: debt.note,
+      href: "/debts",
     });
     totalEvents += 1;
   }
