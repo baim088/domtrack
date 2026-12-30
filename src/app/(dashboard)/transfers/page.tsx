@@ -7,11 +7,22 @@ export const metadata: Metadata = {
   title: "Transfer Antar-Akun",
 };
 
-export default async function TransfersPage() {
+interface TransfersPageProps {
+  searchParams: Promise<{ from?: string }>;
+}
+
+export default async function TransfersPage({ searchParams }: TransfersPageProps) {
+  const params = await searchParams;
   const [accounts, transfers] = await Promise.all([
     getAccountBalances(false),
     getTransfers(100),
   ]);
 
-  return <TransfersManager accounts={accounts} transfers={transfers} />;
+  return (
+    <TransfersManager
+      accounts={accounts}
+      transfers={transfers}
+      initialFromAccountId={params.from}
+    />
+  );
 }

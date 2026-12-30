@@ -24,18 +24,35 @@ import { EmptyState } from "@/components/ui/skeleton";
 interface TransfersManagerProps {
   accounts: AccountBalanceRow[];
   transfers: TransferWithAccounts[];
+  initialFromAccountId?: string;
 }
 
-export function TransfersManager({ accounts, transfers }: TransfersManagerProps) {
-  const [fromId, setFromId] = React.useState(accounts[0]?.id ?? "");
-  const [toId, setToId] = React.useState(accounts[1]?.id ?? "");
+export function TransfersManager({
+  accounts,
+  transfers,
+  initialFromAccountId,
+}: TransfersManagerProps) {
+  const initialFrom =
+    initialFromAccountId && accounts.some((a) => a.id === initialFromAccountId)
+      ? initialFromAccountId
+      : (accounts[0]?.id ?? "");
+  const initialTo = accounts.find((a) => a.id !== initialFrom)?.id ?? "";
+
+  const [fromId, setFromId] = React.useState(initialFrom);
+  const [toId, setToId] = React.useState(initialTo);
   const [deleteTarget, setDeleteTarget] = React.useState<TransferWithAccounts | null>(null);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
   const formRef = React.useRef<HTMLFormElement>(null);
 
-  const selectedFrom = accounts.find((a) => a.id === fromId);
-  const selectedTo = accounts.find((a) => a.id === toId);
+  const destinationAccounts = accounts.filter((a) => a.id !== fromId);
+
+  const handleFromChange = (nextFromId: string) => {
+    setFromId(nextFromId);
+    if (nextFromId === toId) {
+      setToId(accounts.find((a) => a.id !== nextFromId)?.id ?? "");
+    }
+  };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -113,7 +130,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
               <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <Label htmlFor="from-acc">Akun Asal</Label>
-                  <Select name="from_account_id" value={fromId} onValueChange={setFromId}>
+                  <Select name="from_account_id" value={fromId} onValueChange={handleFromChange}>
                     <SelectTrigger
                       id="from-acc"
                       hasError={Boolean(feedback?.fieldErrors?.from_account_id)}
@@ -137,11 +154,6 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                       ))}
                     </SelectContent>
                   </Select>
-                  {selectedFrom ? (
-                    <p className="font-money mt-1 text-xs text-[var(--ink-muted)]">
-                      Saldo saat ini: {formatIDR(selectedFrom.current_balance)}
-                    </p>
-                  ) : null}
                   <FieldError message={feedback?.fieldErrors?.from_account_id?.[0]} />
                 </div>
 
@@ -155,7 +167,7 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                       <SelectValue placeholder="Pilih akun tujuan" />
                     </SelectTrigger>
                     <SelectContent>
-                      {accounts.map((acc) => (
+                      {destinationAccounts.map((acc) => (
                         <SelectItem key={acc.id} value={acc.id}>
                           <span className="inline-flex items-center gap-2">
                             <span
@@ -171,11 +183,6 @@ export function TransfersManager({ accounts, transfers }: TransfersManagerProps)
                       ))}
                     </SelectContent>
                   </Select>
-                  {selectedTo ? (
-                    <p className="font-money mt-1 text-xs text-[var(--ink-muted)]">
-                      Saldo saat ini: {formatIDR(selectedTo.current_balance)}
-                    </p>
-                  ) : null}
                   <FieldError message={feedback?.fieldErrors?.to_account_id?.[0]} />
                 </div>
 
