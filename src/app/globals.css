@@ -1,37 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Semantic surface and ink tokens (Soft Calm Light Mode, Phase 1) */
-  --canvas: #faf8f2;
+  /* Semantic surface and ink tokens (DomTrack Brand Light Mode) */
+  --canvas: #f7f5ef;
   --surface: #ffffff;
-  --surface-subtle: #f2efe7;
-  --ink: #111111;
-  --ink-muted: #52514d;
-  --border-ink: #111111;
-  --shadow-ink: #111111;
+  --surface-subtle: #efece3;
+  --ink: #171717;
+  --ink-muted: #54524c;
+  --border-ink: #171717;
+  --shadow-ink: #171717;
 
-  /* Soft pastel fill tokens (paired with --ink #111111, all >= 8.7:1 WCAG AA) */
-  --primary: #8cd1b3;
-  --primary-hover: #78c3a3;
-  --primary-ink: #111111;
+  /* Brand Yellow primary & Soft Calm semantic fill tokens (paired with --ink #171717) */
+  --primary: #f5d84b;
+  --primary-hover: #e7c834;
+  --primary-soft: #fdf5cc;
+  --primary-ink: #171717;
 
   --danger: #f29a82;
   --danger-hover: #e7866c;
   --danger-soft: #fdece7;
-  --danger-ink: #111111;
+  --danger-ink: #171717;
 
   --info: #8ec5e8;
   --info-hover: #78b5dc;
   --info-soft: #eaf4fb;
-  --info-ink: #111111;
+  --info-ink: #171717;
 
   --success: #8cd1b3;
   --success-hover: #78c3a3;
   --success-soft: #e6f5ee;
-  --success-ink: #111111;
+  --success-ink: #171717;
 
-  --warning: #f3d27a;
-  --warning-soft: #fcf4dc;
+  --warning: #f3c86b;
+  --warning-soft: #fdf5cc;
 
   /* Muted deep text tokens for legibility on white/cream surfaces (>= 5.7:1 WCAG AA) */
   --income-text: #1f6e4e;
