@@ -8,6 +8,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   CalendarDays,
+  ChevronRight,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -63,7 +64,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
   {
     title: "Kelola",
     items: [
-      { href: "/accounts", label: "Akun & Dompet", icon: Wallet },
+      { href: "/accounts", label: "Dompet", icon: Wallet },
       { href: "/categories", label: "Kategori", icon: Tags },
     ],
   },
@@ -290,8 +291,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-[90] hidden h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-6 md:flex lg:px-8">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            DomTrack / <span className="text-[var(--ink)]">{sectionLabel}</span>
+          <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <span>DomTrack</span>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="text-[var(--ink)]">{sectionLabel}</span>
           </p>
 
           <Link
