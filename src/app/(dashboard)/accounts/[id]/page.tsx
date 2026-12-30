@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, Plus, ReceiptText } from "lucide-react";
@@ -11,6 +12,16 @@ import { EmptyState } from "@/components/ui/skeleton";
 
 interface AccountDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: AccountDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const { account } = await getAccountDetail(id);
+  return {
+    title: account?.name ? `${account.name}` : "Detail Dompet",
+  };
 }
 
 export default async function AccountDetailPage({ params }: AccountDetailPageProps) {

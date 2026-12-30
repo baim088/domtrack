@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { getFinancialInsights } from "@/features/insights/queries";
 import { InsightsView } from "@/features/insights/components/insights-view";
+
+export const metadata: Metadata = {
+  title: "Insight Finansial",
+};
 
 interface InsightsPageProps {
   searchParams: Promise<{ month?: string }>;

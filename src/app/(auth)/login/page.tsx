@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { LoginForm } from "@/features/auth/components/login-form";
+
+export const metadata: Metadata = {
+  title: "Masuk",
+};
 
 interface LoginPageProps {
   searchParams: Promise<{ next?: string; error?: string; message?: string }>;

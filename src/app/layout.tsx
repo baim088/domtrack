@@ -4,11 +4,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "DOMTRACK · Pencatatan Keuangan Pribadi",
+    default: "DOMTRACK | Pencatatan Keuangan Pribadi",
     template: "%s | DOMTRACK",
   },
   description:
-    "Catat pemasukan, pengeluaran, sumber dana, transfer antar-akun, dan laporan keuangan pribadi dalam satu tempat.",
+    "Catat pemasukan, pengeluaran, dompet, transfer antardompet, anggaran, dan laporan keuangan pribadi dalam satu tempat.",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("domtrack-theme");var r=t==="dark"?"dark":t==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):"light";document.documentElement.dataset.theme=r;}catch(e){}})();`;

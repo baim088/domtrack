@@ -4,7 +4,7 @@ import { getTransfers } from "@/features/transfers/queries";
 import { TransfersManager } from "@/features/transfers/components/transfers-manager";
 
 export const metadata: Metadata = {
-  title: "Transfer Antar-Akun",
+  title: "Transfer Antardompet",
 };
 
 interface TransfersPageProps {
