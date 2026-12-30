@@ -4,9 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
+  PieChart,
+  PiggyBank,
   Plus,
   ReceiptText,
   Wallet,
@@ -151,6 +154,170 @@ export function DashboardView({ data }: { data: DashboardData }) {
             </CardContent>
           </Card>
         </div>
+      </section>
+
+      {data.budgetSummary.exceededCount > 0 || data.budgetSummary.warningCount > 0 ? (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center justify-between gap-3 border-2 border-[var(--border-ink)] px-4 py-3 text-sm ${
+            data.budgetSummary.exceededCount > 0
+              ? "bg-[var(--danger-soft)]"
+              : "bg-[var(--warning-soft)]"
+          }`}
+        >
+          <div className="flex items-center gap-2.5 font-semibold">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--expense-text)]" aria-hidden="true" />
+            <span>
+              {data.budgetSummary.exceededCount > 0
+                ? `${data.budgetSummary.exceededCount} anggaran melewati batas`
+                : null}
+              {data.budgetSummary.exceededCount > 0 && data.budgetSummary.warningCount > 0
+                ? " dan "
+                : null}
+              {data.budgetSummary.warningCount > 0
+                ? `${data.budgetSummary.warningCount} anggaran hampir mencapai batas`
+                : null}{" "}
+              bulan ini.
+            </span>
+          </div>
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/budgets?month=${data.month}`}>Cek Anggaran</Link>
+          </Button>
+        </div>
+      ) : null}
+
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Batas Anggaran</CardTitle>
+              <CardDescription>
+                {data.budgetSummary.totalBudget > 0
+                  ? `Sisa anggaran ${formatIDR(data.budgetSummary.totalRemaining)} dari ${formatIDR(data.budgetSummary.totalBudget)}`
+                  : `Pantau pengeluaran per kategori untuk ${formatMonthLabel(data.month)}`}
+              </CardDescription>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href={`/budgets?month=${data.month}`}>Kelola</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {data.budgetSummary.budgets.length === 0 ? (
+              <EmptyState
+                icon={PieChart}
+                title="Belum ada anggaran bulan ini"
+                description="Atur batas pengeluaran per kategori agar kondisi anggaran selalu terpantau di Dashboard."
+                className="py-8"
+                action={
+                  <Button asChild size="sm">
+                    <Link href={`/budgets?month=${data.month}`}>
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Atur Anggaran
+                    </Link>
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="space-y-4">
+                {data.budgetSummary.budgets.slice(0, 4).map((b) => {
+                  const barWidth = Math.min(100, Math.max(b.spent_amount > 0 ? 3 : 0, b.percentage));
+                  const barColor =
+                    b.status === "exceeded"
+                      ? "var(--danger)"
+                      : b.status === "warning"
+                        ? "var(--warning)"
+                        : "var(--primary)";
+                  return (
+                    <div key={b.id} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="truncate font-bold text-[var(--ink)]">
+                          {b.category?.name ?? "Kategori"}
+                        </span>
+                        <span className="font-mono shrink-0 text-[var(--ink-muted)]">
+                          {Math.round(b.percentage)}% &middot; {formatIDR(b.spent_amount)} /{" "}
+                          {formatIDR(b.amount)}
+                        </span>
+                      </div>
+                      <div className="h-3 w-full border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)]">
+                        <div
+                          className="h-full border-r-2 border-[var(--border-ink)]"
+                          style={{
+                            width: `${barWidth}%`,
+                            backgroundColor: barColor,
+                            borderRightWidth: barWidth >= 100 || barWidth === 0 ? 0 : 2,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card elevation="flat" className="lg:col-span-5">
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Target Tabungan</CardTitle>
+              <CardDescription>
+                {data.savingsSummary.goals.length > 0
+                  ? `Terkumpul ${formatIDR(data.savingsSummary.totalSaved)} dari ${formatIDR(data.savingsSummary.totalTarget)}`
+                  : "Rencanakan dan pantau dana tabungan"}
+              </CardDescription>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/savings">Kelola</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {data.savingsSummary.goals.length === 0 ? (
+              <EmptyState
+                icon={PiggyBank}
+                title="Belum ada target tabungan"
+                description="Buat target tabungan untuk memantau progres pengumpulan dana kamu."
+                className="py-8"
+                action={
+                  <Button asChild size="sm">
+                    <Link href="/savings">
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Buat Target
+                    </Link>
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="space-y-4">
+                {data.savingsSummary.goals.slice(0, 3).map((goal) => {
+                  const barWidth = Math.min(100, Math.max(goal.current_amount > 0 ? 3 : 0, goal.percentage));
+                  return (
+                    <div key={goal.id} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="truncate font-bold text-[var(--ink)]">{goal.name}</span>
+                        <span className="font-mono shrink-0 text-[var(--ink-muted)]">
+                          {Math.round(goal.percentage)}%
+                        </span>
+                      </div>
+                      <p className="font-money text-xs text-[var(--ink-muted)]">
+                        {formatIDR(goal.current_amount)} / {formatIDR(goal.target_amount)}
+                      </p>
+                      <div className="h-3 w-full border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)]">
+                        <div
+                          className="h-full border-r-2 border-[var(--border-ink)]"
+                          style={{
+                            width: `${barWidth}%`,
+                            backgroundColor: goal.color,
+                            borderRightWidth: barWidth >= 100 || barWidth === 0 ? 0 : 2,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-12">

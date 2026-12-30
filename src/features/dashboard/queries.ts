@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAccountBalances } from "@/features/accounts/queries";
+import { getMonthlyBudgets, type MonthlyBudgetSummary } from "@/features/budgets/queries";
+import { getSavingsSummary, type SavingsSummary } from "@/features/savings/queries";
 import { getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type {
@@ -21,6 +23,8 @@ export interface DashboardData {
   recentTransactions: TransactionWithRelations[];
   cashflowTrend: CashflowPoint[];
   expenseByCategory: CategoryBreakdownItem[];
+  budgetSummary: MonthlyBudgetSummary;
+  savingsSummary: SavingsSummary;
 }
 
 function shiftMonth(yearMonth: string, offset: number): string {
@@ -39,31 +43,35 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
   const supabase = await createClient();
   const { start, end } = getMonthRange(month);
 
-  // 6-month trend ending at selected month
   const trendMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
   const trendStart = getMonthRange(trendMonths[0]).start;
 
-  const [accounts, { data: trendTx, error: trendError }, { data: recentTx, error: recentError }] =
-    await Promise.all([
-      getAccountBalances(false),
-      supabase
-        .from("transactions")
-        .select(
-          "id, type, amount, transaction_date, category:categories(id, name, color)"
-        )
-        .gte("transaction_date", trendStart)
-        .lte("transaction_date", end),
-      supabase
-        .from("transactions")
-        .select(
-          "*, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
-        )
-        .gte("transaction_date", start)
-        .lte("transaction_date", end)
-        .order("transaction_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(8),
-    ]);
+  const [
+    accounts,
+    { data: trendTx, error: trendError },
+    { data: recentTx, error: recentError },
+    budgetSummary,
+    savingsSummary,
+  ] = await Promise.all([
+    getAccountBalances(false),
+    supabase
+      .from("transactions")
+      .select("id, type, amount, transaction_date, category:categories(id, name, color)")
+      .gte("transaction_date", trendStart)
+      .lte("transaction_date", end),
+    supabase
+      .from("transactions")
+      .select(
+        "*, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
+      )
+      .gte("transaction_date", start)
+      .lte("transaction_date", end)
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(8),
+    getMonthlyBudgets(month),
+    getSavingsSummary(),
+  ]);
 
   if (trendError) throw new Error(trendError.message);
   if (recentError) throw new Error(recentError.message);
@@ -77,7 +85,10 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
 
   let periodIncome = 0;
   let periodExpense = 0;
-  const catTotals = new Map<string, { id: string; name: string; color: string; total: number; count: number }>();
+  const catTotals = new Map<
+    string,
+    { id: string; name: string; color: string; total: number; count: number }
+  >();
 
   for (const row of trendTx ?? []) {
     const amount = toNumber(row.amount);
@@ -98,7 +109,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
         const prev = catTotals.get(catId) ?? {
           id: catId,
           name: cat?.name ?? "Lainnya",
-          color: cat?.color ?? "#52525B",
+          color: cat?.color ?? "#D4CFC4",
           total: 0,
           count: 0,
         };
@@ -140,5 +151,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
     recentTransactions,
     cashflowTrend,
     expenseByCategory,
+    budgetSummary,
+    savingsSummary,
   };
 }

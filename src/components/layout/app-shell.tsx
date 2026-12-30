@@ -10,6 +10,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PieChart,
+  PiggyBank,
   ReceiptText,
   Tags,
   Wallet,
@@ -22,6 +24,8 @@ import { Button } from "@/components/ui/button";
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transaksi", icon: ReceiptText },
+  { href: "/budgets", label: "Anggaran", icon: PieChart },
+  { href: "/savings", label: "Tabungan", icon: PiggyBank },
   { href: "/accounts", label: "Akun & Dompet", icon: Wallet },
   { href: "/transfers", label: "Transfer", icon: ArrowLeftRight },
   { href: "/categories", label: "Kategori", icon: Tags },
