@@ -15,8 +15,26 @@ import { RecentTransactionsCard } from "./recent-transactions-card";
 import { SecondaryInfoSection } from "./secondary-info-section";
 import { TotalBalanceHero } from "./total-balance-hero";
 
-export function DashboardView({ data }: { data: DashboardData }) {
+function getTimeGreeting(hour: number): string {
+  if (hour >= 4 && hour < 11) return "Selamat pagi";
+  if (hour >= 11 && hour < 15) return "Selamat siang";
+  if (hour >= 15 && hour < 18) return "Selamat sore";
+  return "Selamat malam";
+}
+
+export function DashboardView({
+  data,
+  userName = "Teman",
+}: {
+  data: DashboardData;
+  userName?: string;
+}) {
   const router = useRouter();
+  const [greeting, setGreeting] = React.useState("Halo");
+
+  React.useEffect(() => {
+    setGreeting(getTimeGreeting(new Date().getHours()));
+  }, []);
 
   const handleMonthChange = (value: string) => {
     if (!value) return;
@@ -28,11 +46,13 @@ export function DashboardView({ data }: { data: DashboardData }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Ringkasan &middot; {formatMonthLabel(data.month)}
+            Ringkasan Keuangan &middot; {formatMonthLabel(data.month)}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Ringkasan Keuangan</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+            {greeting}, {userName}
+          </h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Yuk, lihat bagaimana kondisi saldo, arus kas, dan anggaranmu periode ini.
+            Yuk, lihat kondisi saldo, arus kas, dan anggaranmu periode ini.
           </p>
         </div>
 
