@@ -10,7 +10,14 @@ import {
   updateCategoryAction,
 } from "@/features/categories/actions";
 import type { ActionResult } from "@/features/accounts/actions";
-import { CALM_COLOR_PALETTE, ICON_OPTIONS, getContrastInk, getLucideIcon } from "@/lib/icons";
+import {
+  CALM_COLOR_PALETTE,
+  EXPENSE_CATEGORY_ICON_OPTIONS,
+  INCOME_CATEGORY_ICON_OPTIONS,
+  getContrastInk,
+  getIconLabel,
+  getLucideIcon,
+} from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,16 +49,20 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<CategoryWithUsage | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<CategoryWithUsage | null>(null);
-  const [selectedIcon, setSelectedIcon] = React.useState("tag");
+  const [formType, setFormType] = React.useState<"expense" | "income">("expense");
+  const [selectedIcon, setSelectedIcon] = React.useState("utensils");
   const [selectedColor, setSelectedColor] = React.useState("#F29A82");
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
   const filteredActive = categories.filter((c) => !c.is_archived && c.type === activeTab);
   const archivedAll = categories.filter((c) => c.is_archived);
+  const activeIconOptions =
+    formType === "income" ? INCOME_CATEGORY_ICON_OPTIONS : EXPENSE_CATEGORY_ICON_OPTIONS;
 
   const openCreate = () => {
     setEditing(null);
+    setFormType(activeTab);
     setSelectedIcon(activeTab === "income" ? "briefcase" : "utensils");
     setSelectedColor(activeTab === "income" ? "#8CD1B3" : "#F29A82");
     setFeedback(null);
@@ -60,15 +71,26 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
 
   const openEdit = (category: CategoryWithUsage) => {
     setEditing(category);
+    setFormType(category.type);
     setSelectedIcon(category.icon);
     setSelectedColor(category.color);
     setFeedback(null);
     setDialogOpen(true);
   };
 
+  const handleFormTypeChange = (nextType: "expense" | "income") => {
+    setFormType(nextType);
+    const nextOptions =
+      nextType === "income" ? INCOME_CATEGORY_ICON_OPTIONS : EXPENSE_CATEGORY_ICON_OPTIONS;
+    if (!nextOptions.some((o) => o.value === selectedIcon)) {
+      setSelectedIcon(nextOptions[0].value);
+    }
+  };
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    formData.set("type", formType);
     formData.set("icon", selectedIcon);
     formData.set("color", selectedColor);
 
@@ -308,7 +330,8 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
               <Label htmlFor="cat-type">Jenis Kategori</Label>
               <Select
                 name="type"
-                defaultValue={editing?.type ?? activeTab}
+                value={formType}
+                onValueChange={(value) => handleFormTypeChange(value as "expense" | "income")}
                 disabled={Boolean(editing && editing.usage_count > 0)}
               >
                 <SelectTrigger id="cat-type">
@@ -336,6 +359,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                   <button
                     key={swatch.value}
                     type="button"
+                    title={swatch.label}
                     aria-label={swatch.label}
                     aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
@@ -351,25 +375,39 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
             </div>
 
             <div>
-              <Label>Ikon Kategori</Label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <Label className="mb-0">
+                  Ikon {formType === "income" ? "Pemasukan" : "Pengeluaran"}
+                </Label>
+                <span className="font-mono text-xs font-bold text-[var(--ink-muted)]">
+                  {getIconLabel(selectedIcon)}
+                </span>
+              </div>
               <div className="grid grid-cols-5 gap-2">
-                {ICON_OPTIONS.map((iconName) => {
-                  const IconComp = getLucideIcon(iconName);
-                  const active = selectedIcon === iconName;
+                {activeIconOptions.map((opt) => {
+                  const IconComp = getLucideIcon(opt.value);
+                  const active = selectedIcon === opt.value;
                   return (
                     <button
-                      key={iconName}
+                      key={opt.value}
                       type="button"
-                      aria-label={`Ikon ${iconName}`}
+                      title={opt.label}
+                      aria-label={opt.label}
                       aria-pressed={active}
-                      onClick={() => setSelectedIcon(iconName)}
-                      className={`flex h-11 items-center justify-center border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                      onClick={() => setSelectedIcon(opt.value)}
+                      className={`group relative flex h-11 items-center justify-center border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
                         active
                           ? "bg-[var(--primary)] shadow-[2px_2px_0_#000]"
                           : "bg-white hover:bg-[var(--surface-subtle)]"
                       }`}
                     >
                       <IconComp className="h-4 w-4" aria-hidden="true" />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute -top-9 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-ink)] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-bold text-white group-hover:block group-focus-visible:block"
+                      >
+                        {opt.label}
+                      </span>
                     </button>
                   );
                 })}

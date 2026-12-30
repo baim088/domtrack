@@ -28,8 +28,9 @@ import {
 import { formatDateID, formatIDR, todayISO } from "@/lib/format";
 import {
   CALM_COLOR_PALETTE,
-  ICON_OPTIONS,
+  SAVING_GOAL_ICON_OPTIONS,
   getContrastInk,
+  getIconLabel,
   getLucideIcon,
 } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +56,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
   const router = useRouter();
   const [goalDialogOpen, setGoalDialogOpen] = React.useState(false);
   const [editingGoal, setEditingGoal] = React.useState<SavingGoalWithContributions | null>(null);
-  const [selectedIcon, setSelectedIcon] = React.useState("wallet");
+  const [selectedIcon, setSelectedIcon] = React.useState("piggy-bank");
   const [selectedColor, setSelectedColor] = React.useState("#8CD1B3");
 
   const [contribGoal, setContribGoal] = React.useState<SavingGoalWithContributions | null>(null);
@@ -78,7 +79,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
 
   const openCreateGoal = React.useCallback(() => {
     setEditingGoal(null);
-    setSelectedIcon("wallet");
+    setSelectedIcon("piggy-bank");
     setSelectedColor("#8CD1B3");
     setFeedback(null);
     setGoalDialogOpen(true);
@@ -452,6 +453,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                   <button
                     key={swatch.value}
                     type="button"
+                    title={swatch.label}
                     aria-label={swatch.label}
                     aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
@@ -467,25 +469,37 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
             </div>
 
             <div>
-              <Label>Ikon Target</Label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <Label className="mb-0">Ikon Target</Label>
+                <span className="font-mono text-xs font-bold text-[var(--ink-muted)]">
+                  {getIconLabel(selectedIcon)}
+                </span>
+              </div>
               <div className="grid grid-cols-5 gap-2">
-                {ICON_OPTIONS.slice(0, 10).map((iconName) => {
-                  const IconComp = getLucideIcon(iconName);
-                  const active = selectedIcon === iconName;
+                {SAVING_GOAL_ICON_OPTIONS.map((opt) => {
+                  const IconComp = getLucideIcon(opt.value);
+                  const active = selectedIcon === opt.value;
                   return (
                     <button
-                      key={iconName}
+                      key={opt.value}
                       type="button"
-                      aria-label={`Ikon ${iconName}`}
+                      title={opt.label}
+                      aria-label={opt.label}
                       aria-pressed={active}
-                      onClick={() => setSelectedIcon(iconName)}
-                      className={`flex h-11 items-center justify-center border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                      onClick={() => setSelectedIcon(opt.value)}
+                      className={`group relative flex h-11 items-center justify-center border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                         active
                           ? "bg-[var(--primary)] shadow-[2px_2px_0_var(--shadow-ink)]"
                           : "bg-white hover:bg-[var(--surface-subtle)]"
                       }`}
                     >
                       <IconComp className="h-4 w-4" aria-hidden="true" />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute -top-9 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-ink)] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-bold text-white group-hover:block group-focus-visible:block"
+                      >
+                        {opt.label}
+                      </span>
                     </button>
                   );
                 })}

@@ -12,7 +12,7 @@ import {
   Trash2,
   Wallet,
 } from "lucide-react";
-import type { AccountBalanceRow } from "@/types/database.types";
+import type { AccountBalanceRow, AccountType } from "@/types/database.types";
 import {
   createAccountAction,
   deleteOrArchiveAccountAction,
@@ -22,9 +22,9 @@ import {
 } from "@/features/accounts/actions";
 import { formatIDR } from "@/lib/format";
 import {
+  ACCOUNT_TYPE_ICONS,
   ACCOUNT_TYPE_LABELS,
   CALM_COLOR_PALETTE,
-  ICON_OPTIONS,
   getContrastInk,
   getLucideIcon,
 } from "@/lib/icons";
@@ -60,7 +60,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
   const [editing, setEditing] = React.useState<AccountBalanceRow | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<AccountBalanceRow | null>(null);
   const [showArchived, setShowArchived] = React.useState(false);
-  const [selectedIcon, setSelectedIcon] = React.useState("wallet");
+  const [accountType, setAccountType] = React.useState<AccountType>("bank");
   const [selectedColor, setSelectedColor] = React.useState("#8EC5E8");
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
@@ -71,7 +71,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
 
   const openCreate = React.useCallback(() => {
     setEditing(null);
-    setSelectedIcon("wallet");
+    setAccountType("bank");
     setSelectedColor("#8EC5E8");
     setFeedback(null);
     setDialogOpen(true);
@@ -87,7 +87,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
 
   const openEdit = (account: AccountBalanceRow) => {
     setEditing(account);
-    setSelectedIcon(account.icon);
+    setAccountType(account.type);
     setSelectedColor(account.color);
     setFeedback(null);
     setDialogOpen(true);
@@ -96,7 +96,8 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    formData.set("icon", selectedIcon);
+    formData.set("type", accountType);
+    formData.set("icon", ACCOUNT_TYPE_ICONS[accountType]);
     formData.set("color", selectedColor);
 
     startTransition(async () => {
@@ -369,7 +370,11 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="acc-type">Jenis Akun</Label>
-                <Select name="type" defaultValue={editing?.type ?? "bank"}>
+                <Select
+                  name="type"
+                  value={accountType}
+                  onValueChange={(value) => setAccountType(value as AccountType)}
+                >
                   <SelectTrigger id="acc-type">
                     <SelectValue placeholder="Pilih jenis akun" />
                   </SelectTrigger>
@@ -379,6 +384,9 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                     <SelectItem value="e_wallet">E-Wallet</SelectItem>
                   </SelectContent>
                 </Select>
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  Ikon akun disesuaikan otomatis mengikuti jenis akun.
+                </p>
               </div>
 
               <div>
@@ -405,6 +413,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                   <button
                     key={swatch.value}
                     type="button"
+                    title={swatch.label}
                     aria-label={swatch.label}
                     aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
@@ -416,32 +425,6 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                     style={{ backgroundColor: swatch.value }}
                   />
                 ))}
-              </div>
-            </div>
-
-            <div>
-              <Label>Ikon Akun</Label>
-              <div className="grid grid-cols-5 gap-2">
-                {ICON_OPTIONS.slice(0, 10).map((iconName) => {
-                  const IconComp = getLucideIcon(iconName);
-                  const active = selectedIcon === iconName;
-                  return (
-                    <button
-                      key={iconName}
-                      type="button"
-                      aria-label={`Ikon ${iconName}`}
-                      aria-pressed={active}
-                      onClick={() => setSelectedIcon(iconName)}
-                      className={`flex h-11 items-center justify-center border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
-                        active
-                          ? "bg-[var(--primary)] shadow-[2px_2px_0_#000]"
-                          : "bg-white hover:bg-[var(--surface-subtle)]"
-                      }`}
-                    >
-                      <IconComp className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
