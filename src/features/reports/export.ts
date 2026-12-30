@@ -1,4 +1,5 @@
 import type { ReportData } from "@/features/reports/queries";
+import type { DateFormatPreference } from "@/types/database.types";
 import { formatDateID, formatIDR } from "@/lib/format";
 
 function escapeXml(value: string): string {
@@ -24,11 +25,14 @@ function xmlCell(value: string | number, type: "String" | "Number" = "String", s
   return `<Cell${styleAttr}><Data ss:Type="${type}">${content}</Data></Cell>`;
 }
 
-export function exportReportToExcel(report: ReportData) {
+export function exportReportToExcel(
+  report: ReportData,
+  dateFormat: DateFormatPreference = "dd MMM yyyy"
+) {
   const summaryRows = [
     `<Row>${xmlCell("DomTrack - Laporan Keuangan", "String", "Title")}</Row>`,
     `<Row>${xmlCell("Periode", "String", "Header")}${xmlCell(report.rangeLabel)}</Row>`,
-    `<Row>${xmlCell("Rentang Tanggal", "String", "Header")}${xmlCell(`${report.startDate} s.d. ${report.endDate}`)}</Row>`,
+    `<Row>${xmlCell("Rentang Tanggal", "String", "Header")}${xmlCell(`${formatDateID(report.startDate, dateFormat)} s.d. ${formatDateID(report.endDate, dateFormat)}`)}</Row>`,
     `<Row>${xmlCell("Jumlah Transaksi", "String", "Header")}${xmlCell(report.transactionCount, "Number")}</Row>`,
     `<Row/>`,
     `<Row>${xmlCell("Ringkasan", "String", "Header")}${xmlCell("Nominal (IDR)", "String", "Header")}</Row>`,
@@ -58,7 +62,7 @@ export function exportReportToExcel(report: ReportData) {
     `<Row>${xmlCell("Tanggal", "String", "Header")}${xmlCell("Judul", "String", "Header")}${xmlCell("Jenis", "String", "Header")}${xmlCell("Kategori", "String", "Header")}${xmlCell("Dompet", "String", "Header")}${xmlCell("Nominal (IDR)", "String", "Header")}${xmlCell("Catatan", "String", "Header")}</Row>`,
     ...report.transactions.map(
       (tx) =>
-        `<Row>${xmlCell(tx.transaction_date)}${xmlCell(tx.title)}${xmlCell(tx.type === "income" ? "Pemasukan" : "Pengeluaran")}${xmlCell(tx.category_name)}${xmlCell(tx.account_name)}${xmlCell(tx.amount, "Number", "Money")}${xmlCell(tx.note ?? "")}</Row>`
+        `<Row>${xmlCell(formatDateID(tx.transaction_date, dateFormat))}${xmlCell(tx.title)}${xmlCell(tx.type === "income" ? "Pemasukan" : "Pengeluaran")}${xmlCell(tx.category_name)}${xmlCell(tx.account_name)}${xmlCell(tx.amount, "Number", "Money")}${xmlCell(tx.note ?? "")}</Row>`
     ),
   ].join("");
 
@@ -91,7 +95,10 @@ export function exportReportToExcel(report: ReportData) {
   URL.revokeObjectURL(url);
 }
 
-export function exportReportToPDF(report: ReportData) {
+export function exportReportToPDF(
+  report: ReportData,
+  dateFormat: DateFormatPreference = "dd MMM yyyy"
+) {
   const expenseCatRows =
     report.expenseByCategory.length > 0
       ? report.expenseByCategory
@@ -125,7 +132,7 @@ export function exportReportToPDF(report: ReportData) {
       ? report.transactions
           .map(
             (tx) => `<tr>
-              <td>${escapeHtml(formatDateID(tx.transaction_date))}</td>
+              <td>${escapeHtml(formatDateID(tx.transaction_date, dateFormat))}</td>
               <td><strong>${escapeHtml(tx.title)}</strong>${tx.note ? `<div class="note">${escapeHtml(tx.note)}</div>` : ""}</td>
               <td>${escapeHtml(tx.category_name)}</td>
               <td>${escapeHtml(tx.account_name)}</td>
@@ -168,7 +175,7 @@ export function exportReportToPDF(report: ReportData) {
     <div>
       <div class="badge">Laporan DomTrack</div>
       <div class="brand">Laporan Keuangan</div>
-      <div class="muted">Periode: <strong>${escapeHtml(report.rangeLabel)}</strong> (${escapeHtml(report.startDate)} s.d. ${escapeHtml(report.endDate)})</div>
+      <div class="muted">Periode: <strong>${escapeHtml(report.rangeLabel)}</strong> (${escapeHtml(formatDateID(report.startDate, dateFormat))} s.d. ${escapeHtml(formatDateID(report.endDate, dateFormat))})</div>
     </div>
     <div style="text-align:right">
       <div class="muted">Total Transaksi: <strong>${report.transactionCount}</strong></div>

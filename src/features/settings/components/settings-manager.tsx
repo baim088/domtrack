@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   CheckCircle2,
@@ -28,7 +29,7 @@ import {
 } from "@/features/settings/actions";
 import { backupPayloadSchema, type BackupPayload } from "@/features/settings/schemas";
 import { logoutAction } from "@/features/auth/actions";
-import { formatDateID } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { useTheme } from "@/components/theme/theme-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,9 @@ const DATE_FORMAT_OPTIONS: Array<{ value: DateFormatPreference; label: string }>
 ];
 
 export function SettingsManager({ data }: { data: SettingsPageData }) {
+  const router = useRouter();
   const { setTheme } = useTheme();
+  const { setDateFormat: setGlobalDateFormat, formatDate } = useDateFormat();
   const [activeTab, setActiveTab] = React.useState<SettingsTab>("preferences");
 
   const [themePref, setThemePref] = React.useState<ThemePreference>(data.preferences.theme);
@@ -112,6 +115,11 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
     setTheme(next);
   };
 
+  const handleSelectDateFormat = (next: DateFormatPreference) => {
+    setDateFormat(next);
+    setGlobalDateFormat(next);
+  };
+
   const handleSavePreferences = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData();
@@ -125,6 +133,10 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
     startTransition(async () => {
       const res = await updatePreferencesAction(formData);
       setPrefFeedback(res);
+      if (res.success) {
+        setGlobalDateFormat(dateFormat);
+        router.refresh();
+      }
     });
   };
 
@@ -342,7 +354,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                   <Label htmlFor="pref-date-format">Format Tanggal</Label>
                   <Select
                     value={dateFormat}
-                    onValueChange={(v) => setDateFormat(v as DateFormatPreference)}
+                    onValueChange={(v) => handleSelectDateFormat(v as DateFormatPreference)}
                   >
                     <SelectTrigger id="pref-date-format">
                       <SelectValue placeholder="Pilih format tanggal" />
@@ -355,6 +367,12 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                    Contoh tampilan:{" "}
+                    <span className="font-mono font-bold text-[var(--ink)]">
+                      {formatDate("2026-12-31")}
+                    </span>
+                  </p>
                 </div>
 
                 <div>
@@ -537,7 +555,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                         {parsedBackup.fileName}
                       </p>
                       <p>
-                        Diekspor: {formatDateID(parsedBackup.payload.exported_at.slice(0, 10))} &middot;{" "}
+                        Diekspor: {formatDate(parsedBackup.payload.exported_at.slice(0, 10))} &middot;{" "}
                         {parsedBackup.totalRows} baris data
                       </p>
                       <p>
@@ -591,7 +609,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                     Terlindungi
                   </Badge>
                   <Badge variant="default">
-                    Sejak {formatDateID(data.createdAt.slice(0, 10))}
+                    Sejak {formatDate(data.createdAt.slice(0, 10))}
                   </Badge>
                 </div>
               </div>

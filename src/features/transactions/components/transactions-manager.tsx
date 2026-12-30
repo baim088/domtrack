@@ -26,12 +26,12 @@ import {
 } from "@/features/transactions/actions";
 import {
   currentMonthISO,
-  formatDateID,
   formatIDR,
   formatSignedIDR,
   todayISO,
 } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -78,6 +78,7 @@ export function TransactionsManager({
   prefillAccountId,
 }: TransactionsManagerProps) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TransactionWithRelations | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<TransactionWithRelations | null>(null);
@@ -497,7 +498,7 @@ export function TransactionsManager({
                       className="transition-[background-color,box-shadow] duration-150 ease-out hover:bg-[var(--primary-soft)]/55 hover:shadow-[inset_4px_0_0_var(--primary)]"
                     >
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date)}
+                        {formatDate(tx.transaction_date)}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -585,7 +586,7 @@ export function TransactionsManager({
                     <div className="min-w-0">
                       <p className="truncate font-bold text-black">{tx.title}</p>
                       <p className="font-mono text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Dompet"}
+                        {formatDate(tx.transaction_date)} &middot; {tx.account?.name ?? "Dompet"}
                       </p>
                     </div>
                     <p
@@ -882,7 +883,7 @@ export function TransactionsManager({
           <DialogHeader>
             <DialogTitle>Bukti Transaksi</DialogTitle>
             <DialogDescription>
-              {previewTx?.title} &middot; {previewTx ? formatDateID(previewTx.transaction_date) : ""}
+              {previewTx?.title} &middot; {previewTx ? formatDate(previewTx.transaction_date) : ""}
             </DialogDescription>
           </DialogHeader>
           {previewTx?.receipt_signed_url ? (

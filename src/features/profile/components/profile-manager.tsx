@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Calendar, Mail, Save, Settings, ShieldCheck } from "lucide-react";
 import type { ActionResult } from "@/features/accounts/actions";
 import { updateProfileAction } from "@/features/profile/actions";
-import { formatDateID } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +30,7 @@ function getInitials(name: string): string {
 }
 
 export function ProfileManager({ fullName, email, currency, createdAt }: ProfileManagerProps) {
+  const { formatDate } = useDateFormat();
   const [nameInput, setNameInput] = React.useState(fullName);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
@@ -103,7 +104,7 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
                   Bergabung Sejak
                 </span>
                 <span className="font-mono font-bold text-[var(--ink)]">
-                  {formatDateID(createdAt.slice(0, 10))}
+                  {formatDate(createdAt.slice(0, 10))}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">

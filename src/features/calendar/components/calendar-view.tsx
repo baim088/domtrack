@@ -21,13 +21,13 @@ import type {
 import {
   currentMonthISO,
   formatCompactIDR,
-  formatDateID,
   formatIDR,
   formatMonthLabel,
   formatSignedIDR,
   todayISO,
 } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -95,6 +95,7 @@ function getEventBadge(event: CalendarEvent): {
 
 export function CalendarView({ data }: { data: CalendarMonthData }) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const today = todayISO();
   const defaultSelected = today.startsWith(data.month) ? today : `${data.month}-01`;
 
@@ -353,7 +354,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                     type="button"
                     onClick={() => setSelectedDate(dateISO)}
                     aria-pressed={isSelected}
-                    aria-label={`${formatDateID(dateISO)}, ${filteredDayEvents.length} aktivitas`}
+                    aria-label={`${formatDate(dateISO)}, ${filteredDayEvents.length} aktivitas`}
                     className={`flex min-h-[68px] flex-col justify-between border-b border-r border-[var(--border-ink)] p-1.5 text-left transition-[background-color,box-shadow] duration-150 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-ring)] sm:min-h-[92px] sm:p-2 ${
                       isSelected
                         ? "bg-[var(--warning-soft)] ring-2 ring-inset ring-[var(--border-ink)]"
@@ -431,7 +432,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
 
         <Card elevation="flat" className="flex flex-col xl:col-span-4">
           <CardHeader>
-            <CardTitle>{formatDateID(selectedDate)}</CardTitle>
+            <CardTitle>{formatDate(selectedDate)}</CardTitle>
             <CardDescription>
               {selectedEvents.length > 0
                 ? `${selectedEvents.length} aktivitas tercatat pada tanggal ini`

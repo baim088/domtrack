@@ -1,3 +1,5 @@
+import type { DateFormatPreference } from "@/types/database.types";
+
 const idrFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",
@@ -28,8 +30,31 @@ export function formatCompactIDR(amount: number): string {
   return `Rp${compactIdrFormatter.format(safe)}`;
 }
 
-export function formatDateID(dateStr: string): string {
-  const date = new Date(`${dateStr}T00:00:00`);
+export function formatDateID(
+  dateStr: string,
+  format: DateFormatPreference = "dd MMM yyyy"
+): string {
+  const isoDay = dateStr.length >= 10 ? dateStr.slice(0, 10) : dateStr;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDay);
+  if (!match) {
+    const fallback = new Date(dateStr);
+    if (Number.isNaN(fallback.getTime())) return dateStr;
+    return new Intl.DateTimeFormat("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(fallback);
+  }
+
+  const [, year, month, day] = match;
+  if (format === "dd/MM/yyyy") {
+    return `${day}/${month}/${year}`;
+  }
+  if (format === "yyyy-MM-dd") {
+    return `${year}-${month}-${day}`;
+  }
+
+  const date = new Date(`${isoDay}T00:00:00`);
   if (Number.isNaN(date.getTime())) return dateStr;
   return new Intl.DateTimeFormat("id-ID", {
     day: "2-digit",

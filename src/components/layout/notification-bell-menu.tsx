@@ -22,7 +22,7 @@ import {
   markAllNotificationsReadAction,
   markNotificationReadAction,
 } from "@/features/notifications/actions";
-import { formatDateID } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -64,6 +64,7 @@ export function NotificationBellMenu({
   triggerClassName,
 }: NotificationBellMenuProps) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const [open, setOpen] = React.useState(false);
   const [items, setItems] = React.useState<NotificationRow[]>(initialItems);
   const [unreadCount, setUnreadCount] = React.useState<number>(initialUnread);
@@ -206,7 +207,7 @@ export function NotificationBellMenu({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.05em] text-[var(--ink-muted)]">
-                          {meta.label} &middot; {formatDateID(item.created_at.slice(0, 10))}
+                          {meta.label} &middot; {formatDate(item.created_at.slice(0, 10))}
                         </span>
                         {!item.is_read ? (
                           <span className="font-mono shrink-0 border border-[var(--border-ink)] bg-[var(--primary)] px-1 text-[9px] font-bold uppercase text-[var(--primary-ink)]">

@@ -25,7 +25,7 @@ import {
   deleteSavingGoalAction,
   updateSavingGoalAction,
 } from "@/features/savings/actions";
-import { formatDateID, formatIDR, todayISO } from "@/lib/format";
+import { formatIDR, todayISO } from "@/lib/format";
 import {
   CALM_COLOR_PALETTE,
   SAVING_GOAL_ICON_OPTIONS,
@@ -33,6 +33,7 @@ import {
   getIconLabel,
   getLucideIcon,
 } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -55,6 +56,7 @@ interface SavingsManagerProps {
 
 export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerProps) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const [goalDialogOpen, setGoalDialogOpen] = React.useState(false);
   const [editingGoal, setEditingGoal] = React.useState<SavingGoalWithContributions | null>(null);
   const [selectedIcon, setSelectedIcon] = React.useState("piggy-bank");
@@ -289,7 +291,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                         {goal.target_date ? (
                           <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--ink-muted)]">
                             <Calendar className="h-3 w-3" aria-hidden="true" />
-                            {formatDateID(goal.target_date)}
+                            {formatDate(goal.target_date)}
                           </span>
                         ) : null}
                       </div>
@@ -657,7 +659,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                         {item.type === "deposit" ? "Setoran" : "Penarikan"}
                       </Badge>
                       <span className="font-mono text-xs text-[var(--ink-muted)]">
-                        {formatDateID(item.contribution_date)}
+                        {formatDate(item.contribution_date)}
                       </span>
                     </div>
                     {item.note ? (

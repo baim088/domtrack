@@ -6,7 +6,8 @@ import { ArrowLeftRight, ArrowRight, Plus, Trash2 } from "lucide-react";
 import type { AccountBalanceRow, TransferWithAccounts } from "@/types/database.types";
 import { createTransferAction, deleteTransferAction } from "@/features/transfers/actions";
 import type { ActionResult } from "@/features/accounts/actions";
-import { formatDateID, formatIDR, todayISO } from "@/lib/format";
+import { formatIDR, todayISO } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +34,7 @@ export function TransfersManager({
   transfers,
   initialFromAccountId,
 }: TransfersManagerProps) {
+  const { formatDate } = useDateFormat();
   const initialFrom =
     initialFromAccountId && accounts.some((a) => a.id === initialFromAccountId)
       ? initialFromAccountId
@@ -253,7 +255,7 @@ export function TransfersManager({
                         <Badge variant="info">{tr.to_account?.name ?? "Dompet Tujuan"}</Badge>
                       </div>
                       <p className="text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tr.transfer_date)}
+                        {formatDate(tr.transfer_date)}
                         {tr.note ? ` · ${tr.note}` : ""}
                       </p>
                     </div>

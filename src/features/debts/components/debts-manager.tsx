@@ -23,7 +23,8 @@ import {
   deleteDebtPaymentAction,
   updateDebtAction,
 } from "@/features/debts/actions";
-import { formatDateID, formatIDR, todayISO } from "@/lib/format";
+import { formatIDR, todayISO } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +49,7 @@ interface DebtsManagerProps {
 
 export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const [filter, setFilter] = React.useState<DebtFilter>("all");
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<DebtWithPayments | null>(null);
@@ -409,7 +411,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                     <div>
                       <p className="text-[var(--ink-muted)]">Tanggal Catat</p>
                       <p className="font-mono mt-0.5 font-bold text-[var(--ink)]">
-                        {formatDateID(item.transaction_date)}
+                        {formatDate(item.transaction_date)}
                       </p>
                     </div>
                     <div className="text-right">
@@ -420,7 +422,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                         }`}
                       >
                         <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        {item.due_date ? formatDateID(item.due_date) : "Tidak ditentukan"}
+                        {item.due_date ? formatDate(item.due_date) : "Tidak ditentukan"}
                       </p>
                     </div>
                   </div>
@@ -696,7 +698,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                 >
                   <div className="min-w-0">
                     <p className="font-mono text-xs font-bold text-[var(--ink-muted)]">
-                      {formatDateID(payment.payment_date)}
+                      {formatDate(payment.payment_date)}
                     </p>
                     {payment.note ? (
                       <p className="mt-0.5 truncate text-xs text-[var(--ink)]">{payment.note}</p>

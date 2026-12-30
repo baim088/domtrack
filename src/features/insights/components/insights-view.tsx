@@ -19,8 +19,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { FinancialInsightsData, InsightHighlight } from "@/features/insights/queries";
-import { formatDateID, formatIDR } from "@/lib/format";
+import { formatIDR } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,6 +69,7 @@ function getToneMeta(tone: InsightHighlight["tone"]) {
 
 export function InsightsView({ data }: { data: FinancialInsightsData }) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
 
   const navigateMonth = (nextMonth: string) => {
     if (!nextMonth) return;
@@ -410,7 +412,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                       </p>
                       <p className="font-mono mt-0.5 text-xs text-[var(--ink-muted)]">
                         {data.habits.largestExpense.categoryName} &middot;{" "}
-                        {formatDateID(data.habits.largestExpense.transaction_date)}
+                        {formatDate(data.habits.largestExpense.transaction_date)}
                       </p>
                     </>
                   ) : (

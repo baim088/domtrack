@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Plus, ReceiptText } from "lucide-react";
 import type { TransactionWithRelations } from "@/types/database.types";
-import { formatDateID, formatMonthLabel, formatSignedIDR } from "@/lib/format";
+import { formatMonthLabel, formatSignedIDR } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +17,7 @@ interface RecentTransactionsCardProps {
 }
 
 export function RecentTransactionsCard({ month, transactions }: RecentTransactionsCardProps) {
+  const { formatDate } = useDateFormat();
   const monthLabel = formatMonthLabel(month);
 
   return (
@@ -79,7 +83,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
                         </Badge>
                       </div>
                       <p className="mt-0.5 truncate font-mono text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Dompet"}
+                        {formatDate(tx.transaction_date)} &middot; {tx.account?.name ?? "Dompet"}
                       </p>
                     </div>
                   </div>

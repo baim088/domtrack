@@ -28,7 +28,7 @@ import {
   markNotificationReadAction,
   refreshNotificationsAction,
 } from "@/features/notifications/actions";
-import { formatDateID } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -62,6 +62,7 @@ function getKindMeta(kind: NotificationKind) {
 }
 
 export function NotificationsManager({ summary }: { summary: NotificationsSummary }) {
+  const { formatDate } = useDateFormat();
   const [filter, setFilter] = React.useState<NotificationFilter>("all");
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
@@ -294,7 +295,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                         <Badge variant={meta.variant}>{meta.label}</Badge>
                         {!item.is_read ? <Badge variant="primary">Baru</Badge> : null}
                         <span className="font-mono text-xs text-[var(--ink-muted)]">
-                          {formatDateID(item.created_at.slice(0, 10))}
+                          {formatDate(item.created_at.slice(0, 10))}
                         </span>
                       </div>
                       <h2 className="font-display mt-2 text-base font-bold text-[var(--ink)]">

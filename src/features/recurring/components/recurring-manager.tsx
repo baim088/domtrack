@@ -30,8 +30,9 @@ import {
   updateRecurringAction,
 } from "@/features/recurring/actions";
 import { FREQUENCY_LABELS } from "@/features/recurring/schedule";
-import { formatDateID, formatIDR, formatSignedIDR, todayISO } from "@/lib/format";
+import { formatIDR, formatSignedIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,6 +69,7 @@ export function RecurringManager({
   autoOpenNew = false,
 }: RecurringManagerProps) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<RecurringTransactionWithRelations | null>(null);
   const [txType, setTxType] = React.useState<TransactionType>("expense");
@@ -363,13 +365,13 @@ export function RecurringManager({
                     <div>
                       <p className="text-[var(--ink-muted)]">Jadwal Berikutnya</p>
                       <p className="font-mono mt-0.5 font-bold text-[var(--ink)]">
-                        {formatDateID(rule.next_run_date)}
+                        {formatDate(rule.next_run_date)}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-[var(--ink-muted)]">Periode Berlaku</p>
                       <p className="font-mono mt-0.5 font-bold text-[var(--ink)]">
-                        {rule.end_date ? `s.d. ${formatDateID(rule.end_date)}` : "Tanpa batas"}
+                        {rule.end_date ? `s.d. ${formatDate(rule.end_date)}` : "Tanpa batas"}
                       </p>
                     </div>
                   </div>
@@ -665,7 +667,7 @@ export function RecurringManager({
                   <div className="min-w-0">
                     <p className="truncate font-bold text-[var(--ink)]">{item.title}</p>
                     <p className="font-mono text-xs text-[var(--ink-muted)]">
-                      {formatDateID(item.transaction_date)}
+                      {formatDate(item.transaction_date)}
                     </p>
                   </div>
                   <span

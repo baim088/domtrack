@@ -5,6 +5,7 @@ import { getNotificationBellData } from "@/features/notifications/queries";
 import { getUserPreferences } from "@/features/settings/queries";
 import { AppShell } from "@/components/layout/app-shell";
 import { SetupBanner } from "@/components/layout/setup-banner";
+import { DateFormatProvider } from "@/components/preferences/date-format-provider";
 import { ThemeSync } from "@/components/theme/theme-provider";
 
 export default async function DashboardLayout({
@@ -38,7 +39,7 @@ export default async function DashboardLayout({
     "Pengguna";
 
   return (
-    <>
+    <DateFormatProvider initialFormat={prefState.preferences.date_format}>
       {!prefState.migrationMissing ? (
         <ThemeSync serverTheme={prefState.preferences.theme} />
       ) : null}
@@ -50,6 +51,6 @@ export default async function DashboardLayout({
       >
         {children}
       </AppShell>
-    </>
+    </DateFormatProvider>
   );
 }

@@ -23,7 +23,8 @@ import {
   toggleWishlistPurchasedAction,
   updateWishlistAction,
 } from "@/features/wishlist/actions";
-import { formatDateID, formatIDR } from "@/lib/format";
+import { formatIDR } from "@/lib/format";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,6 +65,7 @@ interface WishlistManagerProps {
 
 export function WishlistManager({ summary, autoOpenNew = false }: WishlistManagerProps) {
   const router = useRouter();
+  const { formatDate } = useDateFormat();
   const [filter, setFilter] = React.useState<WishlistFilter>("pending");
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<WishlistItemWithGoal | null>(null);
@@ -300,7 +302,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
                     {item.target_date ? (
                       <p className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[var(--ink-muted)]">
                         <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        Target beli: {formatDateID(item.target_date)}
+                        Target beli: {formatDate(item.target_date)}
                       </p>
                     ) : null}
                   </div>

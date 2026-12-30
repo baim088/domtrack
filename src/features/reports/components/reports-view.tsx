@@ -20,6 +20,7 @@ import type { ReportData, ReportPeriod } from "@/features/reports/queries";
 import { exportReportToExcel, exportReportToPDF } from "@/features/reports/export";
 import { formatIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 import {
   ExpenseCategoryChart,
   IncomeExpenseBarChart,
@@ -72,6 +73,7 @@ function getPercentDelta(current: number, previous: number): number | null {
 
 export function ReportsView({ report }: { report: ReportData }) {
   const router = useRouter();
+  const { dateFormat } = useDateFormat();
   const [breakdownTab, setBreakdownTab] = React.useState<"expense" | "income">("expense");
 
   const today = todayISO();
@@ -116,7 +118,7 @@ export function ReportsView({ report }: { report: ReportData }) {
             variant="secondary"
             size="sm"
             disabled={report.transactionCount === 0}
-            onClick={() => exportReportToExcel(report)}
+            onClick={() => exportReportToExcel(report, dateFormat)}
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             Ekspor Excel
@@ -125,7 +127,7 @@ export function ReportsView({ report }: { report: ReportData }) {
             type="button"
             size="sm"
             disabled={report.transactionCount === 0}
-            onClick={() => exportReportToPDF(report)}
+            onClick={() => exportReportToPDF(report, dateFormat)}
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             Ekspor PDF

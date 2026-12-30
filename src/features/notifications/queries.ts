@@ -72,11 +72,14 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
 
   const prefRes = await supabase
     .from("user_preferences")
-    .select("notify_budget, notify_recurring, notify_debt, notify_savings")
+    .select("date_format, notify_budget, notify_recurring, notify_debt, notify_savings")
     .eq("user_id", user.id)
     .maybeSingle();
 
   const prefs = {
+    date_format:
+      (prefRes.data?.date_format as "dd MMM yyyy" | "dd/MM/yyyy" | "yyyy-MM-dd") ??
+      "dd MMM yyyy",
     notify_budget: prefRes.data?.notify_budget ?? true,
     notify_recurring: prefRes.data?.notify_recurring ?? true,
     notify_debt: prefRes.data?.notify_debt ?? true,
@@ -201,7 +204,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
         dedupe_key: `recurring_due:${rule.id}:${rule.next_run_date}`,
         kind: "recurring_due",
         title: `Jadwal rutin "${rule.title}" sudah jatuh tempo`,
-        message: `Transaksi rutin sebesar ${formatIDR(toNumber(rule.amount))} terjadwal pada ${formatDateID(rule.next_run_date)}. Yuk, catat biar saldomu tetap akurat.`,
+        message: `Transaksi rutin sebesar ${formatIDR(toNumber(rule.amount))} terjadwal pada ${formatDateID(rule.next_run_date, prefs.date_format)}. Yuk, catat biar saldomu tetap akurat.`,
         href: "/recurring",
       });
     }
@@ -219,7 +222,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
           dedupe_key: `debt_overdue:${debt.id}:${debt.due_date}`,
           kind: "debt_overdue",
           title: `Tagihan "${debt.title}" lewat jatuh tempo`,
-          message: `${label} dengan sisa ${formatIDR(rem)} melewati jatuh tempo (${formatDateID(debt.due_date)}).`,
+          message: `${label} dengan sisa ${formatIDR(rem)} melewati jatuh tempo (${formatDateID(debt.due_date, prefs.date_format)}).`,
           href: "/debts",
         });
       } else {
@@ -227,7 +230,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
           dedupe_key: `debt_due:${debt.id}:${debt.due_date}`,
           kind: "debt_due",
           title: `Jatuh tempo "${debt.title}" makin dekat`,
-          message: `${label} sebesar ${formatIDR(rem)} jatuh tempo pada ${formatDateID(debt.due_date)}. Jangan lupa disiapkan, ya.`,
+          message: `${label} sebesar ${formatIDR(rem)} jatuh tempo pada ${formatDateID(debt.due_date, prefs.date_format)}. Jangan lupa disiapkan, ya.`,
           href: "/debts",
         });
       }
@@ -253,7 +256,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
           dedupe_key: `saving_goal_reminder:${goal.id}:${goal.target_date}`,
           kind: "saving_goal_reminder",
           title: `Pengingat target "${goal.name}"`,
-          message: `Tenggat target pada ${formatDateID(goal.target_date)}, sisa kebutuhan tinggal ${formatIDR(remaining)}. Yuk, lanjut setor pelan-pelan.`,
+          message: `Tenggat target pada ${formatDateID(goal.target_date, prefs.date_format)}, sisa kebutuhan tinggal ${formatIDR(remaining)}. Yuk, lanjut setor pelan-pelan.`,
           href: "/savings",
         });
       }

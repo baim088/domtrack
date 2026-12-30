@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, Plus, ReceiptText } from "lucide-react";
 import { getAccountDetail } from "@/features/accounts/queries";
+import { getUserPreferences } from "@/features/settings/queries";
 import { formatDateID, formatIDR, formatSignedIDR } from "@/lib/format";
 import { ACCOUNT_TYPE_LABELS, getContrastInk, getLucideIcon } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +27,11 @@ export async function generateMetadata({
 
 export default async function AccountDetailPage({ params }: AccountDetailPageProps) {
   const { id } = await params;
-  const { account, transactions, transfers } = await getAccountDetail(id);
+  const [{ account, transactions, transfers }, prefState] = await Promise.all([
+    getAccountDetail(id),
+    getUserPreferences(),
+  ]);
+  const dateFormat = prefState.preferences.date_format;
 
   if (!account) {
     notFound();
@@ -158,7 +163,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                     <div className="min-w-0">
                       <p className="truncate font-bold text-black">{tx.title}</p>
                       <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date)} &middot; {tx.category?.name ?? "Kategori"}
+                        {formatDateID(tx.transaction_date, dateFormat)} &middot; {tx.category?.name ?? "Kategori"}
                         {tx.note ? ` · ${tx.note}` : ""}
                       </p>
                     </div>
@@ -205,7 +210,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                             : `Ke ${tr.to_account?.name ?? "Dompet"}`}
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                          {formatDateID(tr.transfer_date)}
+                          {formatDateID(tr.transfer_date, dateFormat)}
                           {tr.note ? ` · ${tr.note}` : ""}
                         </p>
                       </div>
