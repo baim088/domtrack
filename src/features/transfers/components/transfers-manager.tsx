@@ -99,35 +99,35 @@ export function TransfersManager({
         <Card elevation="hero" className="lg:col-span-5">
           <CardHeader className="bg-[var(--info-soft)]">
             <CardTitle>Catat Transfer Baru</CardTitle>
-            <CardDescription className="text-black/80">
-              Pilih dua akun berbeda untuk memindahkan dana.
+            <CardDescription className="text-[var(--ink)]/80">
+              Pilih dua dompet berbeda untuk memindahkan saldo.
             </CardDescription>
           </CardHeader>
           <CardContent>
             {accounts.length < 2 ? (
-              <div className="space-y-3 border-2 border-dashed border-black p-4 text-sm">
-                <p className="font-bold">Minimal butuh 2 akun aktif</p>
+              <div className="space-y-3 border-2 border-dashed border-[var(--border-ink)] p-4 text-sm">
+                <p className="font-bold">Minimal butuh 2 dompet aktif</p>
                 <p className="text-[var(--ink-muted)]">
-                  Saat ini kamu baru memiliki {accounts.length} akun aktif. Tambahkan akun lain
-                  terlebih dahulu (misalnya Rekening Bank atau E-Wallet).
+                  Saat ini kamu baru punya {accounts.length} dompet aktif. Tambahkan dompet lain
+                  dulu ya (misalnya Rekening Bank atau E-Wallet).
                 </p>
                 <Button asChild size="sm">
                   <Link href="/accounts">
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    Kelola Akun
+                    Kelola Dompet
                   </Link>
                 </Button>
               </div>
             ) : (
               <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <Label htmlFor="from-acc">Akun Asal</Label>
+                  <Label htmlFor="from-acc">Dompet Asal</Label>
                   <Select name="from_account_id" value={fromId} onValueChange={handleFromChange}>
                     <SelectTrigger
                       id="from-acc"
                       hasError={Boolean(feedback?.fieldErrors?.from_account_id)}
                     >
-                      <SelectValue placeholder="Pilih akun asal" />
+                      <SelectValue placeholder="Pilih dompet asal" />
                     </SelectTrigger>
                     <SelectContent>
                       {accounts.map((acc) => (
@@ -150,13 +150,13 @@ export function TransfersManager({
                 </div>
 
                 <div>
-                  <Label htmlFor="to-acc">Akun Tujuan</Label>
+                  <Label htmlFor="to-acc">Dompet Tujuan</Label>
                   <Select name="to_account_id" value={toId} onValueChange={setToId}>
                     <SelectTrigger
                       id="to-acc"
                       hasError={Boolean(feedback?.fieldErrors?.to_account_id)}
                     >
-                      <SelectValue placeholder="Pilih akun tujuan" />
+                      <SelectValue placeholder="Pilih dompet tujuan" />
                     </SelectTrigger>
                     <SelectContent>
                       {destinationAccounts.map((acc) => (
@@ -248,9 +248,9 @@ export function TransfersManager({
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                        <Badge>{tr.from_account?.name ?? "Akun Asal"}</Badge>
+                        <Badge>{tr.from_account?.name ?? "Dompet Asal"}</Badge>
                         <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <Badge variant="info">{tr.to_account?.name ?? "Akun Tujuan"}</Badge>
+                        <Badge variant="info">{tr.to_account?.name ?? "Dompet Tujuan"}</Badge>
                       </div>
                       <p className="text-xs text-[var(--ink-muted)]">
                         {formatDateID(tr.transfer_date)}
@@ -286,7 +286,7 @@ export function TransfersManager({
         title="Hapus Riwayat Transfer?"
         description={
           deleteTarget
-            ? `Transfer ${formatIDR(deleteTarget.amount)} dari ${deleteTarget.from_account?.name ?? "Akun Asal"} ke ${deleteTarget.to_account?.name ?? "Akun Tujuan"} akan dihapus dan saldo kedua akun disesuaikan kembali.`
+            ? `Transfer ${formatIDR(deleteTarget.amount)} dari ${deleteTarget.from_account?.name ?? "Dompet Asal"} ke ${deleteTarget.to_account?.name ?? "Dompet Tujuan"} akan dihapus dan saldo kedua dompet disesuaikan kembali.`
             : ""
         }
         confirmLabel="Hapus Transfer"

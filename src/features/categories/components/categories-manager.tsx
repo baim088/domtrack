@@ -303,7 +303,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           <DialogHeader>
             <DialogTitle>{editing ? "Ubah Kategori" : "Tambah Kategori Baru"}</DialogTitle>
             <DialogDescription>
-              Kategori pemasukan dan pengeluaran dipisahkan agar laporan akurat.
+              Kategori pemasukan dan pengeluaran dipisah supaya laporan keuanganmu makin rapi.
             </DialogDescription>
           </DialogHeader>
 

@@ -192,13 +192,13 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
           role="alert"
           className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm"
         >
-          <p className="font-bold">Tabel transaksi berulang (Phase 2B) belum aktif di Supabase.</p>
+          <p className="font-bold">Tabel transaksi rutin (Phase 2B) belum aktif di database.</p>
           <p className="mt-1 text-[var(--ink-muted)]">
             Transaksi, transfer, dan target tabungan tetap tampil normal. Jalankan{" "}
             <code className="font-mono font-bold">
               supabase/migrations/0003_phase2b_recurring_calendar.sql
             </code>{" "}
-            di Supabase SQL Editor untuk menampilkan jadwal transaksi berulang di kalender.
+            di Supabase SQL Editor untuk menampilkan jadwal transaksi rutin di kalender.
           </p>
         </div>
       ) : null}

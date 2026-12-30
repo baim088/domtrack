@@ -377,13 +377,13 @@ export function TransactionsManager({
               </div>
 
               <div>
-                <Label htmlFor="filter-account">Akun</Label>
+                <Label htmlFor="filter-account">Dompet</Label>
                 <Select value={accountFilter} onValueChange={handleAccountFilterChange}>
                   <SelectTrigger id="filter-account">
-                    <SelectValue placeholder="Semua Akun" />
+                    <SelectValue placeholder="Semua Dompet" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Semua Akun</SelectItem>
+                    <SelectItem value="all">Semua Dompet</SelectItem>
                     {accounts.map((acc) => (
                       <SelectItem key={acc.id} value={acc.id}>
                         <span className="inline-flex items-center gap-2">
@@ -483,7 +483,7 @@ export function TransactionsManager({
                   <th className="px-4 py-3 font-bold">Tanggal</th>
                   <th className="px-4 py-3 font-bold">Transaksi</th>
                   <th className="px-4 py-3 font-bold">Kategori</th>
-                  <th className="px-4 py-3 font-bold">Akun</th>
+                  <th className="px-4 py-3 font-bold">Dompet</th>
                   <th className="px-4 py-3 text-right font-bold">Nominal</th>
                   <th className="px-4 py-3 text-right font-bold">Aksi</th>
                 </tr>
@@ -536,7 +536,7 @@ export function TransactionsManager({
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold">
-                        {tx.account?.name ?? "Akun"}
+                        {tx.account?.name ?? "Dompet"}
                       </td>
                       <td
                         className={`font-money whitespace-nowrap px-4 py-3 text-right font-extrabold ${
@@ -585,7 +585,7 @@ export function TransactionsManager({
                     <div className="min-w-0">
                       <p className="truncate font-bold text-black">{tx.title}</p>
                       <p className="font-mono text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Akun"}
+                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Dompet"}
                       </p>
                     </div>
                     <p
@@ -651,7 +651,7 @@ export function TransactionsManager({
           <DialogHeader>
             <DialogTitle>{editing ? "Edit Transaksi" : "Catat Transaksi Baru"}</DialogTitle>
             <DialogDescription>
-              Saldo akun sumber dana diperbarui otomatis saat transaksi disimpan.
+              Saldo dompetmu langsung diperbarui otomatis begitu transaksi disimpan.
             </DialogDescription>
           </DialogHeader>
 
@@ -734,7 +734,7 @@ export function TransactionsManager({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="tx-account">Akun Sumber Dana</Label>
+                <Label htmlFor="tx-account">Dompet</Label>
                 <Select
                   key={editing?.id ?? defaultAccountId ?? "default"}
                   name="account_id"
@@ -745,7 +745,7 @@ export function TransactionsManager({
                     id="tx-account"
                     hasError={Boolean(feedback?.fieldErrors?.account_id)}
                   >
-                    <SelectValue placeholder="Pilih akun sumber dana" />
+                    <SelectValue placeholder="Pilih dompet" />
                   </SelectTrigger>
                   <SelectContent>
                     {activeAccounts.map((acc) => (
@@ -931,7 +931,7 @@ export function TransactionsManager({
         title="Hapus Transaksi?"
         description={
           deleteTarget
-            ? `Transaksi "${deleteTarget.title}" (${formatIDR(deleteTarget.amount)}) akan dihapus dan saldo akun akan dikembalikan otomatis.`
+            ? `Transaksi "${deleteTarget.title}" (${formatIDR(deleteTarget.amount)}) akan dihapus dan saldo dompet akan dikembalikan otomatis.`
             : ""
         }
         confirmLabel="Hapus Transaksi"

@@ -422,8 +422,8 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
           <DialogHeader>
             <DialogTitle>{editing ? "Ubah Item Wishlist" : "Tambah Wishlist Baru"}</DialogTitle>
             <DialogDescription>
-              Hubungkan dengan Target Tabungan opsional untuk memantau kesiapan dana secara
-              otomatis.
+              Hubungkan dengan Target Tabungan (opsional) supaya kamu bisa langsung pantau kesiapan
+              dananya.
             </DialogDescription>
           </DialogHeader>
 

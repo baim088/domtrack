@@ -33,7 +33,7 @@ export async function createRecurringAction(formData: FormData): Promise<ActionR
 
   if (!parsed.success) {
     return {
-      error: "Periksa kembali data jadwal transaksi berulang.",
+      error: "Periksa kembali data jadwal transaksi rutinnya, ya.",
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
@@ -91,7 +91,7 @@ export async function updateRecurringAction(
 
   if (!parsed.success) {
     return {
-      error: "Periksa kembali perubahan jadwal transaksi berulang.",
+      error: "Periksa kembali perubahan jadwal transaksi rutinnya, ya.",
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
@@ -111,7 +111,7 @@ export async function updateRecurringAction(
     .maybeSingle();
 
   if (fetchError || !existing) {
-    return { error: "Jadwal transaksi berulang tidak ditemukan." };
+    return { error: "Jadwal transaksi rutinnya tidak ditemukan." };
   }
 
   let nextRunDate = existing.next_run_date;

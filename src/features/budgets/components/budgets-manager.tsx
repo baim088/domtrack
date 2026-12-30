@@ -427,8 +427,8 @@ export function BudgetsManager({
           <DialogHeader>
             <DialogTitle>{editing ? "Ubah Anggaran" : "Tambah Anggaran Bulanan"}</DialogTitle>
             <DialogDescription>
-              Periode {formatMonthLabel(summary.month)}. Penggunaan dihitung otomatis dari transaksi
-              pengeluaran kategori ini.
+              Periode {formatMonthLabel(summary.month)}. Pemakaiannya langsung dihitung otomatis dari
+              transaksi pengeluaranmu di kategori ini.
             </DialogDescription>
           </DialogHeader>
 

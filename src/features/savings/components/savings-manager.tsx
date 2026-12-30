@@ -370,7 +370,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                       type="button"
                       variant="secondary"
                       size="sm"
-                      aria-label={`Riwayat kontribusi ${goal.name}`}
+                      aria-label={`Riwayat mutasi ${goal.name}`}
                       onClick={() => setHistoryGoal(goal)}
                     >
                       <History className="h-3.5 w-3.5" aria-hidden="true" />
@@ -389,7 +389,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
           <DialogHeader>
             <DialogTitle>{editingGoal ? "Ubah Target Tabungan" : "Buat Target Tabungan"}</DialogTitle>
             <DialogDescription>
-              Tentukan nominal target dan tanggal pencapaian yang ingin dikejar.
+              Tentukan target nominal dan tenggatnya, lalu mulai kumpulkan dananya pelan-pelan.
             </DialogDescription>
           </DialogHeader>
 
@@ -637,7 +637,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
       <Dialog open={Boolean(historyGoal)} onOpenChange={(open) => !open && setHistoryGoal(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Riwayat Kontribusi</DialogTitle>
+            <DialogTitle>Riwayat Mutasi</DialogTitle>
             <DialogDescription>
               {historyGoal?.name} &middot; Total terkumpul{" "}
               {historyGoal ? formatIDR(historyGoal.current_amount) : ""}
@@ -679,7 +679,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                       type="button"
                       variant="secondary"
                       size="icon"
-                      aria-label="Hapus riwayat kontribusi"
+                      aria-label="Hapus riwayat mutasi"
                       onClick={() => setDeleteContribTarget(item)}
                     >
                       <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
@@ -690,7 +690,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
             </div>
           ) : (
             <p className="text-sm text-[var(--ink-muted)]">
-              Belum ada riwayat setoran atau penarikan dana pada target ini.
+              Belum ada riwayat setoran atau penarikan dana di target ini.
             </p>
           )}
         </DialogContent>
@@ -700,7 +700,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
         open={Boolean(deleteGoalTarget)}
         onOpenChange={(open) => !open && setDeleteGoalTarget(null)}
         title="Hapus Target Tabungan?"
-        description={`Target "${deleteGoalTarget?.name ?? ""}" beserta seluruh riwayat kontribusinya akan dihapus permanen.`}
+        description={`Target "${deleteGoalTarget?.name ?? ""}" beserta seluruh riwayat mutasinya akan dihapus permanen.`}
         confirmLabel="Hapus Target"
         variant="danger"
         pending={isPending}
@@ -710,8 +710,8 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
       <ConfirmDialog
         open={Boolean(deleteContribTarget)}
         onOpenChange={(open) => !open && setDeleteContribTarget(null)}
-        title="Hapus Riwayat Kontribusi?"
-        description="Mutasi dana ini akan dihapus dan progres target tabungan akan dihitung ulang otomatis."
+        title="Hapus Riwayat Mutasi?"
+        description="Mutasi dana ini akan dihapus dan progres target tabunganmu akan dihitung ulang otomatis."
         confirmLabel="Hapus Mutasi"
         variant="danger"
         pending={isPending}

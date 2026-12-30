@@ -79,7 +79,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
                         </Badge>
                       </div>
                       <p className="mt-0.5 truncate font-mono text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Akun"}
+                        {formatDateID(tx.transaction_date)} &middot; {tx.account?.name ?? "Dompet"}
                       </p>
                     </div>
                   </div>

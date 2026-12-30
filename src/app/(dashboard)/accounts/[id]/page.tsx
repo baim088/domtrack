@@ -201,8 +201,8 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                       <div className="min-w-0">
                         <p className="truncate font-bold text-black">
                           {isIncoming
-                            ? `Dari ${tr.from_account?.name ?? "Akun"}`
-                            : `Ke ${tr.to_account?.name ?? "Akun"}`}
+                            ? `Dari ${tr.from_account?.name ?? "Dompet"}`
+                            : `Ke ${tr.to_account?.name ?? "Dompet"}`}
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                           {formatDateID(tr.transfer_date)}

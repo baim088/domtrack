@@ -466,7 +466,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
               {editing ? "Ubah Catatan Utang atau Piutang" : "Tambah Catatan Baru"}
             </DialogTitle>
             <DialogDescription>
-              Pilih jenis catatan dan tanggal jatuh tempo agar otomatis muncul di Kalender Keuangan.
+              Pilih jenis catatan dan jatuh temponya biar otomatis muncul di Kalender Keuangan kamu.
             </DialogDescription>
           </DialogHeader>
 

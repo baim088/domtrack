@@ -239,7 +239,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                       type="button"
                       variant="secondary"
                       size="icon"
-                      aria-label={`Ubah akun ${account.name}`}
+                      aria-label={`Ubah dompet ${account.name}`}
                       onClick={() => openEdit(account)}
                     >
                       <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -251,8 +251,8 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                       disabled={isPending}
                       aria-label={
                         account.activity_count > 0
-                          ? `Arsipkan akun ${account.name}`
-                          : `Hapus akun ${account.name}`
+                          ? `Arsipkan dompet ${account.name}`
+                          : `Hapus dompet ${account.name}`
                       }
                       onClick={() => setConfirmTarget(account)}
                     >

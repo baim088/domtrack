@@ -166,13 +166,13 @@ export function exportReportToPDF(report: ReportData) {
 <body>
   <div class="header">
     <div>
-      <div class="badge">DomTrack Financial Report</div>
+      <div class="badge">Laporan DomTrack</div>
       <div class="brand">Laporan Keuangan</div>
       <div class="muted">Periode: <strong>${escapeHtml(report.rangeLabel)}</strong> (${escapeHtml(report.startDate)} s.d. ${escapeHtml(report.endDate)})</div>
     </div>
     <div style="text-align:right">
       <div class="muted">Total Transaksi: <strong>${report.transactionCount}</strong></div>
-      <div class="muted">Transfer antar-akun dikecualikan</div>
+      <div class="muted">Transfer antardompet dikecualikan</div>
     </div>
   </div>
 

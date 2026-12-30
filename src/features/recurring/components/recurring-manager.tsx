@@ -355,7 +355,7 @@ export function RecurringManager({
                       {formatSignedIDR(rule.amount, rule.type)}
                     </p>
                     <p className="text-xs font-semibold text-[var(--ink-muted)]">
-                      {rule.category?.name ?? "Kategori"} &middot; {rule.account?.name ?? "Akun"}
+                      {rule.category?.name ?? "Kategori"} &middot; {rule.account?.name ?? "Dompet"}
                     </p>
                   </div>
 
@@ -433,10 +433,11 @@ export function RecurringManager({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editing ? "Ubah Jadwal Berulang" : "Tambah Jadwal Transaksi Berulang"}
+              {editing ? "Ubah Jadwal Rutin" : "Tambah Jadwal Transaksi Rutin"}
             </DialogTitle>
             <DialogDescription>
-              Sistem mencegah pencatatan duplikat untuk tanggal jatuh tempo yang sama.
+              Catat pemasukan atau tagihan berkala sekali saja, tanpa khawatir terjadi pencatatan
+              dobel di tanggal yang sama.
             </DialogDescription>
           </DialogHeader>
 
@@ -527,7 +528,7 @@ export function RecurringManager({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="rec-account">Akun Sumber Dana</Label>
+                <Label htmlFor="rec-account">Dompet</Label>
                 <Select
                   name="account_id"
                   required
@@ -537,7 +538,7 @@ export function RecurringManager({
                     id="rec-account"
                     hasError={Boolean(feedback?.fieldErrors?.account_id)}
                   >
-                    <SelectValue placeholder="Pilih akun" />
+                    <SelectValue placeholder="Pilih dompet" />
                   </SelectTrigger>
                   <SelectContent>
                     {activeAccounts.map((acc) => (
@@ -690,7 +691,7 @@ export function RecurringManager({
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Hapus Jadwal Berulang?"
+        title="Hapus Jadwal Rutin?"
         description={`Jadwal "${deleteTarget?.title ?? ""}" akan dihapus permanen. Transaksi yang sebelumnya sudah tercatat tetap aman di daftar transaksi.`}
         confirmLabel="Hapus Jadwal"
         variant="danger"
