@@ -27,9 +27,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { NotificationRow } from "@/types/database.types";
 import { logoutAction } from "@/features/auth/actions";
 import { quickUpdateThemeAction } from "@/features/settings/actions";
 import { DomTrackLogo } from "@/components/brand/domtrack-logo";
+import { NotificationBellMenu } from "@/components/layout/notification-bell-menu";
 import { ThemeToggleButton } from "@/components/theme/theme-provider";
 import { Button } from "@/components/ui/button";
 
@@ -109,6 +111,7 @@ interface AppShellProps {
   userName: string;
   userEmail: string;
   unreadNotifications?: number;
+  recentNotifications?: NotificationRow[];
   children: React.ReactNode;
 }
 
@@ -116,6 +119,7 @@ export function AppShell({
   userName,
   userEmail,
   unreadNotifications = 0,
+  recentNotifications = [],
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -233,29 +237,12 @@ export function AppShell({
         <div className="flex items-center gap-2">
           <ThemeToggleButton className="h-10 w-10" onThemeChange={handleThemePersist} />
 
-          <Link
-            href="/notifications"
-            title="Notifikasi"
-            aria-label={
-              unreadNotifications > 0
-                ? `Notifikasi (${unreadNotifications} belum dibaca)`
-                : "Notifikasi"
-            }
-            aria-current={isNotificationsActive ? "page" : undefined}
-            className={cn(
-              "relative flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
-              isNotificationsActive
-                ? "bg-[var(--primary)] text-[var(--primary-ink)]"
-                : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary-soft)]",
-            )}
-          >
-            <Bell className="h-4 w-4" aria-hidden="true" />
-            {unreadNotifications > 0 ? (
-              <span className="font-mono absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger)] px-1 text-[10px] font-bold text-[var(--danger-ink)]">
-                {unreadLabel}
-              </span>
-            ) : null}
-          </Link>
+          <NotificationBellMenu
+            unreadCount={unreadNotifications}
+            recentItems={recentNotifications}
+            isActiveRoute={isNotificationsActive}
+            triggerClassName="h-10 w-10 shadow-[2px_2px_0_var(--shadow-ink)]"
+          />
 
           <Link
             href="/profile"
@@ -387,29 +374,11 @@ export function AppShell({
           <div className="flex items-center gap-2.5">
             <ThemeToggleButton onThemeChange={handleThemePersist} />
 
-            <Link
-              href="/notifications"
-              title="Notifikasi & Pengingat"
-              aria-label={
-                unreadNotifications > 0
-                  ? `Buka notifikasi (${unreadNotifications} belum dibaca)`
-                  : "Buka notifikasi"
-              }
-              aria-current={isNotificationsActive ? "page" : undefined}
-              className={cn(
-                "relative flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
-                isNotificationsActive
-                  ? "bg-[var(--primary)] text-[var(--primary-ink)]"
-                  : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary-soft)]",
-              )}
-            >
-              <Bell className="h-4 w-4" aria-hidden="true" />
-              {unreadNotifications > 0 ? (
-                <span className="font-mono absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--danger)] px-1 text-[10px] font-bold text-[var(--danger-ink)]">
-                  {unreadLabel}
-                </span>
-              ) : null}
-            </Link>
+            <NotificationBellMenu
+              unreadCount={unreadNotifications}
+              recentItems={recentNotifications}
+              isActiveRoute={isNotificationsActive}
+            />
 
             <Link
               href="/profile"

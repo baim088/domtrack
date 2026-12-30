@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/utils";
-import { getUnreadNotificationCount } from "@/features/notifications/queries";
+import { getNotificationBellData } from "@/features/notifications/queries";
 import { getUserPreferences } from "@/features/settings/queries";
 import { AppShell } from "@/components/layout/app-shell";
 import { SetupBanner } from "@/components/layout/setup-banner";
@@ -25,9 +25,9 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const [{ data: profile }, unreadNotifications, prefState] = await Promise.all([
+  const [{ data: profile }, notificationBell, prefState] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-    getUnreadNotificationCount(),
+    getNotificationBellData(5),
     getUserPreferences(),
   ]);
 
@@ -45,7 +45,8 @@ export default async function DashboardLayout({
       <AppShell
         userName={userName}
         userEmail={user.email ?? ""}
-        unreadNotifications={unreadNotifications}
+        unreadNotifications={notificationBell.unreadCount}
+        recentNotifications={notificationBell.recentItems}
       >
         {children}
       </AppShell>
