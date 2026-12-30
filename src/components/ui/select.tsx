@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     suppressHydrationWarning
     className={cn(
-      "flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-left text-base sm:text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60 [&>span]:line-clamp-1",
+      "group flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-left text-base sm:text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:bg-[var(--warning-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] data-[state=open]:bg-[var(--warning-soft)] data-[state=open]:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60 disabled:hover:shadow-none [&>span]:line-clamp-1",
       hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
       className
     )}
@@ -30,7 +30,10 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ink)]" aria-hidden="true" />
+      <ChevronDown
+        className="h-4 w-4 shrink-0 text-[var(--ink)] transition-transform duration-150 ease-out group-data-[state=open]:rotate-180"
+        aria-hidden="true"
+      />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -116,7 +119,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-[40px] w-full select-none items-center border-2 border-transparent py-2 pl-3 pr-9 text-sm font-medium text-[var(--ink)] outline-none focus:border-[var(--border-ink)] focus:bg-[var(--primary)] data-[state=checked]:bg-[var(--surface-subtle)] data-[state=checked]:font-bold data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex min-h-[40px] w-full select-none items-center border-2 border-transparent py-2 pl-3 pr-9 text-sm font-medium text-[var(--ink)] outline-none transition-[padding,background-color,border-color] duration-150 ease-out focus:border-[var(--border-ink)] focus:bg-[var(--primary)] focus:pl-4 data-[state=checked]:bg-[var(--surface-subtle)] data-[state=checked]:font-bold data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}

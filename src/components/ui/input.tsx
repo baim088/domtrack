@@ -12,7 +12,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         suppressHydrationWarning
         className={cn(
-          "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
+          "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:not-disabled:shadow-[2px_2px_0_var(--shadow-ink)] focus:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
           hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
           className
         )}
@@ -34,7 +34,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         suppressHydrationWarning
         className={cn(
-          "flex min-h-[88px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
+          "flex min-h-[88px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:not-disabled:shadow-[2px_2px_0_var(--shadow-ink)] focus:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
           hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
           className
         )}

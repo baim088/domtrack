@@ -3,10 +3,11 @@ import { cn } from "@/lib/utils";
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   elevation?: "hero" | "default" | "flat";
+  interactive?: boolean;
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, elevation = "default", ...props }, ref) => (
+  ({ className, elevation = "default", interactive = false, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
@@ -14,6 +15,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         elevation === "hero" && "border-[3px] shadow-[4px_4px_0_var(--shadow-ink)]",
         elevation === "default" && "shadow-[2px_2px_0_var(--shadow-ink)]",
         elevation === "flat" && "shadow-none",
+        interactive &&
+          "transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--shadow-ink)]",
         className
       )}
       {...props}
