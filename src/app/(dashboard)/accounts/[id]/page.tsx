@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, ReceiptText } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Plus, ReceiptText } from "lucide-react";
 import { getAccountDetail } from "@/features/accounts/queries";
 import { formatDateID, formatIDR, formatSignedIDR } from "@/lib/format";
 import { ACCOUNT_TYPE_LABELS, getContrastInk, getLucideIcon } from "@/lib/icons";
@@ -59,10 +59,16 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
 
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="secondary" size="sm">
-              <Link href="/transfers">Catat Transfer</Link>
+              <Link href={`/transfers?from=${account.id}`}>
+                <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                Transfer
+              </Link>
             </Button>
             <Button asChild size="sm">
-              <Link href="/transactions">Catat Transaksi</Link>
+              <Link href={`/transactions?new=1&prefillAccountId=${account.id}`}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Tambah Transaksi
+              </Link>
             </Button>
           </div>
         </div>

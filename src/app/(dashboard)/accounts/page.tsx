@@ -6,7 +6,11 @@ export const metadata: Metadata = {
   title: "Akun & Dompet",
 };
 
-export default async function AccountsPage() {
-  const accounts = await getAccountBalances(true);
-  return <AccountsManager accounts={accounts} />;
+interface AccountsPageProps {
+  searchParams: Promise<{ new?: string }>;
+}
+
+export default async function AccountsPage({ searchParams }: AccountsPageProps) {
+  const [params, accounts] = await Promise.all([searchParams, getAccountBalances(true)]);
+  return <AccountsManager accounts={accounts} autoOpenNew={params.new === "1"} />;
 }

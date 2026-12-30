@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Archive,
   ArrowUpRight,
@@ -50,9 +51,11 @@ import { EmptyState } from "@/components/ui/skeleton";
 
 interface AccountsManagerProps {
   accounts: AccountBalanceRow[];
+  autoOpenNew?: boolean;
 }
 
-export function AccountsManager({ accounts }: AccountsManagerProps) {
+export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManagerProps) {
+  const router = useRouter();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<AccountBalanceRow | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<AccountBalanceRow | null>(null);
@@ -66,13 +69,21 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
   const archivedAccounts = accounts.filter((a) => a.is_archived);
   const totalActiveBalance = activeAccounts.reduce((sum, acc) => sum + acc.current_balance, 0);
 
-  const openCreate = () => {
+  const openCreate = React.useCallback(() => {
     setEditing(null);
     setSelectedIcon("wallet");
     setSelectedColor("#8EC5E8");
     setFeedback(null);
     setDialogOpen(true);
-  };
+  }, []);
+
+  const handledAutoOpenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoOpenNew || handledAutoOpenRef.current) return;
+    handledAutoOpenRef.current = true;
+    openCreate();
+    router.replace("/accounts", { scroll: false });
+  }, [autoOpenNew, openCreate, router]);
 
   const openEdit = (account: AccountBalanceRow) => {
     setEditing(account);
@@ -195,7 +206,7 @@ export function AccountsManager({ accounts }: AccountsManagerProps) {
           action={
             <Button type="button" onClick={openCreate}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Tambah Akun Pertama
+              Tambah Akun
             </Button>
           }
         />

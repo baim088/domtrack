@@ -70,9 +70,9 @@ export function DashboardView({ data }: { data: DashboardData }) {
             </Link>
           </Button>
           <Button asChild>
-            <Link href="/transactions">
+            <Link href="/transactions?new=1">
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Catat Transaksi
+              Tambah Transaksi
             </Link>
           </Button>
         </div>
@@ -210,9 +210,9 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 className="py-8"
                 action={
                   <Button asChild size="sm">
-                    <Link href={`/budgets?month=${data.month}`}>
+                    <Link href={`/budgets?month=${data.month}&new=1`}>
                       <Plus className="h-4 w-4" aria-hidden="true" />
-                      Atur Anggaran
+                      Tambah Anggaran
                     </Link>
                   </Button>
                 }
@@ -279,9 +279,9 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 className="py-8"
                 action={
                   <Button asChild size="sm">
-                    <Link href="/savings">
+                    <Link href="/savings?new=1">
                       <Plus className="h-4 w-4" aria-hidden="true" />
-                      Buat Target
+                      Tambah Target
                     </Link>
                   </Button>
                 }
@@ -366,7 +366,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 description="Mulai catat pemasukan atau pengeluaran agar ringkasan dashboard terisi otomatis."
                 action={
                   <Button asChild size="sm">
-                    <Link href="/transactions">
+                    <Link href="/transactions?new=1">
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       Tambah Transaksi
                     </Link>
@@ -436,7 +436,10 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 description="Tambahkan dompet atau rekening bank kamu."
                 action={
                   <Button asChild size="sm">
-                    <Link href="/accounts">Tambah Akun</Link>
+                    <Link href="/accounts?new=1">
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Tambah Akun
+                    </Link>
                   </Button>
                 }
               />
