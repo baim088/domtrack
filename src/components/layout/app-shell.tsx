@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/features/auth/actions";
+import { DomTrackLogo } from "@/components/brand/domtrack-logo";
 import { Button } from "@/components/ui/button";
 
 const NAV_ITEMS = [
@@ -93,22 +94,10 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
         <div className="flex h-[68px] shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-5">
           <Link
             href="/"
-            className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            aria-label="DomTrack Beranda"
+            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] font-mono text-base font-bold text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
-            >
-              DT
-            </span>
-            <div>
-              <p className="font-display text-lg font-bold uppercase leading-none tracking-[0.04em] text-[var(--ink)]">
-                DOMTRACK
-              </p>
-              <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                Personal Finance
-              </p>
-            </div>
+            <DomTrackLogo size="md" subtitle="Personal Finance" />
           </Link>
         </div>
 
@@ -151,16 +140,8 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
       </aside>
 
       <header className="sticky top-0 z-[100] flex items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[var(--surface)] px-4 py-2.5 md:hidden">
-        <Link href="/" className="flex min-h-[44px] items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] font-mono text-sm font-bold shadow-[2px_2px_0_var(--shadow-ink)]"
-          >
-            DT
-          </span>
-          <span className="font-display text-base font-bold uppercase tracking-[0.04em]">
-            DOMTRACK
-          </span>
+        <Link href="/" aria-label="DomTrack Beranda" className="flex min-h-[44px] items-center">
+          <DomTrackLogo size="sm" />
         </Link>
 
         <div className="flex items-center gap-2">
@@ -205,9 +186,8 @@ export function AppShell({ userName, userEmail, children }: AppShellProps) {
               className="fixed inset-y-0 left-0 z-[300] flex w-72 max-w-[85vw] flex-col border-r-[3px] border-[var(--border-ink)] bg-[var(--surface)] focus:outline-none md:hidden"
             >
               <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3">
-                <DialogPrimitive.Title className="font-display text-base font-bold uppercase tracking-[0.04em]">
-                  DOMTRACK
-                </DialogPrimitive.Title>
+                <DialogPrimitive.Title className="sr-only">DomTrack</DialogPrimitive.Title>
+                <DomTrackLogo size="sm" />
                 <DialogPrimitive.Close
                   aria-label="Tutup menu"
                   className="flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
