@@ -44,6 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
 
 type WishlistFilter = "pending" | "purchased" | "all";
 
@@ -170,19 +171,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
         </div>
       ) : null}
 
-      {feedback?.success ? (
-        <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
-          {feedback.success}
-        </div>
-      ) : null}
-      {feedback?.error ? (
-        <div
-          role="alert"
-          className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold"
-        >
-          {feedback.error}
-        </div>
-      ) : null}
+      <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">

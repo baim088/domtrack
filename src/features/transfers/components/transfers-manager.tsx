@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
 
 interface TransfersManagerProps {
   accounts: AccountBalanceRow[];
@@ -92,16 +93,7 @@ export function TransfersManager({
         </p>
       </div>
 
-      {feedback?.success ? (
-        <div className="border-2 border-black bg-[var(--success-soft)] p-3 text-sm font-semibold">
-          {feedback.success}
-        </div>
-      ) : null}
-      {feedback?.error ? (
-        <div role="alert" className="border-2 border-black bg-[var(--danger-soft)] p-3 text-sm font-semibold">
-          {feedback.error}
-        </div>
-      ) : null}
+      <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card elevation="hero" className="lg:col-span-5">

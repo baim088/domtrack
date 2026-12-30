@@ -48,6 +48,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
 
 interface AccountsManagerProps {
   accounts: AccountBalanceRow[];
@@ -160,16 +161,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
         </div>
       </div>
 
-      {feedback?.success ? (
-        <div className="border-2 border-black bg-[var(--success-soft)] p-3 text-sm font-semibold">
-          {feedback.success}
-        </div>
-      ) : null}
-      {feedback?.error ? (
-        <div role="alert" className="border-2 border-black bg-[var(--danger-soft)] p-3 text-sm font-semibold">
-          {feedback.error}
-        </div>
-      ) : null}
+      <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <Card elevation="hero" className="bg-[var(--surface)]">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">

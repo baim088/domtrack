@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
 
 interface ProfileManagerProps {
   fullName: string;
@@ -66,19 +67,7 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
         </Button>
       </div>
 
-      {feedback?.success ? (
-        <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
-          {feedback.success}
-        </div>
-      ) : null}
-      {feedback?.error ? (
-        <div
-          role="alert"
-          className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold"
-        >
-          {feedback.error}
-        </div>
-      ) : null}
+      <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card elevation="hero" className="bg-[var(--surface)] lg:col-span-5">

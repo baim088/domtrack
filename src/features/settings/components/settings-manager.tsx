@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
 import {
   Select,
   SelectContent,
@@ -284,19 +285,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
 
       {activeTab === "preferences" ? (
         <form onSubmit={handleSavePreferences} className="space-y-6">
-          {prefFeedback?.success ? (
-            <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
-              {prefFeedback.success}
-            </div>
-          ) : null}
-          {prefFeedback?.error ? (
-            <div
-              role="alert"
-              className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold"
-            >
-              {prefFeedback.error}
-            </div>
-          ) : null}
+          <FeedbackBanner feedback={prefFeedback} onDismiss={() => setPrefFeedback(null)} />
 
           <Card>
             <CardHeader>
@@ -458,19 +447,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
 
       {activeTab === "backup" ? (
         <div className="space-y-6">
-          {backupFeedback?.success ? (
-            <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
-              {backupFeedback.success}
-            </div>
-          ) : null}
-          {backupFeedback?.error ? (
-            <div
-              role="alert"
-              className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold"
-            >
-              {backupFeedback.error}
-            </div>
-          ) : null}
+          <FeedbackBanner feedback={backupFeedback} onDismiss={() => setBackupFeedback(null)} />
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Card className="flex flex-col justify-between">
@@ -651,19 +628,11 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {passFeedback?.success ? (
-                <div className="mb-4 border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
-                  {passFeedback.success}
-                </div>
-              ) : null}
-              {passFeedback?.error ? (
-                <div
-                  role="alert"
-                  className="mb-4 border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold"
-                >
-                  {passFeedback.error}
-                </div>
-              ) : null}
+              <FeedbackBanner
+                feedback={passFeedback}
+                onDismiss={() => setPassFeedback(null)}
+                className="mb-4"
+              />
 
               <form ref={passFormRef} onSubmit={handlePasswordSubmit} className="space-y-4">
                 <div>

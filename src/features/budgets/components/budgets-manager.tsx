@@ -42,6 +42,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/skeleton";
+import { FeedbackBanner } from "@/components/ui/feedback-banner";
 
 interface BudgetsManagerProps {
   summary: MonthlyBudgetSummary;
@@ -189,16 +190,7 @@ export function BudgetsManager({
         </div>
       ) : null}
 
-      {feedback?.success ? (
-        <div className="border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3 text-sm font-semibold">
-          {feedback.success}
-        </div>
-      ) : null}
-      {feedback?.error ? (
-        <div role="alert" className="border-2 border-[var(--border-ink)] bg-[var(--danger-soft)] p-3 text-sm font-semibold">
-          {feedback.error}
-        </div>
-      ) : null}
+      <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       {summary.exceededCount > 0 || summary.warningCount > 0 ? (
         <div
