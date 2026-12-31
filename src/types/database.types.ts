@@ -253,8 +253,26 @@ export type UserPreferencesRow = {
   notify_recurring: boolean;
   notify_debt: boolean;
   notify_savings: boolean;
+  gamification_enabled: boolean;
   created_at: string;
   updated_at: string;
+};
+
+export type QuestId =
+  | "log_5_tx"
+  | "active_budget"
+  | "savings_deposit"
+  | "no_spend_3_days"
+  | "budget_safe";
+
+export type UserQuestClaimRow = {
+  id: string;
+  user_id: string;
+  quest_key: string;
+  month_key: string;
+  quest_id: QuestId;
+  points: number;
+  claimed_at: string;
 };
 
 export type Database = {
@@ -639,6 +657,7 @@ export type Database = {
           notify_recurring?: boolean;
           notify_debt?: boolean;
           notify_savings?: boolean;
+          gamification_enabled?: boolean;
         };
         Update: {
           theme?: ThemePreference;
@@ -648,6 +667,23 @@ export type Database = {
           notify_recurring?: boolean;
           notify_debt?: boolean;
           notify_savings?: boolean;
+          gamification_enabled?: boolean;
+        };
+        Relationships: [];
+      };
+      user_quest_claims: {
+        Row: UserQuestClaimRow;
+        Insert: {
+          id?: string;
+          user_id: string;
+          quest_key: string;
+          month_key: string;
+          quest_id: QuestId;
+          points: number;
+          claimed_at?: string;
+        };
+        Update: {
+          points?: number;
         };
         Relationships: [];
       };
