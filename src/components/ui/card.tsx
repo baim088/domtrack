@@ -11,7 +11,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "border-2 border-[var(--border-ink)] bg-[var(--surface)]",
+        "min-w-0 border-2 border-[var(--border-ink)] bg-[var(--surface)]",
         elevation === "hero" && "border-[3px] shadow-[4px_4px_0_var(--shadow-ink)]",
         elevation === "default" && "shadow-[2px_2px_0_var(--shadow-ink)]",
         elevation === "flat" && "shadow-none",

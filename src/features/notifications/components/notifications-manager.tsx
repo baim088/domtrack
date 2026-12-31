@@ -214,7 +214,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
               </p>
               <Link
                 href="/settings"
-                className="group font-display mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline"
+                className="group font-display mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
               >
                 <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                 Buka Pengaturan
@@ -246,7 +246,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.value)}
-              className={`font-display min-h-[40px] border-2 border-[var(--border-ink)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[40px] ${
                 active
                   ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
                   : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
@@ -307,7 +307,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                         <div className="mt-3">
                           <Link
                             href={item.href}
-                            className="group font-display inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline"
+                            className="group font-display inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:min-h-[32px]"
                           >
                             Lihat Detail
                             <ArrowRight

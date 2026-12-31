@@ -151,12 +151,12 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--canvas)] md:grid md:grid-cols-[220px_1fr]">
+    <div className="min-h-[100dvh] bg-[var(--canvas)] lg:grid lg:grid-cols-[220px_1fr]">
       <a href="#main-content" className="skip-link">
         Langsung ke konten utama
       </a>
 
-      <aside className="hidden md:flex md:flex-col md:border-r-[3px] md:border-[var(--border-ink)] md:bg-[var(--surface)] md:sticky md:top-0 md:h-[100dvh]">
+      <aside className="hidden lg:flex lg:flex-col lg:border-r-[3px] lg:border-[var(--border-ink)] lg:bg-[var(--surface)] lg:sticky lg:top-0 lg:h-[100dvh]">
         <div className="flex h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-3">
           <Link
             href="/"
@@ -225,23 +225,26 @@ export function AppShell({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-[100] flex h-14 items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[var(--surface)] px-4 md:hidden">
+      <header className="sticky top-0 z-[100] flex min-h-14 items-center justify-between gap-2 border-b-[3px] border-[var(--border-ink)] bg-[var(--surface)] pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] sm:px-4 lg:hidden">
         <Link
           href="/"
           aria-label="DomTrack Beranda"
-          className="flex min-h-[44px] items-center"
+          className="flex min-h-[44px] min-w-0 shrink items-center"
         >
           <DomTrackLogo size="sm" interactive />
         </Link>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggleButton className="h-10 w-10" onThemeChange={handleThemePersist} />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggleButton
+            className="h-11 w-11 shadow-[2px_2px_0_var(--shadow-ink)]"
+            onThemeChange={handleThemePersist}
+          />
 
           <NotificationBellMenu
             unreadCount={unreadNotifications}
             recentItems={recentNotifications}
             isActiveRoute={isNotificationsActive}
-            triggerClassName="h-10 w-10 shadow-[2px_2px_0_var(--shadow-ink)]"
+            triggerClassName="h-11 w-11 shadow-[2px_2px_0_var(--shadow-ink)]"
           />
 
           <Link
@@ -250,7 +253,7 @@ export function AppShell({
             aria-label={`Buka profil ${userName}`}
             aria-current={isProfileActive ? "page" : undefined}
             className={cn(
-              "nb-avatar-circle font-display flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+              "nb-avatar-circle font-display flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
               isProfileActive
                 ? "bg-[var(--primary-hover)]"
                 : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
@@ -269,22 +272,23 @@ export function AppShell({
             }
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
+            className="h-11 w-11 shrink-0 px-0 sm:w-auto sm:px-3"
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
-            Menu
+            <span className="hidden sm:inline">Menu</span>
           </Button>
         </div>
 
         <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-[200] bg-black/50 md:hidden" />
+            <DialogPrimitive.Overlay className="fixed inset-0 z-[200] bg-black/50 lg:hidden" />
             <DialogPrimitive.Content
               aria-label="Menu navigasi mobile"
               onCloseAutoFocus={(event) => {
                 event.preventDefault();
                 mobileMenuTriggerRef.current?.focus();
               }}
-              className="fixed inset-y-0 left-0 z-[300] flex w-64 max-w-[85vw] flex-col border-r-[3px] border-[var(--border-ink)] bg-[var(--surface)] focus:outline-none md:hidden"
+              className="fixed inset-y-0 left-0 z-[300] flex w-64 max-w-[85vw] flex-col border-r-[3px] border-[var(--border-ink)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] focus:outline-none lg:hidden"
             >
               <div className="flex h-14 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4">
                 <DialogPrimitive.Title className="sr-only">
@@ -293,7 +297,7 @@ export function AppShell({
                 <DomTrackLogo size="sm" />
                 <DialogPrimitive.Close
                   aria-label="Tutup menu"
-                  className="flex h-10 w-10 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  className="flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </DialogPrimitive.Close>
@@ -364,7 +368,7 @@ export function AppShell({
       </header>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-[90] hidden h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-6 md:flex lg:px-8">
+        <header className="sticky top-0 z-[90] hidden h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-6 lg:flex lg:px-8">
           <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
             <span>DomTrack</span>
             <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -398,7 +402,7 @@ export function AppShell({
         </header>
 
         <main id="main-content" className="min-w-0 flex-1">
-          <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1280px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 sm:px-6 lg:px-8">
             {children}
           </div>
         </main>

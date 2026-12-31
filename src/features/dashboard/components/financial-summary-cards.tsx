@@ -56,7 +56,7 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href="/transactions?new=1"
-                className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex min-h-[44px] items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
               >
                 Tambah Transaksi
                 <ArrowRight
@@ -66,8 +66,8 @@ export function FinancialSummaryCards({
               </Link>
             </div>
           ) : (
-            <div>
-              <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
+            <div className="min-w-0">
+              <p className="font-money break-words text-xl font-extrabold text-[var(--income-text)] xl:text-2xl">
                 +{formatIDR(periodIncome)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
@@ -100,7 +100,7 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href="/transactions?new=1"
-                className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex min-h-[44px] items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
               >
                 Tambah Transaksi
                 <ArrowRight
@@ -110,8 +110,8 @@ export function FinancialSummaryCards({
               </Link>
             </div>
           ) : (
-            <div>
-              <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
+            <div className="min-w-0">
+              <p className="font-money break-words text-xl font-extrabold text-[var(--expense-text)] xl:text-2xl">
                 -{formatIDR(periodExpense)}
               </p>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
@@ -158,7 +158,7 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href={`/budgets?month=${month}&new=1`}
-                className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline"
+                className="group font-display inline-flex min-h-[44px] items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
               >
                 Tambah Anggaran
                 <ArrowRight
@@ -168,9 +168,9 @@ export function FinancialSummaryCards({
               </Link>
             </div>
           ) : (
-            <div>
+            <div className="min-w-0">
               <p
-                className={`font-money text-2xl font-extrabold ${
+                className={`font-money break-words text-xl font-extrabold xl:text-2xl ${
                   budgetSummary.totalRemaining < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
                 }`}
               >

@@ -274,7 +274,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                           <div className="border-t-2 border-[var(--border-ink)] pt-3">
                             <Link
                               href={item.actionHref}
-                              className="group font-display inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline"
+                              className="group font-display inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:min-h-[32px]"
                             >
                               {item.actionLabel}
                               <ArrowRight

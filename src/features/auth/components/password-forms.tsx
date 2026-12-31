@@ -57,11 +57,11 @@ export function ForgotPasswordForm() {
           </Button>
         </form>
 
-        <p className="mt-5 border-t-2 border-[var(--border-ink)] pt-4 text-center text-sm text-[var(--ink-muted)]">
+        <p className="mt-5 border-t-2 border-[var(--border-ink)] pt-3 text-center text-sm text-[var(--ink-muted)]">
           Sudah ingat kata sandimu?{" "}
           <Link
             href="/login"
-            className="font-bold text-[var(--ink)] no-underline transition-colors duration-150 hover:text-[var(--info-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="inline-flex min-h-[44px] items-center px-1 font-bold text-[var(--ink)] no-underline transition-colors duration-150 hover:text-[var(--info-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[32px]"
           >
             Kembali masuk
           </Link>

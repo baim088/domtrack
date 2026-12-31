@@ -116,7 +116,7 @@ export function NotificationBellMenu({
               : "Buka notifikasi"
           }
           className={cn(
-            "relative flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+            "relative flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:h-9 lg:w-9",
             isActiveRoute || open
               ? "bg-[var(--primary)] text-[var(--primary-ink)]"
               : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary-soft)]",

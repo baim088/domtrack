@@ -59,9 +59,9 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
       aria-label="Target tabungan dan insight finansial"
       className="grid gap-6 lg:grid-cols-2"
     >
-      <Card elevation="flat" className="flex flex-col">
+      <Card elevation="flat" className="flex min-w-0 flex-col">
         <CardHeader className="flex-row items-start justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <CardTitle>Target Tabungan</CardTitle>
             <CardDescription>
               {savingsSummary.goals.length > 0
@@ -71,7 +71,7 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
           </div>
           <Link
             href="/savings"
-            className="group font-display inline-flex shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="group font-display inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px]"
           >
             Lihat Target
             <ArrowRight
@@ -105,8 +105,8 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
                   Math.max(goal.current_amount > 0 ? 3 : 0, goal.percentage)
                 );
                 return (
-                  <div key={goal.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-sm">
+                  <div key={goal.id} className="min-w-0 space-y-1.5">
+                    <div className="flex min-w-0 items-center justify-between gap-2 text-sm">
                       <span className="truncate font-bold text-[var(--ink)]">{goal.name}</span>
                       <span className="font-mono shrink-0 text-xs font-bold text-[var(--ink)]">
                         {Math.round(goal.percentage)}%
@@ -140,15 +140,15 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
         </CardContent>
       </Card>
 
-      <Card elevation="flat" className="flex flex-col">
+      <Card elevation="flat" className="flex min-w-0 flex-col">
         <CardHeader className="flex-row items-start justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <CardTitle>Insight Finansial</CardTitle>
             <CardDescription>Sorotan otomatis dari aktivitas keuangan kamu</CardDescription>
           </div>
           <Link
             href="/insights"
-            className="group font-display inline-flex shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="group font-display inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px]"
           >
             Lihat Insight
             <ArrowRight

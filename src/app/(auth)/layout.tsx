@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[var(--canvas)]">
-      <header className="sticky top-0 z-[90] flex h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-[90] flex min-h-14 shrink-0 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] pb-1.5 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] sm:px-6 lg:px-8">
         <Link
           href="/login"
           aria-label="DomTrack"
-          className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          className="flex min-h-[44px] items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
         >
           <DomTrackLogo size="sm" interactive />
         </Link>
@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <ThemeToggleButton />
       </header>
 
-      <main className="nb-auth-grid relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+      <main className="nb-auth-grid relative flex flex-1 items-center justify-center overflow-hidden pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-8 sm:px-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute right-8 top-10 hidden sm:block lg:right-14 lg:top-14"
