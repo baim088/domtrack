@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getCachedUser, getServerSupabase } from "@/lib/supabase/auth-cache";
 import { currentMonthISO, formatMonthLabel, getMonthRange, todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
@@ -10,6 +11,57 @@ import {
   type LevelInfo,
   type QuestClaimSummaryItem,
 } from "./constants";
+
+export interface TopbarGamificationBadge {
+  totalPoints: number;
+  level: number;
+  levelTitle: string;
+}
+
+/**
+ * Per-request deduplicated quest claims lookup.
+ * Shared across DashboardLayout (topbar pill), Insights, and Profile without duplicate DB roundtrips.
+ */
+export const getCachedQuestClaims = cache(
+  async (): Promise<{
+    claims: QuestClaimSummaryItem[];
+    totalPoints: number;
+    migrationMissing: boolean;
+  }> => {
+    const user = await getCachedUser();
+    if (!user) {
+      return { claims: [], totalPoints: 0, migrationMissing: false };
+    }
+
+    const supabase = await getServerSupabase();
+    const { data, error } = await supabase
+      .from("user_quest_claims")
+      .select("quest_key, month_key, quest_id, points, claimed_at")
+      .eq("user_id", user.id);
+
+    if (isMissingQuestTableError(error)) {
+      return { claims: [], totalPoints: 0, migrationMissing: true };
+    }
+
+    const claims = (data ?? []) as QuestClaimSummaryItem[];
+    let totalPoints = 0;
+    for (const c of claims) {
+      totalPoints += Number(c.points ?? 0);
+    }
+
+    return { claims, totalPoints, migrationMissing: false };
+  }
+);
+
+export async function getCachedTopbarGamification(): Promise<TopbarGamificationBadge> {
+  const { totalPoints } = await getCachedQuestClaims();
+  const levelInfo = computeLevelInfo(totalPoints);
+  return {
+    totalPoints: levelInfo.totalPoints,
+    level: levelInfo.level,
+    levelTitle: levelInfo.title,
+  };
+}
 
 export interface MonthlyQuestItem {
   id: QuestId;
@@ -183,7 +235,7 @@ export async function fetchQuestMonthExtras(monthInput?: string): Promise<QuestM
   const { start, end } = getMonthRange(month);
   const supabase = await getServerSupabase();
 
-  const [budgetsRes, depositsRes, claimsRes] = await Promise.all([
+  const [budgetsRes, depositsRes, claimsState] = await Promise.all([
     supabase
       .from("budgets")
       .select("category_id, amount")
@@ -194,16 +246,8 @@ export async function fetchQuestMonthExtras(monthInput?: string): Promise<QuestM
       .eq("type", "deposit")
       .gte("contribution_date", start)
       .lte("contribution_date", end),
-    supabase
-      .from("user_quest_claims")
-      .select("quest_key, month_key, quest_id, points, claimed_at")
-      .eq("user_id", user.id),
+    getCachedQuestClaims(),
   ]);
-
-  const migrationMissing = isMissingQuestTableError(claimsRes.error);
-  const claims: QuestClaimSummaryItem[] = migrationMissing
-    ? []
-    : ((claimsRes.data ?? []) as QuestClaimSummaryItem[]);
 
   return {
     budgets: (budgetsRes.data ?? []).map((b) => ({
@@ -211,8 +255,8 @@ export async function fetchQuestMonthExtras(monthInput?: string): Promise<QuestM
       amount: toNumber(b.amount),
     })),
     savingsDepositCount: depositsRes.error ? 0 : (depositsRes.count ?? 0),
-    claims,
-    migrationMissing,
+    claims: claimsState.claims,
+    migrationMissing: claimsState.migrationMissing,
   };
 }
 
@@ -303,34 +347,10 @@ export function buildMonthlyQuestsData(
 }
 
 export async function getProfileGamificationData(): Promise<ProfileGamificationData> {
-  const user = await getCachedUser();
-  if (!user) {
-    const badges = computeAchievementBadges([], 0);
-    return {
-      levelInfo: computeLevelInfo(0),
-      totalClaimedQuests: 0,
-      activeMonthsCount: 0,
-      badges,
-      unlockedBadgesCount: 0,
-      migrationMissing: false,
-    };
-  }
+  const { claims, totalPoints, migrationMissing } = await getCachedQuestClaims();
 
-  const supabase = await getServerSupabase();
-  const { data, error } = await supabase
-    .from("user_quest_claims")
-    .select("quest_key, month_key, quest_id, points, claimed_at")
-    .eq("user_id", user.id);
-
-  const migrationMissing = isMissingQuestTableError(error);
-  const claims: QuestClaimSummaryItem[] = migrationMissing
-    ? []
-    : ((data ?? []) as QuestClaimSummaryItem[]);
-
-  let totalPoints = 0;
   const distinctMonths = new Set<string>();
   for (const c of claims) {
-    totalPoints += Number(c.points ?? 0);
     distinctMonths.add(c.month_key);
   }
 

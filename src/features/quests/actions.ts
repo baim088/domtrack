@@ -70,6 +70,7 @@ export async function claimQuestAction(
     };
   }
 
+  revalidatePath("/", "layout");
   revalidatePath("/insights");
   revalidatePath("/profile");
   return {

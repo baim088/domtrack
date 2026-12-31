@@ -34,6 +34,14 @@
   --warning: #f3d27a;
   --warning-soft: #fcf3d9;
 
+  /* Gamification reward Warm Gold tokens (WCAG AA paired with #171717 / light surfaces) */
+  --reward: #f5d26b;
+  --reward-hover: #ecc145;
+  --reward-soft: #fdf5d7;
+  --reward-ink: #171717;
+  --reward-border: #c98a12;
+  --reward-text: #8a5a00;
+
   /* Notification urgency accent borders (Opsi 1: Calm Bertingkat) */
   --alert-critical-border: #e05a47;
   --alert-warning-border: #d99b26;
@@ -93,6 +101,13 @@ html[data-theme="dark"] {
 
   --warning: #f3d27a;
   --warning-soft: #383016;
+
+  --reward: #f5d26b;
+  --reward-hover: #ecc145;
+  --reward-soft: #3a3014;
+  --reward-ink: #171717;
+  --reward-border: #f5d26b;
+  --reward-text: #f7d97e;
 
   --alert-critical-border: #f2746b;
   --alert-warning-border: #f3c65f;
