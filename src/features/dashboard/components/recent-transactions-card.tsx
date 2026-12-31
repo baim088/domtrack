@@ -22,21 +22,21 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
 
   return (
     <Card>
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
-        <div>
-          <CardTitle>Transaksi Terbaru</CardTitle>
-          <CardDescription>Aktivitas pemasukan dan pengeluaran pada {monthLabel}</CardDescription>
+      <CardHeader>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="min-w-0">Transaksi Terbaru</CardTitle>
+          <Link
+            href={`/transactions?month=${month}`}
+            className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
+          >
+            Semua Transaksi
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
         </div>
-        <Link
-          href={`/transactions?month=${month}`}
-          className="group font-display inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px]"
-        >
-          Semua Transaksi
-          <ArrowRight
-            className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </Link>
+        <CardDescription>Aktivitas pemasukan dan pengeluaran pada {monthLabel}</CardDescription>
       </CardHeader>
 
       <CardContent className={transactions.length > 0 ? "p-0" : undefined}>

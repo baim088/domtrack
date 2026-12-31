@@ -60,25 +60,25 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
       className="grid gap-6 lg:grid-cols-2"
     >
       <Card elevation="flat" className="flex min-w-0 flex-col">
-        <CardHeader className="flex-row items-start justify-between gap-2">
-          <div className="min-w-0">
-            <CardTitle>Target Tabungan</CardTitle>
-            <CardDescription>
-              {savingsSummary.goals.length > 0
-                ? `Terkumpul ${formatIDR(savingsSummary.totalSaved)} dari ${formatIDR(savingsSummary.totalTarget)}`
-                : "Rencanakan dan pantau progres dana tabungan"}
-            </CardDescription>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="min-w-0">Target Tabungan</CardTitle>
+            <Link
+              href="/savings"
+              className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
+            >
+              Lihat Target
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
-          <Link
-            href="/savings"
-            className="group font-display inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px]"
-          >
-            Lihat Target
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
+          <CardDescription>
+            {savingsSummary.goals.length > 0
+              ? `Terkumpul ${formatIDR(savingsSummary.totalSaved)} dari ${formatIDR(savingsSummary.totalTarget)}`
+              : "Rencanakan dan pantau progres dana tabungan"}
+          </CardDescription>
         </CardHeader>
 
         <CardContent className="flex-1">
@@ -141,21 +141,21 @@ export function SecondaryInfoSection({ savingsSummary, insights }: SecondaryInfo
       </Card>
 
       <Card elevation="flat" className="flex min-w-0 flex-col">
-        <CardHeader className="flex-row items-start justify-between gap-2">
-          <div className="min-w-0">
-            <CardTitle>Insight Finansial</CardTitle>
-            <CardDescription>Sorotan otomatis dari aktivitas keuangan kamu</CardDescription>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="min-w-0">Insight Finansial</CardTitle>
+            <Link
+              href="/insights"
+              className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
+            >
+              Lihat Insight
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
-          <Link
-            href="/insights"
-            className="group font-display inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px]"
-          >
-            Lihat Insight
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
+          <CardDescription>Sorotan otomatis dari aktivitas keuangan kamu</CardDescription>
         </CardHeader>
 
         <CardContent className="flex-1">
