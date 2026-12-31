@@ -75,25 +75,21 @@ type SettingsTab = "preferences" | "backup" | "security";
 const THEME_OPTIONS: Array<{
   value: ThemePreference;
   label: string;
-  desc: string;
   icon: typeof Sun;
 }> = [
   {
     value: "light",
     label: "Terang",
-    desc: "Canvas krem hangat dengan kontras tajam.",
     icon: Sun,
   },
   {
     value: "dark",
     label: "Gelap",
-    desc: "Nyaman di mata saat dipakai malam hari.",
     icon: Moon,
   },
   {
     value: "system",
-    label: "Ikuti Perangkat",
-    desc: "Otomatis menyesuaikan pengaturan OS kamu.",
+    label: "Sistem",
     icon: Monitor,
   },
 ];
@@ -332,7 +328,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                 terlihat saat dipilih.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3 md:grid-cols-3">
+            <CardContent className="grid grid-cols-3 gap-2 sm:gap-3">
               {THEME_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
                 const selected = themePref === opt.value;
@@ -342,26 +338,23 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => handleSelectTheme(opt.value)}
-                    className={`flex flex-col items-start gap-2 border-2 border-[var(--border-ink)] p-4 text-left transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                    className={`flex min-h-[44px] flex-col items-center justify-center gap-1.5 border-2 border-[var(--border-ink)] px-2 py-2.5 text-center transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:flex-row sm:justify-between sm:gap-2.5 sm:px-4 sm:py-3 sm:text-left ${
                       selected
-                        ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[4px_4px_0_var(--shadow-ink)]"
+                        ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)] sm:shadow-[4px_4px_0_var(--shadow-ink)]"
                         : "bg-[var(--canvas)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
                     }`}
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                      {selected ? (
-                        <span className="font-mono text-[10px] font-bold uppercase">Aktif</span>
-                      ) : null}
-                    </div>
-                    <p className="font-display text-sm font-bold">{opt.label}</p>
-                    <p
-                      className={`text-xs ${
-                        selected ? "text-[var(--primary-ink)]/80" : "text-[var(--ink-muted)]"
-                      }`}
-                    >
-                      {opt.desc}
-                    </p>
+                    <span className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true" />
+                      <span className="font-display text-xs font-bold leading-tight sm:text-sm">
+                        {opt.label}
+                      </span>
+                    </span>
+                    {selected ? (
+                      <span className="hidden shrink-0 font-mono text-[10px] font-bold uppercase sm:inline">
+                        Aktif
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
