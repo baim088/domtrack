@@ -146,14 +146,11 @@ export function BudgetOverviewCard({ month, budgetSummary }: BudgetOverviewCardP
                       </div>
 
                       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-0.5 text-xs sm:flex sm:shrink-0 sm:items-center sm:gap-3">
-                        <span className="font-money min-w-0 font-semibold text-[var(--ink-muted)] sm:order-1">
+                        <span className="font-money col-span-2 font-semibold text-[var(--ink-muted)] sm:order-1">
                           {formatIDR(budget.spent_amount)} / {formatIDR(budget.amount)}
                         </span>
-                        <span className="font-mono text-right font-bold text-[var(--ink)] sm:order-3 sm:min-w-[3.25rem]">
-                          {Math.round(budget.percentage)}%
-                        </span>
                         <span
-                          className={`font-money col-span-2 font-extrabold sm:order-2 ${
+                          className={`font-money min-w-0 font-extrabold sm:order-2 ${
                             budget.remaining_amount < 0
                               ? "text-[var(--expense-text)]"
                               : "text-[var(--income-text)]"
@@ -162,6 +159,9 @@ export function BudgetOverviewCard({ month, budgetSummary }: BudgetOverviewCardP
                           {budget.remaining_amount < 0
                             ? `Lebih ${formatIDR(Math.abs(budget.remaining_amount))}`
                             : `Sisa ${formatIDR(budget.remaining_amount)}`}
+                        </span>
+                        <span className="font-mono text-right font-bold text-[var(--ink)] sm:order-3 sm:min-w-[3.25rem]">
+                          {Math.round(budget.percentage)}%
                         </span>
                       </div>
                     </div>
