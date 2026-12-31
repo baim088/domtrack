@@ -116,9 +116,9 @@ html[data-theme="dark"] .divide-black > :not(:last-child) {
 }
 
 @theme inline {
-  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: var(--font-space-grotesk), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-public-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
@@ -290,17 +290,15 @@ h3,
 
 @keyframes nb-enter {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 .nb-enter {
-  animation: nb-enter 280ms ease-out both;
+  animation: nb-enter 160ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

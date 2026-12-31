@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedProfile,
+  getCachedUser,
+  resolveDisplayName,
+} from "@/lib/supabase/auth-cache";
 import { ProfileManager } from "@/features/profile/components/profile-manager";
 
 export const metadata: Metadata = {
@@ -8,26 +12,14 @@ export const metadata: Metadata = {
 };
 
 export default async function ProfilePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCachedUser();
 
   if (!user) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, currency, created_at")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const fullName =
-    profile?.full_name ||
-    (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null) ||
-    user.email?.split("@")[0] ||
-    "Pengguna";
+  const profile = await getCachedProfile();
+  const fullName = resolveDisplayName(user, profile);
 
   return (
     <ProfileManager

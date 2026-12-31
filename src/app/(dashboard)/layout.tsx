@@ -1,8 +1,12 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedPreferences,
+  getCachedProfile,
+  getCachedUser,
+  resolveDisplayName,
+} from "@/lib/supabase/auth-cache";
 import { isSupabaseConfigured } from "@/lib/utils";
 import { getNotificationBellData } from "@/features/notifications/queries";
-import { getUserPreferences } from "@/features/settings/queries";
 import { AppShell } from "@/components/layout/app-shell";
 import { SetupBanner } from "@/components/layout/setup-banner";
 import { DateFormatProvider } from "@/components/preferences/date-format-provider";
@@ -17,26 +21,19 @@ export default async function DashboardLayout({
     return <SetupBanner />;
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCachedUser();
 
   if (!user) {
     redirect("/login");
   }
 
-  const [{ data: profile }, notificationBell, prefState] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+  const [profile, notificationBell, prefState] = await Promise.all([
+    getCachedProfile(),
     getNotificationBellData(5),
-    getUserPreferences(),
+    getCachedPreferences(),
   ]);
 
-  const userName =
-    profile?.full_name ||
-    (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null) ||
-    user.email?.split("@")[0] ||
-    "Pengguna";
+  const userName = resolveDisplayName(user, profile);
 
   return (
     <DateFormatProvider initialFormat={prefState.preferences.date_format}>
