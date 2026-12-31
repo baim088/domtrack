@@ -22,7 +22,7 @@ export interface TopbarGamificationBadge {
  * Per-request deduplicated quest claims lookup.
  * Shared across DashboardLayout (topbar pill), Insights, and Profile without duplicate DB roundtrips.
  */
-export const getCachedQuestClaims = cache(
+const getCachedQuestClaims = cache(
   async (): Promise<{
     claims: QuestClaimSummaryItem[];
     totalPoints: number;
@@ -63,7 +63,7 @@ export async function getCachedTopbarGamification(): Promise<TopbarGamificationB
   };
 }
 
-export interface MonthlyQuestItem {
+interface MonthlyQuestItem {
   id: QuestId;
   questKey: string;
   title: string;

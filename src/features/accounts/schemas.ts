@@ -20,5 +20,3 @@ export const accountSchema = z.object({
     .regex(/^#[0-9A-Fa-f]{6}$/, "Warna penanda belum sesuai.")
     .default("#C1E8FF"),
 });
-
-export type AccountInput = z.infer<typeof accountSchema>;

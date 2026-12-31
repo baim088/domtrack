@@ -4,7 +4,7 @@ import type { CashflowPoint, CategoryBreakdownItem } from "@/components/charts/f
 
 export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
-export interface ReportTransactionItem {
+interface ReportTransactionItem {
   id: string;
   transaction_date: string;
   title: string;

@@ -78,14 +78,14 @@ export function isValidQuestId(value: string): value is QuestId {
   return value in QUEST_DEFINITION_MAP;
 }
 
-export interface LevelTier {
+interface LevelTier {
   level: number;
   title: string;
   description: string;
   minPoints: number;
 }
 
-export const LEVEL_TIERS: readonly LevelTier[] = [
+const LEVEL_TIERS: readonly LevelTier[] = [
   {
     level: 1,
     title: "Perintis",

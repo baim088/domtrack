@@ -26,5 +26,3 @@ export const recurringSchema = z
     message: "Tanggal berakhir tidak boleh lebih awal dari tanggal mulai.",
     path: ["end_date"],
   });
-
-export type RecurringInput = z.infer<typeof recurringSchema>;

@@ -14,5 +14,3 @@ export const budgetSchema = z.object({
     .max(100, "Ambang peringatan maksimal 100%.")
     .default(80),
 });
-
-export type BudgetInput = z.infer<typeof budgetSchema>;

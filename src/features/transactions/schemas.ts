@@ -26,5 +26,3 @@ export const transactionSchema = z.object({
   transaction_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal transaksi belum dipilih."),
   note: z.string().trim().max(500, "Catatan maksimal 500 karakter.").optional().nullable(),
 });
-
-export type TransactionInput = z.infer<typeof transactionSchema>;

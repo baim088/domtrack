@@ -8,7 +8,7 @@ import {
 } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 
-export interface CategoryInsightMover {
+interface CategoryInsightMover {
   id: string;
   name: string;
   icon: string;
@@ -30,7 +30,7 @@ export interface InsightHighlight {
   actionHref?: string;
 }
 
-export interface TransactionHabits {
+interface TransactionHabits {
   busiestWeekday: {
     dayName: string;
     count: number;

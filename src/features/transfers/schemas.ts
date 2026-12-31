@@ -15,5 +15,3 @@ export const transferSchema = z
     message: "Dompet asal dan dompet tujuan tidak boleh sama.",
     path: ["to_account_id"],
   });
-
-export type TransferInput = z.infer<typeof transferSchema>;

@@ -21,7 +21,7 @@ export interface CalendarEvent {
   href?: string;
 }
 
-export interface CalendarDaySummary {
+interface CalendarDaySummary {
   date: string;
   income: number;
   expense: number;

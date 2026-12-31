@@ -6,7 +6,7 @@ import type { TransactionWithRelations } from "@/types/database.types";
 const TX_COLUMNS =
   "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)";
 
-export const TRANSACTIONS_PAGE_SIZE = 25;
+const TRANSACTIONS_PAGE_SIZE = 25;
 
 export interface TransactionFilters {
   search?: string;

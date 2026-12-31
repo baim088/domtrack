@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import type { AccountType } from "@/types/database.types";
 
-export const ICON_MAP: Record<string, LucideIcon> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   wallet: Wallet,
   banknote: Banknote,
   "building-2": Building2,
@@ -54,7 +54,7 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   tag: Tag,
 };
 
-export const ICON_LABELS: Record<string, string> = {
+const ICON_LABELS: Record<string, string> = {
   wallet: "Dompet",
   banknote: "Uang Tunai",
   "building-2": "Rekening Bank",

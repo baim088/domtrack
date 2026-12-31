@@ -19,7 +19,7 @@ export interface UserPreferencesView {
   gamification_enabled: boolean;
 }
 
-export interface BackupCounts {
+interface BackupCounts {
   accounts: number;
   categories: number;
   transactions: number;
@@ -40,7 +40,7 @@ export interface SettingsPageData {
   migrationMissing: boolean;
 }
 
-export const DEFAULT_PREFERENCES: UserPreferencesView = DEFAULT_CACHED_PREFERENCES;
+const DEFAULT_PREFERENCES: UserPreferencesView = DEFAULT_CACHED_PREFERENCES;
 
 export async function getUserPreferences(): Promise<{
   preferences: UserPreferencesView;

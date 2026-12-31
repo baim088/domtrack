@@ -16,5 +16,3 @@ export const categorySchema = z.object({
     .regex(/^#[0-9A-Fa-f]{6}$/, "Warna kategori belum sesuai.")
     .default("#F5A6A6"),
 });
-
-export type CategoryInput = z.infer<typeof categorySchema>;
