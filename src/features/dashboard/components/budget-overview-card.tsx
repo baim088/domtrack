@@ -110,9 +110,9 @@ export function BudgetOverviewCard({ month, budgetSummary }: BudgetOverviewCardP
 
                 return (
                   <div key={budget.id} className="space-y-2">
-                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                      <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex min-w-0 items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
                           <span
                             aria-hidden="true"
                             className="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
@@ -145,24 +145,26 @@ export function BudgetOverviewCard({ month, budgetSummary }: BudgetOverviewCardP
                         )}
                       </div>
 
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-0.5 text-xs sm:flex sm:shrink-0 sm:items-center sm:gap-3">
-                        <span className="font-money col-span-2 font-semibold text-[var(--ink-muted)] sm:order-1">
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-0.5 text-xs sm:flex sm:items-center sm:justify-between sm:gap-3">
+                        <span className="font-money col-span-2 font-semibold text-[var(--ink-muted)]">
                           {formatIDR(budget.spent_amount)} / {formatIDR(budget.amount)}
                         </span>
-                        <span
-                          className={`font-money min-w-0 font-extrabold sm:order-2 ${
-                            budget.remaining_amount < 0
-                              ? "text-[var(--expense-text)]"
-                              : "text-[var(--income-text)]"
-                          }`}
-                        >
-                          {budget.remaining_amount < 0
-                            ? `Lebih ${formatIDR(Math.abs(budget.remaining_amount))}`
-                            : `Sisa ${formatIDR(budget.remaining_amount)}`}
-                        </span>
-                        <span className="font-mono text-right font-bold text-[var(--ink)] sm:order-3 sm:min-w-[3.25rem]">
-                          {Math.round(budget.percentage)}%
-                        </span>
+                        <div className="contents sm:flex sm:shrink-0 sm:items-center sm:gap-3">
+                          <span
+                            className={`font-money min-w-0 font-extrabold ${
+                              budget.remaining_amount < 0
+                                ? "text-[var(--expense-text)]"
+                                : "text-[var(--income-text)]"
+                            }`}
+                          >
+                            {budget.remaining_amount < 0
+                              ? `Lebih ${formatIDR(Math.abs(budget.remaining_amount))}`
+                              : `Sisa ${formatIDR(budget.remaining_amount)}`}
+                          </span>
+                          <span className="font-mono text-right font-bold text-[var(--ink)] sm:min-w-[3.25rem]">
+                            {Math.round(budget.percentage)}%
+                          </span>
+                        </div>
                       </div>
                     </div>
 

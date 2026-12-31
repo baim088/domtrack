@@ -99,7 +99,7 @@ export function IncomeExpenseBarChart({
 
   return (
     <div className="w-full" style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
           <XAxis
@@ -127,6 +127,7 @@ export function IncomeExpenseBarChart({
             stroke="#171717"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
+            isAnimationActive={false}
           />
           <Bar
             dataKey="expense"
@@ -135,6 +136,7 @@ export function IncomeExpenseBarChart({
             stroke="#171717"
             strokeWidth={2}
             radius={[0, 0, 0, 0]}
+            isAnimationActive={false}
           />
         </BarChart>
       </ResponsiveContainer>
@@ -168,7 +170,7 @@ export function ExpenseCategoryChart({
   return (
     <div className={compact ? "space-y-3" : "space-y-4"}>
       <div className={compact ? "h-[168px] w-full" : "h-[210px] w-full"}>
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <PieChart>
             <Pie
               data={items}
@@ -180,6 +182,7 @@ export function ExpenseCategoryChart({
               outerRadius={compact ? 70 : 82}
               stroke="var(--border-ink)"
               strokeWidth={2}
+              isAnimationActive={false}
             >
               {items.map((item) => (
                 <Cell key={item.id} fill={item.color} />

@@ -378,7 +378,13 @@ export function TransactionsManager({
                 <Label htmlFor="filter-type">Jenis</Label>
                 <Select value={typeFilter} onValueChange={handleTypeFilterChange}>
                   <SelectTrigger id="filter-type">
-                    <SelectValue placeholder="Semua Jenis" />
+                    <SelectValue placeholder="Semua Jenis">
+                      {typeFilter === "all"
+                        ? "Semua Jenis"
+                        : typeFilter === "expense"
+                          ? "Pengeluaran"
+                          : "Pemasukan"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Jenis</SelectItem>
@@ -392,7 +398,11 @@ export function TransactionsManager({
                 <Label htmlFor="filter-account">Dompet</Label>
                 <Select value={accountFilter} onValueChange={handleAccountFilterChange}>
                   <SelectTrigger id="filter-account">
-                    <SelectValue placeholder="Semua Dompet" />
+                    <SelectValue placeholder="Semua Dompet">
+                      {accountFilter === "all"
+                        ? "Semua Dompet"
+                        : (accounts.find((a) => a.id === accountFilter)?.name ?? "Semua Dompet")}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Dompet</SelectItem>
@@ -416,7 +426,12 @@ export function TransactionsManager({
                 <Label htmlFor="filter-category">Kategori</Label>
                 <Select value={categoryFilter} onValueChange={handleCategoryFilterChange}>
                   <SelectTrigger id="filter-category">
-                    <SelectValue placeholder="Semua Kategori" />
+                    <SelectValue placeholder="Semua Kategori">
+                      {categoryFilter === "all"
+                        ? "Semua Kategori"
+                        : (categories.find((c) => c.id === categoryFilter)?.name ??
+                          "Semua Kategori")}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Kategori</SelectItem>
