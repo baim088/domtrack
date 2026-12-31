@@ -10,6 +10,7 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  CircleHelp,
   Coins,
   HandCoins,
   Heart,
@@ -43,44 +44,47 @@ interface NavItem {
 }
 
 interface NavGroup {
-  title: string;
+  id: string;
+  title?: string;
   items: readonly NavItem[];
 }
 
 const NAV_GROUPS: readonly NavGroup[] = [
   {
-    title: "Ringkasan",
-    items: [
-      { href: "/", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/insights", label: "Insight", icon: Lightbulb },
-      { href: "/calendar", label: "Kalender", icon: CalendarDays },
-      { href: "/reports", label: "Laporan", icon: BarChart3 },
-    ],
+    id: "home",
+    items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }],
   },
   {
-    title: "Aktivitas",
+    id: "finance",
+    title: "Keuangan",
     items: [
       { href: "/transactions", label: "Transaksi", icon: ReceiptText },
-      { href: "/recurring", label: "Rutin", icon: Repeat },
       { href: "/transfers", label: "Transfer", icon: ArrowLeftRight },
+      { href: "/recurring", label: "Rutin", icon: Repeat },
+      { href: "/accounts", label: "Dompet", icon: Wallet },
+      { href: "/categories", label: "Kategori", icon: Tags },
+      { href: "/budgets", label: "Anggaran", icon: PieChart },
+      { href: "/savings", label: "Tabungan", icon: PiggyBank },
+      { href: "/wishlist", label: "Wishlist", icon: Heart },
       { href: "/debts", label: "Utang", icon: HandCoins },
     ],
   },
   {
-    title: "Perencanaan",
+    id: "analytics",
+    title: "Analisis",
     items: [
-      { href: "/budgets", label: "Anggaran", icon: PieChart },
-      { href: "/savings", label: "Tabungan", icon: PiggyBank },
-      { href: "/wishlist", label: "Wishlist", icon: Heart },
+      { href: "/calendar", label: "Kalender", icon: CalendarDays },
+      { href: "/insights", label: "Insight", icon: Lightbulb },
+      { href: "/reports", label: "Laporan", icon: BarChart3 },
     ],
   },
   {
-    title: "Kelola",
+    id: "other",
+    title: "Lainnya",
     items: [
-      { href: "/accounts", label: "Dompet", icon: Wallet },
-      { href: "/categories", label: "Kategori", icon: Tags },
       { href: "/notifications", label: "Notifikasi", icon: Bell },
       { href: "/settings", label: "Pengaturan", icon: Settings },
+      { href: "/help", label: "Bantuan", icon: CircleHelp },
     ],
   },
 ];
@@ -176,13 +180,18 @@ export function AppShell({
 
         <nav
           aria-label="Navigasi utama"
-          className="flex-1 space-y-3.5 overflow-y-auto p-3"
+          className="flex-1 space-y-3 overflow-y-auto p-3"
         >
-          {NAV_GROUPS.map((group) => (
-            <div key={group.title}>
-              <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
-                {group.title}
-              </p>
+          {NAV_GROUPS.map((group, idx) => (
+            <div
+              key={group.id}
+              className={idx > 0 ? "border-t border-[var(--border-ink)]/15 pt-3" : undefined}
+            >
+              {group.title ? (
+                <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
+                  {group.title}
+                </p>
+              ) : null}
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
@@ -323,13 +332,18 @@ export function AppShell({
               </div>
               <nav
                 aria-label="Navigasi mobile"
-                className="flex-1 space-y-4 overflow-y-auto p-3.5"
+                className="flex-1 space-y-3.5 overflow-y-auto p-3.5"
               >
-                {NAV_GROUPS.map((group) => (
-                  <div key={group.title}>
-                    <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
-                      {group.title}
-                    </p>
+                {NAV_GROUPS.map((group, idx) => (
+                  <div
+                    key={group.id}
+                    className={idx > 0 ? "border-t border-[var(--border-ink)]/15 pt-3.5" : undefined}
+                  >
+                    {group.title ? (
+                      <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
+                        {group.title}
+                      </p>
+                    ) : null}
                     <div className="space-y-1">
                       {group.items.map((item) => {
                         const Icon = item.icon;
