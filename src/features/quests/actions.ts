@@ -5,13 +5,32 @@ import { createClient } from "@/lib/supabase/server";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import type { QuestId } from "@/types/database.types";
-import { isValidQuestId, QUEST_DEFINITION_MAP } from "./constants";
+import { computeLevelInfo, isValidQuestId, QUEST_DEFINITION_MAP } from "./constants";
 import { computeQuestMetricsForMonth } from "./queries";
+
+export interface QuestClaimReward {
+  questTitle: string;
+  pointsEarned: number;
+  previousTotalPoints: number;
+  newTotalPoints: number;
+  previousLevel: number;
+  newLevel: number;
+  newLevelTitle: string;
+  leveledUp: boolean;
+  nextLevelMin: number | null;
+  nextLevelTitle: string | null;
+  pointsToNext: number;
+  progressPercent: number;
+}
+
+export interface ClaimQuestResult extends ActionResult {
+  reward?: QuestClaimReward;
+}
 
 export async function claimQuestAction(
   month: string,
   questId: string
-): Promise<ActionResult> {
+): Promise<ClaimQuestResult> {
   if (!/^\d{4}-\d{2}$/.test(month)) {
     return { error: "Periode bulan belum valid." };
   }
@@ -27,8 +46,12 @@ export async function claimQuestAction(
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
-  // Server-side verification: recompute eligibility from real database records
-  const metrics = await computeQuestMetricsForMonth(month);
+  // Server-side verification: recompute eligibility and current total points from real DB records
+  const [metrics, existingClaimsRes] = await Promise.all([
+    computeQuestMetricsForMonth(month),
+    supabase.from("user_quest_claims").select("points").eq("user_id", user.id),
+  ]);
+
   const def = QUEST_DEFINITION_MAP[questId];
 
   const progressMap: Record<QuestId, number> = {
@@ -44,6 +67,12 @@ export async function claimQuestAction(
       error: "Misi ini belum selesai di periode tersebut. Lengkapi targetnya dulu, ya!",
     };
   }
+
+  const previousTotalPoints = (existingClaimsRes.data ?? []).reduce(
+    (sum, row) => sum + Number(row.points ?? 0),
+    0
+  );
+  const previousLevelInfo = computeLevelInfo(previousTotalPoints);
 
   const questKey = `${month}:${questId}`;
   const { error } = await supabase.from("user_quest_claims").insert({
@@ -70,10 +99,28 @@ export async function claimQuestAction(
     };
   }
 
+  const newTotalPoints = previousTotalPoints + def.points;
+  const newLevelInfo = computeLevelInfo(newTotalPoints);
+
   revalidatePath("/", "layout");
   revalidatePath("/insights");
   revalidatePath("/profile");
+
   return {
     success: `Mantap! +${def.points} poin dari misi "${def.title}" berhasil masuk ke profilmu.`,
+    reward: {
+      questTitle: def.title,
+      pointsEarned: def.points,
+      previousTotalPoints,
+      newTotalPoints,
+      previousLevel: previousLevelInfo.level,
+      newLevel: newLevelInfo.level,
+      newLevelTitle: newLevelInfo.title,
+      leveledUp: newLevelInfo.level > previousLevelInfo.level,
+      nextLevelMin: newLevelInfo.nextLevelMin,
+      nextLevelTitle: newLevelInfo.nextLevelTitle,
+      pointsToNext: newLevelInfo.pointsToNext,
+      progressPercent: newLevelInfo.progressPercent,
+    },
   };
 }
