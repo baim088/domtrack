@@ -103,7 +103,7 @@ export function InsightsView({
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
-          <div>
+          <div className="min-w-0 max-w-full">
             <Label htmlFor="insights-month" className="mb-1">
               Periode
             </Label>

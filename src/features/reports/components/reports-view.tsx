@@ -182,7 +182,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
 
-            <div>
+            <div className="min-w-0 max-w-full">
               <Label htmlFor="report-date" className="mb-1">
                 Tanggal Acuan
               </Label>
@@ -191,7 +191,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 type="date"
                 value={report.anchorDate}
                 onChange={(e) => e.target.value && navigate(report.period, e.target.value)}
-                className="w-48"
+                className="w-44 sm:w-48"
               />
             </div>
 

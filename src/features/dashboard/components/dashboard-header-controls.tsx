@@ -34,7 +34,7 @@ export function DashboardMonthPicker({ month }: { month: string }) {
   };
 
   return (
-    <div>
+    <div className="min-w-0 max-w-full">
       <Label htmlFor="dash-month" className="mb-1">
         Periode
       </Label>
@@ -43,7 +43,7 @@ export function DashboardMonthPicker({ month }: { month: string }) {
         type="month"
         value={month}
         onChange={(e) => handleMonthChange(e.target.value)}
-        className="w-48"
+        className="w-44 sm:w-48"
       />
     </div>
   );

@@ -248,6 +248,43 @@ body {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
+/* Cross-browser (Chrome, Safari iOS/macOS, Edge) form & date/month input normalization */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+
+input[type="date"],
+input[type="month"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  background-clip: padding-box;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-height: 1.5em;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="month"]::-webkit-datetime-edit {
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="month"]::-webkit-calendar-picker-indicator {
   display: none;

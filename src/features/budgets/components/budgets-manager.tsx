@@ -144,7 +144,7 @@ export function BudgetsManager({
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
-          <div>
+          <div className="min-w-0 max-w-full">
             <Label htmlFor="budget-month" className="mb-1">
               Periode
             </Label>
@@ -153,7 +153,7 @@ export function BudgetsManager({
               type="month"
               value={summary.month}
               onChange={(e) => e.target.value && router.push(`/budgets?month=${e.target.value}`)}
-              className="w-48"
+              className="w-44 sm:w-48"
             />
           </div>
           {summary.budgets.length > 0 && remainingUnbudgetedCount > 0 ? (

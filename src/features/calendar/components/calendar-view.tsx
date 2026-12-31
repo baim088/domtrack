@@ -145,7 +145,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <div>
+            <div className="min-w-0 max-w-full">
               <Label htmlFor="cal-month" className="mb-1">
                 Periode
               </Label>
@@ -154,7 +154,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                 type="month"
                 value={data.month}
                 onChange={(e) => navigateMonth(e.target.value)}
-                className="w-48"
+                className="w-44 sm:w-48"
               />
             </div>
             <Button
