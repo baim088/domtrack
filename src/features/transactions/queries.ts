@@ -143,10 +143,3 @@ export async function getTransactionsPage(
     totalExpense,
   };
 }
-
-export async function getTransactions(
-  filters: TransactionFilters = {}
-): Promise<TransactionWithRelations[]> {
-  const result = await getTransactionsPage({ ...filters, page: 1, pageSize: 100 });
-  return result.items;
-}

@@ -81,8 +81,6 @@ export const ICON_LABELS: Record<string, string> = {
   tag: "Lainnya",
 };
 
-export const ICON_OPTIONS = Object.keys(ICON_MAP);
-
 export const ACCOUNT_TYPE_ICONS: Record<AccountType, string> = {
   cash: "banknote",
   bank: "building-2",
