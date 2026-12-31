@@ -6,6 +6,8 @@ import { InsightsView } from "@/features/insights/components/insights-view";
 import { buildMonthlyQuestsData, fetchQuestMonthExtras } from "@/features/quests/queries";
 import { PageSkeleton } from "@/components/ui/skeleton";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Insight Finansial",
 };

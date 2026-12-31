@@ -10,6 +10,8 @@ import { ProfileManager } from "@/features/profile/components/profile-manager";
 import { getProfileGamificationData } from "@/features/quests/queries";
 import { ProfileGamificationCard } from "@/features/quests/components/profile-gamification-card";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Profil Pengguna",
 };
