@@ -19,6 +19,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { FinancialInsightsData, InsightHighlight } from "@/features/insights/queries";
+import type { MonthlyQuestsData } from "@/features/quests/queries";
+import { MonthlyQuestsCard } from "@/features/quests/components/monthly-quests-card";
 import { formatIDR } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
@@ -67,7 +69,13 @@ function getToneMeta(tone: InsightHighlight["tone"]) {
   }
 }
 
-export function InsightsView({ data }: { data: FinancialInsightsData }) {
+export function InsightsView({
+  data,
+  quests,
+}: {
+  data: FinancialInsightsData;
+  quests?: MonthlyQuestsData | null;
+}) {
   const router = useRouter();
   const { formatDate } = useDateFormat();
 
@@ -452,6 +460,8 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
           </div>
         </>
       )}
+
+      {quests ? <MonthlyQuestsCard data={quests} /> : null}
     </div>
   );
 }
