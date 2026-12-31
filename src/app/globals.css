@@ -34,6 +34,11 @@
   --warning: #f3d27a;
   --warning-soft: #fcf3d9;
 
+  /* Notification urgency accent borders (Opsi 1: Calm Bertingkat) */
+  --alert-critical-border: #e05a47;
+  --alert-warning-border: #d99b26;
+  --alert-positive-border: #2e8b57;
+
   /* Muted deep text tokens for legibility on white/cream surfaces (>= 5.7:1 WCAG AA) */
   --income-text: #1f6e4e;
   --expense-text: #b53d2a;
@@ -88,6 +93,10 @@ html[data-theme="dark"] {
 
   --warning: #f3d27a;
   --warning-soft: #383016;
+
+  --alert-critical-border: #f2746b;
+  --alert-warning-border: #f3c65f;
+  --alert-positive-border: #6bd197;
 
   --income-text: #b8e6c1;
   --expense-text: #f5a6a6;

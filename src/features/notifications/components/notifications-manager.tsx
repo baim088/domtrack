@@ -40,24 +40,78 @@ type NotificationFilter = "all" | "unread" | "budget" | "schedule" | "savings";
 function getKindMeta(kind: NotificationKind) {
   switch (kind) {
     case "budget_exceeded":
-      return { label: "Anggaran", variant: "expense" as const, icon: AlertTriangle };
+      return {
+        label: "Anggaran",
+        variant: "expense" as const,
+        icon: AlertTriangle,
+        iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+      };
     case "budget_warning":
-      return { label: "Anggaran", variant: "warning" as const, icon: PieChart };
+      return {
+        label: "Anggaran",
+        variant: "warning" as const,
+        icon: PieChart,
+        iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+      };
     case "overspend_deficit":
-      return { label: "Over-Konsumtif", variant: "expense" as const, icon: Flame };
+      return {
+        label: "Over-Konsumtif",
+        variant: "expense" as const,
+        icon: Flame,
+        iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+      };
     case "overspend_spike":
-      return { label: "Lonjakan Belanja", variant: "warning" as const, icon: TrendingUp };
+      return {
+        label: "Lonjakan Belanja",
+        variant: "warning" as const,
+        icon: TrendingUp,
+        iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+      };
     case "recurring_due":
-      return { label: "Rutin", variant: "info" as const, icon: Repeat };
+      return {
+        label: "Rutin",
+        variant: "info" as const,
+        icon: Repeat,
+        iconBox: "bg-[var(--primary-soft)] text-[var(--ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--primary)] bg-[var(--surface)]",
+      };
     case "debt_overdue":
-      return { label: "Jatuh Tempo", variant: "expense" as const, icon: HandCoins };
+      return {
+        label: "Jatuh Tempo",
+        variant: "expense" as const,
+        icon: HandCoins,
+        iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+      };
     case "debt_due":
-      return { label: "Jatuh Tempo", variant: "warning" as const, icon: HandCoins };
+      return {
+        label: "Jatuh Tempo",
+        variant: "warning" as const,
+        icon: HandCoins,
+        iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+      };
     case "saving_goal_completed":
-      return { label: "Tabungan", variant: "income" as const, icon: CheckCircle2 };
+      return {
+        label: "Tabungan",
+        variant: "income" as const,
+        icon: CheckCircle2,
+        iconBox: "bg-[var(--success)] text-[var(--success-ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]",
+      };
     case "saving_goal_reminder":
     default:
-      return { label: "Tabungan", variant: "primary" as const, icon: PiggyBank };
+      return {
+        label: "Tabungan",
+        variant: "primary" as const,
+        icon: PiggyBank,
+        iconBox: "bg-[var(--primary-soft)] text-[var(--ink)]",
+        unreadCard: "border-l-[6px] border-l-[var(--primary)] bg-[var(--surface)]",
+      };
   }
 }
 
@@ -280,15 +334,15 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
             return (
               <Card
                 key={item.id}
-                className={item.is_read ? "opacity-80" : "border-l-[6px] border-l-[var(--primary)]"}
+                className={item.is_read ? "opacity-80" : meta.unreadCard}
               >
                 <CardContent className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)]"
+                      className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] ${meta.iconBox}`}
                     >
-                      <Icon className="h-5 w-5 text-[var(--ink)]" />
+                      <Icon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

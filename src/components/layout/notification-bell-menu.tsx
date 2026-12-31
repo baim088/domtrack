@@ -29,24 +29,69 @@ import { Badge } from "@/components/ui/badge";
 function getKindMeta(kind: NotificationKind) {
   switch (kind) {
     case "budget_exceeded":
-      return { label: "Anggaran", bg: "bg-[var(--danger-soft)]", icon: AlertTriangle };
+      return {
+        label: "Anggaran",
+        iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+        icon: AlertTriangle,
+      };
     case "budget_warning":
-      return { label: "Anggaran", bg: "bg-[var(--warning-soft)]", icon: PieChart };
+      return {
+        label: "Anggaran",
+        iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+        icon: PieChart,
+      };
     case "overspend_deficit":
-      return { label: "Over-Konsumtif", bg: "bg-[var(--danger-soft)]", icon: Flame };
+      return {
+        label: "Over-Konsumtif",
+        iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+        icon: Flame,
+      };
     case "overspend_spike":
-      return { label: "Lonjakan", bg: "bg-[var(--warning-soft)]", icon: TrendingUp };
+      return {
+        label: "Lonjakan Belanja",
+        iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+        icon: TrendingUp,
+      };
     case "recurring_due":
-      return { label: "Rutin", bg: "bg-[var(--info-soft)]", icon: Repeat };
+      return {
+        label: "Rutin",
+        iconBox: "bg-[var(--primary-soft)] text-[var(--ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--primary)] bg-[var(--surface)]",
+        icon: Repeat,
+      };
     case "debt_overdue":
-      return { label: "Jatuh Tempo", bg: "bg-[var(--danger-soft)]", icon: HandCoins };
+      return {
+        label: "Jatuh Tempo",
+        iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+        icon: HandCoins,
+      };
     case "debt_due":
-      return { label: "Jatuh Tempo", bg: "bg-[var(--warning-soft)]", icon: HandCoins };
+      return {
+        label: "Jatuh Tempo",
+        iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+        icon: HandCoins,
+      };
     case "saving_goal_completed":
-      return { label: "Tabungan", bg: "bg-[var(--success-soft)]", icon: CheckCircle2 };
+      return {
+        label: "Tabungan",
+        iconBox: "bg-[var(--success)] text-[var(--success-ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]",
+        icon: CheckCircle2,
+      };
     case "saving_goal_reminder":
     default:
-      return { label: "Tabungan", bg: "bg-[var(--primary-soft)]", icon: PiggyBank };
+      return {
+        label: "Tabungan",
+        iconBox: "bg-[var(--primary-soft)] text-[var(--ink)]",
+        unreadRow: "border-l-[5px] border-l-[var(--primary)] bg-[var(--surface)]",
+        icon: PiggyBank,
+      };
   }
 }
 
@@ -190,7 +235,7 @@ export function NotificationBellMenu({
                     className={cn(
                       "flex cursor-pointer items-start gap-3 px-3.5 py-3 text-left outline-none transition-colors duration-150 hover:bg-[var(--primary-soft)] focus:bg-[var(--primary-soft)]",
                       !item.is_read
-                        ? "border-l-4 border-l-[var(--primary)] bg-[var(--surface)]"
+                        ? meta.unreadRow
                         : "bg-[var(--surface)] opacity-80"
                     )}
                   >
@@ -198,10 +243,10 @@ export function NotificationBellMenu({
                       aria-hidden="true"
                       className={cn(
                         "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]",
-                        meta.bg
+                        meta.iconBox
                       )}
                     >
-                      <Icon className="h-4 w-4 text-[var(--ink)]" />
+                      <Icon className="h-4 w-4" />
                     </span>
 
                     <div className="min-w-0 flex-1">
