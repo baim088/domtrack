@@ -15,6 +15,7 @@ export async function updatePreferencesAction(formData: FormData): Promise<Actio
     notify_recurring: formData.get("notify_recurring") === "true",
     notify_debt: formData.get("notify_debt") === "true",
     notify_savings: formData.get("notify_savings") === "true",
+    gamification_enabled: formData.get("gamification_enabled") !== "false",
   });
 
   if (!parsed.success) {
@@ -28,22 +29,43 @@ export async function updatePreferencesAction(formData: FormData): Promise<Actio
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
+  const basePayload = {
+    user_id: user.id,
+    theme: parsed.data.theme,
+    date_format: parsed.data.date_format,
+    currency: "IDR",
+    notify_budget: parsed.data.notify_budget,
+    notify_recurring: parsed.data.notify_recurring,
+    notify_debt: parsed.data.notify_debt,
+    notify_savings: parsed.data.notify_savings,
+  };
+
   const { error } = await supabase.from("user_preferences").upsert(
     {
-      user_id: user.id,
-      theme: parsed.data.theme,
-      date_format: parsed.data.date_format,
-      currency: "IDR",
-      notify_budget: parsed.data.notify_budget,
-      notify_recurring: parsed.data.notify_recurring,
-      notify_debt: parsed.data.notify_debt,
-      notify_savings: parsed.data.notify_savings,
+      ...basePayload,
+      gamification_enabled: parsed.data.gamification_enabled,
     },
     { onConflict: "user_id" }
   );
 
   if (error) {
     const msg = error.message.toLowerCase();
+    // Graceful fallback when migration 0009 has not added gamification_enabled yet
+    if (error.code === "42703" || error.code === "PGRST204" || msg.includes("gamification_enabled")) {
+      const fallback = await supabase
+        .from("user_preferences")
+        .upsert(basePayload, { onConflict: "user_id" });
+
+      if (!fallback.error) {
+        revalidatePath("/", "layout");
+        revalidatePath("/settings");
+        revalidatePath("/notifications");
+        return {
+          success:
+            "Preferensi dasar tersimpan. Jalankan migrasi 0009_gamification_quests.sql dulu untuk menyimpan pengaturan Misi & Poin, ya.",
+        };
+      }
+    }
     if (error.code === "42P01" || error.code === "PGRST205" || msg.includes("schema cache")) {
       return {
         error: "Tabel preferensi belum tersedia. Jalankan migrasi Phase 3 dulu di Supabase SQL Editor, ya.",
@@ -57,6 +79,8 @@ export async function updatePreferencesAction(formData: FormData): Promise<Actio
   revalidatePath("/", "layout");
   revalidatePath("/settings");
   revalidatePath("/notifications");
+  revalidatePath("/insights");
+  revalidatePath("/profile");
   return { success: "Sip! Preferensi tampilan dan notifikasimu berhasil disimpan." };
 }
 

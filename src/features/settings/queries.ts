@@ -16,6 +16,7 @@ export interface UserPreferencesView {
   notify_recurring: boolean;
   notify_debt: boolean;
   notify_savings: boolean;
+  gamification_enabled: boolean;
 }
 
 export interface BackupCounts {

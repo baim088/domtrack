@@ -7,6 +7,7 @@ export const preferencesSchema = z.object({
   notify_recurring: z.boolean(),
   notify_debt: z.boolean(),
   notify_savings: z.boolean(),
+  gamification_enabled: z.boolean(),
 });
 
 export const changePasswordSchema = z

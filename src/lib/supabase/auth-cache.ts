@@ -17,6 +17,7 @@ export interface CachedUserPreferences {
   notify_recurring: boolean;
   notify_debt: boolean;
   notify_savings: boolean;
+  gamification_enabled: boolean;
 }
 
 export const DEFAULT_CACHED_PREFERENCES: CachedUserPreferences = {
@@ -27,6 +28,7 @@ export const DEFAULT_CACHED_PREFERENCES: CachedUserPreferences = {
   notify_recurring: true,
   notify_debt: true,
   notify_savings: true,
+  gamification_enabled: true,
 };
 
 function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
@@ -37,6 +39,19 @@ function isMissingTableError(error: { code?: string; message?: string } | null):
     error.code === "PGRST205" ||
     msg.includes("does not exist") ||
     msg.includes("schema cache")
+  );
+}
+
+function isMissingColumnError(
+  error: { code?: string; message?: string } | null,
+  columnName: string
+): boolean {
+  if (!error) return false;
+  const msg = (error.message ?? "").toLowerCase();
+  return (
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    msg.includes(columnName.toLowerCase())
   );
 }
 
@@ -97,10 +112,41 @@ export const getCachedPreferences = cache(
     const { data, error } = await supabase
       .from("user_preferences")
       .select(
-        "theme, date_format, currency, notify_budget, notify_recurring, notify_debt, notify_savings"
+        "theme, date_format, currency, notify_budget, notify_recurring, notify_debt, notify_savings, gamification_enabled"
       )
       .eq("user_id", user.id)
       .maybeSingle();
+
+    if (isMissingColumnError(error, "gamification_enabled")) {
+      const legacyRes = await supabase
+        .from("user_preferences")
+        .select(
+          "theme, date_format, currency, notify_budget, notify_recurring, notify_debt, notify_savings"
+        )
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (isMissingTableError(legacyRes.error)) {
+        return { preferences: DEFAULT_CACHED_PREFERENCES, migrationMissing: true };
+      }
+      if (!legacyRes.data) {
+        return { preferences: DEFAULT_CACHED_PREFERENCES, migrationMissing: false };
+      }
+
+      return {
+        preferences: {
+          theme: (legacyRes.data.theme as ThemePreference) ?? "light",
+          date_format: (legacyRes.data.date_format as DateFormatPreference) ?? "dd MMM yyyy",
+          currency: legacyRes.data.currency ?? "IDR",
+          notify_budget: legacyRes.data.notify_budget ?? true,
+          notify_recurring: legacyRes.data.notify_recurring ?? true,
+          notify_debt: legacyRes.data.notify_debt ?? true,
+          notify_savings: legacyRes.data.notify_savings ?? true,
+          gamification_enabled: true,
+        },
+        migrationMissing: false,
+      };
+    }
 
     if (isMissingTableError(error)) {
       return { preferences: DEFAULT_CACHED_PREFERENCES, migrationMissing: true };
@@ -119,6 +165,7 @@ export const getCachedPreferences = cache(
         notify_recurring: data.notify_recurring ?? true,
         notify_debt: data.notify_debt ?? true,
         notify_savings: data.notify_savings ?? true,
+        gamification_enabled: data.gamification_enabled ?? true,
       },
       migrationMissing: false,
     };

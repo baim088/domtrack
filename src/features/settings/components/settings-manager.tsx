@@ -114,6 +114,9 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
   const [notifyRecurring, setNotifyRecurring] = React.useState(data.preferences.notify_recurring);
   const [notifyDebt, setNotifyDebt] = React.useState(data.preferences.notify_debt);
   const [notifySavings, setNotifySavings] = React.useState(data.preferences.notify_savings);
+  const [gamificationEnabled, setGamificationEnabled] = React.useState(
+    data.preferences.gamification_enabled
+  );
 
   const [prefFeedback, setPrefFeedback] = React.useState<ActionResult | null>(null);
   const [passFeedback, setPassFeedback] = React.useState<ActionResult | null>(null);
@@ -150,6 +153,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
     formData.set("notify_recurring", String(notifyRecurring));
     formData.set("notify_debt", String(notifyDebt));
     formData.set("notify_savings", String(notifySavings));
+    formData.set("gamification_enabled", String(gamificationEnabled));
 
     startTransition(async () => {
       const res = await updatePreferencesAction(formData);
@@ -471,6 +475,40 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Misi &amp; Poin
+              </CardTitle>
+              <CardDescription>
+                Tampilkan misi bulanan ringan di Insight Finansial serta level dan lencana di halaman
+                Profil.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <label
+                htmlFor="pref-gamification"
+                className="flex cursor-pointer items-start justify-between gap-4 border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5 transition-colors hover:bg-[var(--primary-soft)]"
+              >
+                <div>
+                  <p className="text-sm font-bold text-[var(--ink)]">Tampilkan Misi &amp; Poin</p>
+                  <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                    Aktifkan untuk melihat progres misi bulanan, klaim poin, dan lencana pencapaian.
+                    Kamu bisa matikan kapan saja untuk tampilan yang lebih polos.
+                  </p>
+                </div>
+                <input
+                  id="pref-gamification"
+                  type="checkbox"
+                  checked={gamificationEnabled}
+                  onChange={(e) => setGamificationEnabled(e.target.checked)}
+                  className="mt-1 h-5 w-5 shrink-0 accent-[var(--ink)]"
+                />
+              </label>
+            </CardContent>
+          </Card>
 
           <div className="flex justify-end">
             <Button type="submit" disabled={isPending}>
