@@ -10,6 +10,7 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  Coins,
   HandCoins,
   Heart,
   LayoutDashboard,
@@ -112,6 +113,11 @@ interface AppShellProps {
   userEmail: string;
   unreadNotifications?: number;
   recentNotifications?: NotificationRow[];
+  gamificationBadge?: {
+    totalPoints: number;
+    level: number;
+    levelTitle: string;
+  } | null;
   children: React.ReactNode;
 }
 
@@ -120,6 +126,7 @@ export function AppShell({
   userEmail,
   unreadNotifications = 0,
   recentNotifications = [],
+  gamificationBadge = null,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -231,10 +238,22 @@ export function AppShell({
           aria-label="DomTrack Beranda"
           className="flex min-h-[44px] min-w-0 shrink items-center"
         >
-          <DomTrackLogo size="sm" interactive />
+          <DomTrackLogo size="sm" interactive hideWordmarkOnMobile />
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {gamificationBadge ? (
+            <Link
+              href="/profile"
+              title={`${gamificationBadge.totalPoints.toLocaleString("id-ID")} Poin · Lv ${gamificationBadge.level} (${gamificationBadge.levelTitle})`}
+              aria-label={`Poin kamu ${gamificationBadge.totalPoints.toLocaleString("id-ID")}, Level ${gamificationBadge.level}. Buka profil`}
+              className="font-money inline-flex h-11 shrink-0 items-center gap-1 border-2 border-[var(--border-ink)] bg-[var(--reward)] px-2 text-xs font-extrabold text-[var(--reward-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:bg-[var(--reward-hover)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:gap-1.5 sm:px-2.5"
+            >
+              <Coins className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{gamificationBadge.totalPoints.toLocaleString("id-ID")}</span>
+            </Link>
+          ) : null}
+
           <ThemeToggleButton
             className="h-11 w-11 shadow-[2px_2px_0_var(--shadow-ink)]"
             onThemeChange={handleThemePersist}
@@ -376,6 +395,21 @@ export function AppShell({
           </p>
 
           <div className="flex items-center gap-2.5">
+            {gamificationBadge ? (
+              <Link
+                href="/profile"
+                title={`${gamificationBadge.totalPoints.toLocaleString("id-ID")} Poin · Lv ${gamificationBadge.level} (${gamificationBadge.levelTitle})`}
+                aria-label={`Poin kamu ${gamificationBadge.totalPoints.toLocaleString("id-ID")}, Level ${gamificationBadge.level}. Buka profil`}
+                className="font-money inline-flex h-9 shrink-0 items-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--reward)] px-2.5 text-xs font-extrabold text-[var(--reward-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:bg-[var(--reward-hover)] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <Coins className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{gamificationBadge.totalPoints.toLocaleString("id-ID")}</span>
+                <span className="font-display text-[10px] font-bold uppercase tracking-[0.05em]">
+                  Poin
+                </span>
+              </Link>
+            ) : null}
+
             <ThemeToggleButton onThemeChange={handleThemePersist} />
 
             <NotificationBellMenu

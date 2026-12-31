@@ -47,6 +47,7 @@ interface DomTrackLogoProps {
   size?: "sm" | "md" | "lg";
   subtitle?: string;
   interactive?: boolean;
+  hideWordmarkOnMobile?: boolean;
   className?: string;
 }
 
@@ -75,6 +76,7 @@ export function DomTrackLogo({
   size = "md",
   subtitle,
   interactive = false,
+  hideWordmarkOnMobile = false,
   className,
 }: DomTrackLogoProps) {
   const s = SIZE_STYLES[size];
@@ -84,12 +86,13 @@ export function DomTrackLogo({
         "group inline-flex items-center",
         s.gap,
         interactive &&
-          "border-2 border-transparent px-2 py-1 transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
+          "border-2 border-transparent py-1 transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
+        interactive && (hideWordmarkOnMobile ? "px-1.5 sm:px-2" : "px-2"),
         className
       )}
     >
       <DomTrackMark className={s.mark} />
-      <span className="flex flex-col leading-none">
+      <span className={cn("flex-col leading-none", hideWordmarkOnMobile ? "hidden sm:flex" : "flex")}>
         <span
           className={cn(
             "font-display relative font-bold tracking-[-0.03em] text-[var(--ink)]",

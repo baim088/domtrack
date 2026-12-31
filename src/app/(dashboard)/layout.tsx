@@ -7,6 +7,7 @@ import {
 } from "@/lib/supabase/auth-cache";
 import { isSupabaseConfigured } from "@/lib/utils";
 import { getNotificationBellData } from "@/features/notifications/queries";
+import { getCachedTopbarGamification } from "@/features/quests/queries";
 import { AppShell } from "@/components/layout/app-shell";
 import { SetupBanner } from "@/components/layout/setup-banner";
 import { DateFormatProvider } from "@/components/preferences/date-format-provider";
@@ -27,13 +28,17 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const [profile, notificationBell, prefState] = await Promise.all([
+  const [profile, notificationBell, prefState, gamificationSummary] = await Promise.all([
     getCachedProfile(),
     getNotificationBellData(5),
     getCachedPreferences(),
+    getCachedTopbarGamification(),
   ]);
 
   const userName = resolveDisplayName(user, profile);
+  const gamificationBadge = prefState.preferences.gamification_enabled
+    ? gamificationSummary
+    : null;
 
   return (
     <DateFormatProvider initialFormat={prefState.preferences.date_format}>
@@ -45,6 +50,7 @@ export default async function DashboardLayout({
         userEmail={user.email ?? ""}
         unreadNotifications={notificationBell.unreadCount}
         recentNotifications={notificationBell.recentItems}
+        gamificationBadge={gamificationBadge}
       >
         {children}
       </AppShell>
