@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
+import { syncNotificationsSafe } from "@/features/notifications/queries";
 import type { ThemePreference } from "@/types/database.types";
 import { backupPayloadSchema, changePasswordSchema, preferencesSchema } from "./schemas";
 
@@ -175,6 +176,127 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
   const d = validated.data.data;
   const uid = user.id;
 
+  // Pre-fetch existing rows to avoid unique-constraint conflicts when restoring into a new account
+  const [existingAccountsRes, existingCategoriesRes, existingBudgetsRes, existingRecTxRes] =
+    await Promise.all([
+      supabase
+        .from("accounts")
+        .select("id, name, type, initial_balance")
+        .eq("user_id", uid),
+      supabase.from("categories").select("id, name, type").eq("user_id", uid),
+      supabase.from("budgets").select("category_id, period_month").eq("user_id", uid),
+      supabase
+        .from("transactions")
+        .select("recurring_id, recurring_occurrence_date")
+        .eq("user_id", uid)
+        .not("recurring_id", "is", null),
+    ]);
+
+  // Remove freshly auto-seeded empty placeholder accounts (e.g. default "Tunai" Rp0) that duplicate backup accounts
+  if (d.accounts.length > 0 && existingAccountsRes.data) {
+    const backupAccountIds = new Set(d.accounts.map((a) => a.id));
+    const backupAccountKeys = new Set(d.accounts.map((a) => `${a.type}::${a.name.trim()}`));
+    const placeholderCandidates = existingAccountsRes.data.filter(
+      (acc) =>
+        !backupAccountIds.has(acc.id) &&
+        backupAccountKeys.has(`${acc.type}::${acc.name.trim()}`) &&
+        Number(acc.initial_balance) === 0
+    );
+
+    for (const candidate of placeholderCandidates) {
+      const [txCheck, trfCheck, recCheck] = await Promise.all([
+        supabase
+          .from("transactions")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", uid)
+          .eq("account_id", candidate.id),
+        supabase
+          .from("transfers")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", uid)
+          .or(`from_account_id.eq.${candidate.id},to_account_id.eq.${candidate.id}`),
+        supabase
+          .from("recurring_transactions")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", uid)
+          .eq("account_id", candidate.id),
+      ]);
+
+      const totalUsage = (txCheck.count ?? 0) + (trfCheck.count ?? 0) + (recCheck.count ?? 0);
+      if (totalUsage === 0) {
+        await supabase.from("accounts").delete().eq("id", candidate.id).eq("user_id", uid);
+      }
+    }
+  }
+
+  // Remap backup categories that share (type, name) with existing categories (e.g. auto-seeded defaults)
+  const existingCatById = new Set((existingCategoriesRes.data ?? []).map((c) => c.id));
+  const existingCatByKey = new Map<string, string>();
+  for (const cat of existingCategoriesRes.data ?? []) {
+    existingCatByKey.set(`${cat.type}::${cat.name}`, cat.id);
+  }
+
+  const categoryIdMap = new Map<string, string>();
+  const categoriesToUpsert: Array<(typeof d.categories)[number] & { user_id: string }> = [];
+
+  for (const row of d.categories) {
+    const key = `${row.type}::${row.name}`;
+    if (existingCatById.has(row.id)) {
+      categoryIdMap.set(row.id, row.id);
+    } else if (existingCatByKey.has(key)) {
+      categoryIdMap.set(row.id, existingCatByKey.get(key)!);
+    } else {
+      categoryIdMap.set(row.id, row.id);
+      existingCatByKey.set(key, row.id);
+      categoriesToUpsert.push({ ...row, user_id: uid });
+    }
+  }
+
+  const remapCategoryId = (categoryId: string) => categoryIdMap.get(categoryId) ?? categoryId;
+
+  // Deduplicate recurring-generated transactions against unique (user_id, recurring_id, recurring_occurrence_date)
+  const existingRecTxKeys = new Set<string>();
+  for (const tx of existingRecTxRes.data ?? []) {
+    if (tx.recurring_id && tx.recurring_occurrence_date) {
+      existingRecTxKeys.add(`${tx.recurring_id}::${tx.recurring_occurrence_date}`);
+    }
+  }
+
+  const transactionsToUpsert = d.transactions
+    .filter((row) => {
+      if (!row.recurring_id || !row.recurring_occurrence_date) return true;
+      const key = `${row.recurring_id}::${row.recurring_occurrence_date}`;
+      if (existingRecTxKeys.has(key)) return false;
+      existingRecTxKeys.add(key);
+      return true;
+    })
+    .map((row) => ({
+      ...row,
+      user_id: uid,
+      category_id: remapCategoryId(row.category_id),
+      note: row.note ?? null,
+      receipt_path: row.receipt_path ?? null,
+      recurring_id: row.recurring_id ?? null,
+      recurring_occurrence_date: row.recurring_occurrence_date ?? null,
+    }));
+
+  // Deduplicate budgets against unique (user_id, category_id, period_month) after category remapping
+  const existingBudgetKeys = new Set(
+    (existingBudgetsRes.data ?? []).map((b) => `${b.category_id}::${b.period_month}`)
+  );
+  const budgetsToUpsert = d.budgets
+    .map((row) => ({
+      ...row,
+      user_id: uid,
+      category_id: remapCategoryId(row.category_id),
+    }))
+    .filter((row) => {
+      const key = `${row.category_id}::${row.period_month}`;
+      if (existingBudgetKeys.has(key)) return false;
+      existingBudgetKeys.add(key);
+      return true;
+    });
+
   const steps: Array<{
     label: string;
     run: () => PromiseLike<{ error: { code?: string; message: string } | null }>;
@@ -191,12 +313,12 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
     },
     {
       label: "kategori",
-      count: d.categories.length,
+      count: categoriesToUpsert.length,
       run: () =>
-        supabase.from("categories").upsert(
-          d.categories.map((row) => ({ ...row, user_id: uid })),
-          { onConflict: "id", ignoreDuplicates: true }
-        ),
+        supabase.from("categories").upsert(categoriesToUpsert, {
+          onConflict: "id",
+          ignoreDuplicates: true,
+        }),
     },
     {
       label: "target tabungan",
@@ -220,6 +342,7 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
           d.recurring_transactions.map((row) => ({
             ...row,
             user_id: uid,
+            category_id: remapCategoryId(row.category_id),
             end_date: row.end_date ?? null,
             last_run_date: row.last_run_date ?? null,
             note: row.note ?? null,
@@ -229,19 +352,12 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
     },
     {
       label: "transaksi",
-      count: d.transactions.length,
+      count: transactionsToUpsert.length,
       run: () =>
-        supabase.from("transactions").upsert(
-          d.transactions.map((row) => ({
-            ...row,
-            user_id: uid,
-            note: row.note ?? null,
-            receipt_path: row.receipt_path ?? null,
-            recurring_id: row.recurring_id ?? null,
-            recurring_occurrence_date: row.recurring_occurrence_date ?? null,
-          })),
-          { onConflict: "id", ignoreDuplicates: true }
-        ),
+        supabase.from("transactions").upsert(transactionsToUpsert, {
+          onConflict: "id",
+          ignoreDuplicates: true,
+        }),
     },
     {
       label: "transfer",
@@ -258,12 +374,12 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
     },
     {
       label: "anggaran",
-      count: d.budgets.length,
+      count: budgetsToUpsert.length,
       run: () =>
-        supabase.from("budgets").upsert(
-          d.budgets.map((row) => ({ ...row, user_id: uid })),
-          { onConflict: "id", ignoreDuplicates: true }
-        ),
+        supabase.from("budgets").upsert(budgetsToUpsert, {
+          onConflict: "id",
+          ignoreDuplicates: true,
+        }),
     },
     {
       label: "mutasi tabungan",
@@ -340,8 +456,11 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
     processedTotal += step.count;
   }
 
+  await syncNotificationsSafe();
+
   revalidatePath("/", "layout");
   revalidatePath("/settings");
+  revalidatePath("/notifications");
   return {
     success: `Mantap! ${processedTotal} baris data dari file backup berhasil dipulihkan tanpa membuat duplikat.`,
   };
