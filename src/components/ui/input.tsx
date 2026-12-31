@@ -2,15 +2,21 @@
 
 import * as React from "react";
 import { Calendar, Eye, EyeOff } from "lucide-react";
+import { formatMonthLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useDateFormat } from "@/components/preferences/date-format-provider";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   hasError?: boolean;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, hasError, disabled, ...props }, ref) => {
+  (
+    { className, type, hasError, disabled, value, defaultValue, onChange, onClick, ...props },
+    ref
+  ) => {
     const innerRef = React.useRef<HTMLInputElement | null>(null);
+    const { formatDate } = useDateFormat();
 
     const setRefs = React.useCallback(
       (node: HTMLInputElement | null) => {
@@ -25,6 +31,31 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     );
 
     const isPickerInput = type === "date" || type === "month";
+    const isControlled = value !== undefined;
+    const [uncontrolledValue, setUncontrolledValue] = React.useState<string>(() =>
+      defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : ""
+    );
+
+    React.useEffect(() => {
+      if (!isControlled) {
+        setUncontrolledValue(
+          defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : ""
+        );
+      }
+    }, [defaultValue, isControlled]);
+
+    React.useEffect(() => {
+      if (!isPickerInput || isControlled) return;
+      const form = innerRef.current?.form;
+      if (!form) return;
+      const handleReset = () => {
+        setUncontrolledValue(
+          defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : ""
+        );
+      };
+      form.addEventListener("reset", handleReset);
+      return () => form.removeEventListener("reset", handleReset);
+    }, [isPickerInput, isControlled, defaultValue]);
 
     const openNativePicker = () => {
       const el = innerRef.current;
@@ -34,49 +65,64 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         try {
           el.showPicker();
         } catch {
-          // Fallback: focusing the input still lets the user edit or open the picker
+          // Fallback: native tap on iOS/Android opens the picker directly
         }
       }
     };
 
     if (isPickerInput) {
+      const currentValue = isControlled ? String(value ?? "") : uncontrolledValue;
+      const formattedLabel = currentValue
+        ? type === "month"
+          ? formatMonthLabel(currentValue)
+          : formatDate(currentValue)
+        : type === "month"
+          ? "Pilih bulan"
+          : "Pilih tanggal";
+
       return (
         <div
           className={cn(
-            "relative flex h-[44px] w-full min-w-0 max-w-full items-center overflow-hidden rounded-none border-2 border-[var(--border-ink)] bg-[var(--surface)] transition-[box-shadow,background-color] duration-150 ease-out hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-within:shadow-[3px_3px_0_var(--shadow-ink)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] lg:h-[42px]",
+            "relative flex h-[44px] w-full min-w-0 max-w-full items-center justify-between overflow-hidden rounded-none border-2 border-[var(--border-ink)] bg-[var(--surface)] pl-3 pr-2.5 transition-[box-shadow,background-color] duration-150 ease-out hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-within:shadow-[3px_3px_0_var(--shadow-ink)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] lg:h-[42px]",
             disabled && "bg-[var(--surface-subtle)] opacity-60 hover:shadow-none",
             hasError &&
               "border-[var(--expense-text)] focus-within:outline-[var(--expense-text)]",
             className
           )}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none truncate text-base leading-[24px] lg:text-sm",
+              currentValue ? "font-medium text-[var(--ink)]" : "text-[var(--ink-muted)]"
+            )}
+          >
+            {formattedLabel}
+          </span>
+          <Calendar
+            className="pointer-events-none ml-2 h-4 w-4 shrink-0 text-[var(--ink)]"
+            aria-hidden="true"
+          />
           <input
             ref={setRefs}
             type={type}
             disabled={disabled}
+            value={isControlled ? value : undefined}
+            defaultValue={isControlled ? undefined : defaultValue}
+            onChange={(e) => {
+              if (!isControlled) {
+                setUncontrolledValue(e.target.value);
+              }
+              onChange?.(e);
+            }}
+            onClick={(e) => {
+              onClick?.(e);
+              openNativePicker();
+            }}
             suppressHydrationWarning
-            className="block h-full w-full min-w-0 max-w-full flex-1 appearance-none rounded-none border-0 bg-transparent py-2 pl-3 pr-10 text-left text-base leading-[24px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none disabled:cursor-not-allowed lg:text-sm"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             {...props}
           />
-          {/* On touch screens (< lg), pointer-events-none lets iOS Safari / Android Chrome open the native picker reliably on tap */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[var(--ink)] lg:hidden"
-          >
-            <Calendar className="h-4 w-4" />
-          </span>
-          {/* On desktop (lg+), clicking the icon opens the native picker via showPicker() on Chrome, Edge, and Safari */}
-          <button
-            type="button"
-            tabIndex={-1}
-            disabled={disabled}
-            suppressHydrationWarning
-            aria-label={type === "month" ? "Pilih periode bulan" : "Pilih tanggal"}
-            onClick={openNativePicker}
-            className="absolute right-0.5 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--primary-soft)] disabled:pointer-events-none disabled:opacity-50 lg:flex"
-          >
-            <Calendar className="h-4 w-4" aria-hidden="true" />
-          </button>
         </div>
       );
     }
@@ -85,6 +131,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         disabled={disabled}
+        value={value}
+        defaultValue={defaultValue}
+        onChange={onChange}
+        onClick={onClick}
         suppressHydrationWarning
         className={cn(
           "flex min-h-[44px] w-full border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-base lg:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:not-disabled:shadow-[2px_2px_0_var(--shadow-ink)] focus:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:bg-[var(--surface-subtle)] disabled:opacity-60",
