@@ -81,15 +81,41 @@ export function isValidQuestId(value: string): value is QuestId {
 export interface LevelTier {
   level: number;
   title: string;
+  description: string;
   minPoints: number;
 }
 
 export const LEVEL_TIERS: readonly LevelTier[] = [
-  { level: 1, title: "Perintis", minPoints: 0 },
-  { level: 2, title: "Pengatur", minPoints: 100 },
-  { level: 3, title: "Penjaga", minPoints: 250 },
-  { level: 4, title: "Ahli Strategi", minPoints: 500 },
-  { level: 5, title: "Maestro Finansial", minPoints: 900 },
+  {
+    level: 1,
+    title: "Perintis",
+    description: "Baru memulai langkah mengatur keuangan dengan lebih terarah.",
+    minPoints: 0,
+  },
+  {
+    level: 2,
+    title: "Pengatur",
+    description: "Mulai rutin mencatat dan merencanakan batas pengeluaran.",
+    minPoints: 100,
+  },
+  {
+    level: 3,
+    title: "Penjaga",
+    description: "Konsisten mengawal arus kas dan menyisihkan tabungan.",
+    minPoints: 250,
+  },
+  {
+    level: 4,
+    title: "Ahli Strategi",
+    description: "Terampil mengelola anggaran dan target keuangan bulanan.",
+    minPoints: 500,
+  },
+  {
+    level: 5,
+    title: "Maestro Finansial",
+    description: "Pencapaian tertinggi — disiplin keuangan sudah jadi kebiasaan!",
+    minPoints: 900,
+  },
 ] as const;
 
 export interface LevelInfo {
@@ -101,6 +127,19 @@ export interface LevelInfo {
   nextLevelTitle: string | null;
   pointsToNext: number;
   progressPercent: number;
+}
+
+export interface LevelRoadmapItem extends LevelTier {
+  unlocked: boolean;
+  isCurrent: boolean;
+}
+
+export interface QuestClaimSummaryItem {
+  quest_key: string;
+  month_key: string;
+  quest_id: QuestId;
+  points: number;
+  claimed_at: string;
 }
 
 export function computeLevelInfo(totalPoints: number): LevelInfo {
@@ -146,80 +185,11 @@ export function computeLevelInfo(totalPoints: number): LevelInfo {
   };
 }
 
-export type BadgeKey =
-  | "first_claim"
-  | "first_saver"
-  | "budget_keeper"
-  | "monthly_sweep"
-  | "level_3";
-
-export interface AchievementBadge {
-  key: BadgeKey;
-  title: string;
-  description: string;
-  unlocked: boolean;
-}
-
-export interface QuestClaimSummaryItem {
-  quest_key: string;
-  month_key: string;
-  quest_id: QuestId;
-  points: number;
-  claimed_at: string;
-}
-
-export function computeAchievementBadges(
-  claims: readonly QuestClaimSummaryItem[],
-  totalPoints: number
-): AchievementBadge[] {
-  const monthCounts = new Map<string, number>();
-  let hasSavingsClaim = false;
-  let hasBudgetSafeClaim = false;
-
-  for (const c of claims) {
-    monthCounts.set(c.month_key, (monthCounts.get(c.month_key) ?? 0) + 1);
-    if (c.quest_id === "savings_deposit") hasSavingsClaim = true;
-    if (c.quest_id === "budget_safe") hasBudgetSafeClaim = true;
-  }
-
-  let hasFullMonthSweep = false;
-  for (const count of monthCounts.values()) {
-    if (count >= QUEST_DEFINITIONS.length) {
-      hasFullMonthSweep = true;
-      break;
-    }
-  }
-
-  return [
-    {
-      key: "first_claim",
-      title: "Pembuka Jalan",
-      description: "Berhasil klaim misi bulanan pertamamu.",
-      unlocked: claims.length > 0,
-    },
-    {
-      key: "first_saver",
-      title: "Arsitek Tabungan",
-      description: "Pernah menyelesaikan misi Nabung Dikit-Dikit.",
-      unlocked: hasSavingsClaim,
-    },
-    {
-      key: "budget_keeper",
-      title: "Benteng Anggaran",
-      description: "Pernah menjaga anggaran tetap aman di bawah batas.",
-      unlocked: hasBudgetSafeClaim,
-    },
-    {
-      key: "monthly_sweep",
-      title: "Penakluk Bulan",
-      description: "Selesaikan dan klaim semua 5 misi dalam satu bulan.",
-      unlocked: hasFullMonthSweep,
-    },
-    {
-      key: "level_3",
-      title: "Panglima Dompet",
-      description: "Kumpulkan minimal 250 poin dan capai Level 3.",
-      unlocked: totalPoints >= 250,
-    },
-  ];
+export function computeLevelRoadmap(totalPoints: number): LevelRoadmapItem[] {
+  const levelInfo = computeLevelInfo(totalPoints);
+  return LEVEL_TIERS.map((tier) => ({
+    ...tier,
+    unlocked: levelInfo.totalPoints >= tier.minPoints,
+    isCurrent: tier.level === levelInfo.level,
+  }));
 }

@@ -483,8 +483,8 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                 Misi &amp; Poin
               </CardTitle>
               <CardDescription>
-                Tampilkan misi bulanan ringan di Insight Finansial serta level dan lencana di halaman
-                Profil.
+                Tampilkan misi bulanan ringan di Insight Finansial serta poin dan gelar level di
+                halaman Profil.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -495,7 +495,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                 <div>
                   <p className="text-sm font-bold text-[var(--ink)]">Tampilkan Misi &amp; Poin</p>
                   <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                    Aktifkan untuk melihat progres misi bulanan, klaim poin, dan lencana pencapaian.
+                    Aktifkan untuk melihat progres misi bulanan, klaim poin, dan jenjang gelar.
                     Kamu bisa matikan kapan saja untuk tampilan yang lebih polos.
                   </p>
                 </div>

@@ -2,16 +2,16 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
-  Award,
   CheckCircle2,
   Coins,
+  Compass,
+  Crown,
   Lock,
-  PiggyBank,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trophy,
 } from "lucide-react";
-import type { BadgeKey } from "@/features/quests/constants";
 import type { ProfileGamificationData } from "@/features/quests/queries";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -19,18 +19,18 @@ interface ProfileGamificationCardProps {
   data: ProfileGamificationData;
 }
 
-function getBadgeIcon(key: BadgeKey) {
-  switch (key) {
-    case "first_claim":
-      return Award;
-    case "first_saver":
-      return PiggyBank;
-    case "budget_keeper":
+function getTierIcon(level: number) {
+  switch (level) {
+    case 1:
+      return Compass;
+    case 2:
+      return SlidersHorizontal;
+    case 3:
       return ShieldCheck;
-    case "monthly_sweep":
+    case 4:
       return Sparkles;
-    case "level_3":
-      return Trophy;
+    default:
+      return Crown;
   }
 }
 
@@ -49,7 +49,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
             >
               <Trophy className="h-3.5 w-3.5" />
             </span>
-            <span className="truncate">Level &amp; Lencana</span>
+            <span className="truncate">Poin &amp; Gelar</span>
           </CardTitle>
           <Link
             href="/insights"
@@ -63,8 +63,8 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
           </Link>
         </div>
         <CardDescription>
-          Kumpulkan poin dari misi bulanan ringan di Insight Finansial untuk naik level dan membuka
-          lencana.
+          Kumpulkan poin dari misi bulanan ringan di Insight Finansial untuk membuka jenjang gelar
+          berikutnya.
         </CardDescription>
       </CardHeader>
 
@@ -80,7 +80,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
               <code className="font-mono font-bold">
                 supabase/migrations/0009_gamification_quests.sql
               </code>{" "}
-              di Supabase SQL Editor untuk mulai mencatat poin dan lencanamu.
+              di Supabase SQL Editor untuk mulai mencatat poin dan gelarmu.
             </p>
           </div>
         ) : null}
@@ -120,13 +120,13 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 {levelInfo.nextLevelMin !== null
                   ? `Butuh ${levelInfo.pointsToNext} poin lagi untuk naik ke Lv ${levelInfo.level + 1} (${levelInfo.nextLevelTitle}).`
-                  : "Keren! Kamu sudah mencapai level tertinggi di DomTrack."}
+                  : "Keren! Kamu sudah mencapai gelar tertinggi di DomTrack."}
               </p>
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center justify-between font-mono text-[11px] font-bold text-[var(--ink)]">
-                <span>Progres Level</span>
+                <span>Progres Gelar</span>
                 <span>{levelInfo.progressPercent}%</span>
               </div>
               <div
@@ -134,7 +134,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
                 aria-valuenow={levelInfo.progressPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="Progres level akun"
+                aria-label="Progres gelar akun"
                 className="h-3 w-full border-2 border-[var(--border-ink)] bg-[var(--surface)]"
               >
                 <div
@@ -163,15 +163,15 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
             </div>
 
             <div className="flex flex-col justify-between border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5">
-              <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">Lencana</p>
+              <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">Gelar Terbuka</p>
               <div className="mt-2">
                 <p className="font-money text-2xl font-extrabold text-[var(--reward-text)]">
-                  {data.unlockedBadgesCount}{" "}
+                  {data.unlockedTiersCount}{" "}
                   <span className="text-sm font-bold text-[var(--ink-muted)]">
-                    / {data.badges.length}
+                    / {data.tiers.length}
                   </span>
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--ink-muted)]">pencapaian terbuka</p>
+                <p className="mt-0.5 text-xs text-[var(--ink-muted)]">jenjang tercapai</p>
               </div>
             </div>
           </div>
@@ -179,46 +179,58 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
 
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Koleksi Lencana
+            Jalur Gelar
           </p>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {data.badges.map((item) => {
-              const Icon = getBadgeIcon(item.key);
+            {data.tiers.map((tier) => {
+              const Icon = getTierIcon(tier.level);
               return (
                 <div
-                  key={item.key}
+                  key={tier.level}
                   className={`flex items-start gap-2.5 border-2 border-[var(--border-ink)] p-3 ${
-                    item.unlocked
-                      ? "bg-[var(--reward-soft)]/60 shadow-[2px_2px_0_var(--shadow-ink)]"
-                      : "bg-[var(--surface-subtle)] opacity-75"
+                    tier.isCurrent
+                      ? "bg-[var(--reward-soft)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : tier.unlocked
+                        ? "bg-[var(--surface)] shadow-[2px_2px_0_var(--shadow-ink)]"
+                        : "bg-[var(--surface-subtle)] opacity-75"
                   }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] ${
-                      item.unlocked
+                      tier.unlocked
                         ? "bg-[var(--reward)] text-[var(--reward-ink)]"
                         : "bg-[var(--canvas)] text-[var(--ink-muted)]"
                     }`}
                   >
-                    {item.unlocked ? (
+                    {tier.unlocked ? (
                       <Icon className="h-4 w-4" />
                     ) : (
                       <Lock className="h-3.5 w-3.5" />
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate text-xs font-bold text-[var(--ink)]">{item.title}</p>
-                      {item.unlocked ? (
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <p className="truncate text-xs font-bold text-[var(--ink)]">
+                        Lv {tier.level} &middot; {tier.title}
+                      </p>
+                      {tier.isCurrent ? (
+                        <span className="font-display border border-[var(--border-ink)] bg-[var(--reward)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[var(--reward-ink)]">
+                          Aktif
+                        </span>
+                      ) : tier.unlocked ? (
                         <CheckCircle2
                           className="h-3.5 w-3.5 shrink-0 text-[var(--income-text)]"
                           aria-hidden="true"
                         />
-                      ) : null}
+                      ) : (
+                        <span className="font-mono text-[10px] font-bold text-[var(--ink-muted)]">
+                          {tier.minPoints} poin
+                        </span>
+                      )}
                     </div>
                     <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-muted)]">
-                      {item.description}
+                      {tier.description}
                     </p>
                   </div>
                 </div>

@@ -4,11 +4,11 @@ import { currentMonthISO, formatMonthLabel, getMonthRange, todayISO } from "@/li
 import { toNumber } from "@/lib/utils";
 import type { QuestId } from "@/types/database.types";
 import {
-  computeAchievementBadges,
   computeLevelInfo,
+  computeLevelRoadmap,
   QUEST_DEFINITIONS,
-  type AchievementBadge,
   type LevelInfo,
+  type LevelRoadmapItem,
   type QuestClaimSummaryItem,
 } from "./constants";
 
@@ -96,8 +96,8 @@ export interface ProfileGamificationData {
   levelInfo: LevelInfo;
   totalClaimedQuests: number;
   activeMonthsCount: number;
-  badges: AchievementBadge[];
-  unlockedBadgesCount: number;
+  tiers: LevelRoadmapItem[];
+  unlockedTiersCount: number;
   migrationMissing: boolean;
 }
 
@@ -354,15 +354,15 @@ export async function getProfileGamificationData(): Promise<ProfileGamificationD
     distinctMonths.add(c.month_key);
   }
 
-  const badges = computeAchievementBadges(claims, totalPoints);
-  const unlockedBadgesCount = badges.filter((b) => b.unlocked).length;
+  const tiers = computeLevelRoadmap(totalPoints);
+  const unlockedTiersCount = tiers.filter((t) => t.unlocked).length;
 
   return {
     levelInfo: computeLevelInfo(totalPoints),
     totalClaimedQuests: claims.length,
     activeMonthsCount: distinctMonths.size,
-    badges,
-    unlockedBadgesCount,
+    tiers,
+    unlockedTiersCount,
     migrationMissing,
   };
 }
