@@ -146,9 +146,9 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
         />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
             <Card className="flex flex-col justify-between">
-              <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <Badge
                     variant={
@@ -168,7 +168,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                   <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                     {data.expenseToIncomeRatio !== null ? `${data.expenseToIncomeRatio}%` : "-"}
                   </p>
-                  <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                  <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                     {data.expenseToIncomeRatio !== null
                       ? `Keluar ${formatIDR(data.expense)} dari masuk ${formatIDR(data.income)}`
                       : "Belum ada pemasukan tercatat di bulan ini"}
@@ -178,7 +178,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
             </Card>
 
             <Card className="flex flex-col justify-between">
-              <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <Badge
                     variant={
@@ -213,7 +213,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                       ? `${data.expenseChangePercent > 0 ? "+" : ""}${data.expenseChangePercent}%`
                       : "Baru"}
                   </p>
-                  <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                  <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                     {data.prevExpense > 0
                       ? `Bulan lalu keluar ${formatIDR(data.prevExpense)}`
                       : `Belum ada data pengeluaran di ${data.prevMonthLabel}`}
@@ -223,7 +223,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
             </Card>
 
             <Card className="flex flex-col justify-between">
-              <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
                 <div>
                   <Badge variant="primary">Rata-rata Harian</Badge>
                 </div>
@@ -231,7 +231,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                   <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                     {formatIDR(data.dailyAverageExpense)}
                   </p>
-                  <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                  <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                     Dari {data.expenseCount} pengeluaran selama {data.habits.elapsedDays} hari
                   </p>
                 </div>
@@ -247,14 +247,14 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                   Sorotan keuangan bulan ini
                 </h2>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
                 {data.highlights.map((item) => {
                   const meta = getToneMeta(item.tone);
                   const ToneIcon = meta.icon;
                   return (
                     <Card key={item.id} className="flex flex-col justify-between">
-                      <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
-                        <div className="space-y-2.5">
+                      <CardContent className="flex h-full flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5">
+                        <div className="space-y-1.5 sm:space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <Badge variant={meta.badgeVariant}>{meta.badgeLabel}</Badge>
                             <span
@@ -264,17 +264,19 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                               <ToneIcon className="h-4 w-4 text-[var(--ink)]" />
                             </span>
                           </div>
-                          <h3 className="font-display text-base font-bold text-[var(--ink)]">
+                          <h3 className="font-display text-base font-bold leading-snug text-[var(--ink)]">
                             {item.title}
                           </h3>
-                          <p className="text-sm text-[var(--ink-muted)]">{item.description}</p>
+                          <p className="text-xs leading-relaxed text-[var(--ink-muted)] sm:text-sm">
+                            {item.description}
+                          </p>
                         </div>
 
                         {item.actionHref && item.actionLabel ? (
-                          <div className="border-t-2 border-[var(--border-ink)] pt-3">
+                          <div className="border-t-2 border-[var(--border-ink)] pt-2.5 sm:pt-3">
                             <Link
                               href={item.actionHref}
-                              className="group font-display inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:min-h-[32px]"
+                              className="group font-display -my-2 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
                             >
                               {item.actionLabel}
                               <ArrowRight

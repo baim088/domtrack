@@ -32,10 +32,10 @@ export function FinancialSummaryCards({
   return (
     <section
       aria-label="Ringkasan pemasukan, pengeluaran, dan sisa anggaran"
-      className="grid gap-4 md:grid-cols-3"
+      className="grid gap-3.5 sm:gap-4 md:grid-cols-3"
     >
       <Card className="flex flex-col justify-between">
-        <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+        <CardContent className="flex h-full flex-col justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <Badge variant="income">Pemasukan</Badge>
             <span
@@ -47,7 +47,7 @@ export function FinancialSummaryCards({
           </div>
 
           {periodIncomeCount === 0 ? (
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               <p className="font-display text-base font-bold text-[var(--ink)]">
                 Belum ada pemasukan nih
               </p>
@@ -56,7 +56,7 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href="/transactions?new=1"
-                className="group font-display inline-flex min-h-[44px] items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
+                className="group font-display -my-1.5 inline-flex min-h-[44px] items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
               >
                 Tambah Transaksi
                 <ArrowRight
@@ -70,7 +70,7 @@ export function FinancialSummaryCards({
               <p className="font-money break-words text-xl font-extrabold text-[var(--income-text)] xl:text-2xl">
                 +{formatIDR(periodIncome)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {periodIncomeCount} transaksi &middot; {monthLabel}
               </p>
             </div>
@@ -79,7 +79,7 @@ export function FinancialSummaryCards({
       </Card>
 
       <Card className="flex flex-col justify-between">
-        <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+        <CardContent className="flex h-full flex-col justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <Badge variant="expense">Pengeluaran</Badge>
             <span
@@ -91,7 +91,7 @@ export function FinancialSummaryCards({
           </div>
 
           {periodExpenseCount === 0 ? (
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               <p className="font-display text-base font-bold text-[var(--ink)]">
                 Belum ada pengeluaran nih
               </p>
@@ -100,7 +100,7 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href="/transactions?new=1"
-                className="group font-display inline-flex min-h-[44px] items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
+                className="group font-display -my-1.5 inline-flex min-h-[44px] items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
               >
                 Tambah Transaksi
                 <ArrowRight
@@ -114,7 +114,7 @@ export function FinancialSummaryCards({
               <p className="font-money break-words text-xl font-extrabold text-[var(--expense-text)] xl:text-2xl">
                 -{formatIDR(periodExpense)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {periodIncome > 0
                   ? `${Math.round((periodExpense / periodIncome) * 100)}% dari pemasukan (${periodExpenseCount} transaksi)`
                   : `${periodExpenseCount} transaksi · ${monthLabel}`}
@@ -125,7 +125,7 @@ export function FinancialSummaryCards({
       </Card>
 
       <Card className="flex flex-col justify-between">
-        <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+        <CardContent className="flex h-full flex-col justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <Badge
               variant={
@@ -149,7 +149,7 @@ export function FinancialSummaryCards({
           </div>
 
           {!hasBudgets ? (
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               <p className="font-display text-base font-bold text-[var(--ink)]">
                 Kamu belum punya anggaran
               </p>
@@ -158,7 +158,7 @@ export function FinancialSummaryCards({
               </p>
               <Link
                 href={`/budgets?month=${month}&new=1`}
-                className="group font-display inline-flex min-h-[44px] items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
+                className="group font-display -my-1.5 inline-flex min-h-[44px] items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
               >
                 Tambah Anggaran
                 <ArrowRight
@@ -178,7 +178,7 @@ export function FinancialSummaryCards({
                   ? `-${formatIDR(Math.abs(budgetSummary.totalRemaining))}`
                   : formatIDR(budgetSummary.totalRemaining)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Terpakai {budgetUsedPercent}% dari total {formatIDR(budgetSummary.totalBudget)}
               </p>
             </div>

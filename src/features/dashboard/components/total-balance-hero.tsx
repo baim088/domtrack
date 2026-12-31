@@ -26,7 +26,7 @@ export function TotalBalanceHero({
   if (accounts.length === 0) {
     return (
       <Card elevation="hero" className="bg-[var(--surface)]">
-        <CardContent className="p-5 sm:p-6">
+        <CardContent className="p-4 sm:p-6">
           <EmptyState
             icon={Wallet}
             title="Kamu belum punya dompet nih"

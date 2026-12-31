@@ -222,7 +222,7 @@ export function ReportsView({ report }: { report: ReportData }) {
       </Card>
 
       <Card elevation="hero" className="bg-[var(--surface)]">
-        <CardContent className="p-5 sm:p-6">
+        <CardContent className="p-4 sm:p-6">
           {report.transactionCount === 0 ? (
             <EmptyState
               icon={BarChart3}
@@ -239,7 +239,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               }
             />
           ) : (
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
@@ -263,7 +263,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 </div>
 
                 <p
-                  className={`font-money mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${
+                  className={`font-money mt-1.5 text-3xl font-extrabold tracking-tight sm:mt-2 sm:text-4xl ${
                     report.netCashflow < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
                   }`}
                 >
@@ -271,7 +271,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                   {formatIDR(Math.abs(report.netCashflow))}
                 </p>
 
-                <p className="mt-2 text-xs font-medium text-[var(--ink-muted)]">
+                <p className="mt-1.5 text-xs font-medium text-[var(--ink-muted)] sm:mt-2">
                   {expenseRatio !== null
                     ? `Rasio pengeluaran terhadap pemasukan: ${expenseRatio}%`
                     : "Belum ada pemasukan untuk menghitung rasio pengeluaran pada periode ini."}
@@ -279,7 +279,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               </div>
 
               {report.previousTransactionCount > 0 ? (
-                <div className="border-2 border-[var(--border-ink)] bg-[var(--canvas)] px-3.5 py-2.5 text-xs">
+                <div className="border-2 border-[var(--border-ink)] bg-[var(--canvas)] px-3 py-2 text-xs sm:px-3.5 sm:py-2.5">
                   <p className="font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                     Vs {report.previousRangeLabel}
                   </p>
@@ -298,9 +298,9 @@ export function ReportsView({ report }: { report: ReportData }) {
         </CardContent>
       </Card>
 
-      <section aria-label="Total pemasukan dan pengeluaran" className="grid gap-4 md:grid-cols-2">
+      <section aria-label="Total pemasukan dan pengeluaran" className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="income">Total Pemasukan</Badge>
@@ -328,7 +328,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 </p>
                 <Link
                   href="/transactions?new=1"
-                  className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline"
+                  className="group font-display -my-1.5 inline-flex min-h-[44px] items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--income-text)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
                 >
                   Tambah Transaksi
                   <ArrowRight
@@ -342,7 +342,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 <p className="font-money text-2xl font-extrabold text-[var(--income-text)] sm:text-3xl">
                   +{formatIDR(report.totalIncome)}
                 </p>
-                <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                   {report.incomeCount} transaksi &middot; {report.incomeByCategory.length} kategori
                   pemasukan
                 </p>
@@ -352,7 +352,7 @@ export function ReportsView({ report }: { report: ReportData }) {
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="expense">Total Pengeluaran</Badge>
@@ -380,7 +380,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 </p>
                 <Link
                   href="/transactions?new=1"
-                  className="group font-display inline-flex items-center gap-1 pt-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline"
+                  className="group font-display -my-1.5 inline-flex min-h-[44px] items-center gap-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--expense-text)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
                 >
                   Tambah Transaksi
                   <ArrowRight
@@ -394,7 +394,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 <p className="font-money text-2xl font-extrabold text-[var(--expense-text)] sm:text-3xl">
                   -{formatIDR(report.totalExpense)}
                 </p>
-                <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                   {report.expenseCount} transaksi &middot; {report.expenseByCategory.length} kategori
                   pengeluaran
                 </p>
@@ -507,7 +507,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                 return (
                   <div
                     key={item.id}
-                    className="space-y-2 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:px-5"
+                    className="space-y-2 border-l-4 border-l-transparent bg-[var(--surface)] px-3.5 py-3 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:px-5 sm:py-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2.5">

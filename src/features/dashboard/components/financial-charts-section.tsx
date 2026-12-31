@@ -70,11 +70,11 @@ export function FinancialChartsSection({
         <CardContent className="flex flex-1 flex-col justify-between gap-4">
           <LazyExpenseCategoryChart items={expenseByCategory} maxItems={4} compact />
           {expenseByCategory.length > 0 ? (
-            <div className="flex items-center justify-between gap-2 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+            <div className="flex items-center justify-between gap-2 border-t-2 border-[var(--border-ink)] pt-2.5 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)] sm:pt-3">
               <span>{expenseByCategory.length} kategori pengeluaran aktif</span>
               <Link
                 href="/reports"
-                className="group font-display inline-flex min-h-[44px] items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] lg:min-h-[36px]"
+                className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] lg:-my-1 lg:min-h-[36px]"
               >
                 Rincian
                 <ArrowRight

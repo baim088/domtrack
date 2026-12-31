@@ -62,7 +62,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
               return (
                 <div
                   key={tx.id}
-                  className="flex flex-col gap-2 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+                  className="flex flex-col gap-2 border-l-4 border-l-transparent bg-[var(--surface)] px-3.5 py-3 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3.5"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span

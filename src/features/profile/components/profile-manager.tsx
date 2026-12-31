@@ -72,7 +72,7 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card elevation="hero" className="bg-[var(--surface)] lg:col-span-5">
-          <CardContent className="space-y-5 p-6">
+          <CardContent className="space-y-4 p-4 sm:space-y-5 sm:p-6">
             <div className="flex items-center gap-4">
               <div
                 aria-hidden="true"
