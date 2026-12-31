@@ -213,9 +213,9 @@ export function BudgetsManager({
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <Badge variant={summary.totalRemaining < 0 ? "expense" : "primary"}>
                 Sisa Anggaran
@@ -232,7 +232,7 @@ export function BudgetsManager({
               >
                 {formatIDR(summary.totalRemaining)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Periode {formatMonthLabel(summary.month)}
               </p>
             </div>
@@ -240,7 +240,7 @@ export function BudgetsManager({
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="default">Total Batas</Badge>
             </div>
@@ -248,7 +248,7 @@ export function BudgetsManager({
               <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {formatIDR(summary.totalBudget)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {summary.budgets.length} kategori pengeluaran dipantau
               </p>
             </div>
@@ -256,7 +256,7 @@ export function BudgetsManager({
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant={overallPercent >= 100 ? "expense" : overallPercent >= 80 ? "warning" : "income"}>
                 Terpakai
@@ -266,7 +266,7 @@ export function BudgetsManager({
               <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
                 {formatIDR(summary.totalSpent)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Dihitung otomatis dari transaksi pengeluaran
               </p>
             </div>

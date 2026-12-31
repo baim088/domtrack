@@ -193,9 +193,9 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
 
       <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <Badge variant="income">Dana Terkumpul</Badge>
               <span className="font-mono text-xs font-bold text-[var(--ink-muted)]">
@@ -206,7 +206,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {formatIDR(summary.totalSaved)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Dari total target {formatIDR(summary.totalTarget)}
               </p>
             </div>
@@ -214,7 +214,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="warning">Sisa Kebutuhan</Badge>
             </div>
@@ -222,7 +222,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {formatIDR(summary.totalRemaining)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Akumulasi kekurangan dari target aktif
               </p>
             </div>
@@ -230,7 +230,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="info">Status Target</Badge>
             </div>
@@ -238,7 +238,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {summary.completedCount} / {summary.goals.length}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Target tabungan sudah tercapai penuh
               </p>
             </div>

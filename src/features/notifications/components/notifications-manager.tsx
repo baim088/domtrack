@@ -222,9 +222,9 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
 
       <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant={summary.unreadCount > 0 ? "primary" : "income"}>Belum Dibaca</Badge>
             </div>
@@ -232,7 +232,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
               <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {summary.unreadCount}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {summary.unreadCount > 0
                   ? "Pengingat aktif yang menunggu kamu cek"
                   : "Semua pengingat sudah kamu baca"}
@@ -242,7 +242,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="default">Total Notifikasi</Badge>
             </div>
@@ -250,7 +250,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
               <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                 {summary.totalCount}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Bebas duplikasi untuk kejadian yang sama
               </p>
             </div>
@@ -258,7 +258,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="info">Preferensi Pengingat</Badge>
             </div>
@@ -268,7 +268,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
               </p>
               <Link
                 href="/settings"
-                className="group font-display mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline lg:min-h-[32px]"
+                className="group font-display -my-1.5 mt-0.5 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--info-text)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
               >
                 <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                 Buka Pengaturan
@@ -336,7 +336,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                 key={item.id}
                 className={item.is_read ? "opacity-80" : meta.unreadCard}
               >
-                <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
+                <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-5">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span
                       aria-hidden="true"
@@ -352,10 +352,10 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                           {formatDate(item.created_at.slice(0, 10))}
                         </span>
                       </div>
-                      <h2 className="font-display mt-2 break-words text-base font-bold text-[var(--ink)]">
+                      <h2 className="font-display mt-1.5 break-words text-base font-bold leading-snug text-[var(--ink)] sm:mt-2">
                         {item.title}
                       </h2>
-                      <p className="mt-1 break-words text-sm text-[var(--ink-muted)]">
+                      <p className="mt-1 break-words text-xs leading-relaxed text-[var(--ink-muted)] sm:text-sm">
                         {item.message}
                       </p>
 
@@ -363,7 +363,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                         <div className="mt-2">
                           <Link
                             href={item.href}
-                            className="group font-display inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:min-h-[32px]"
+                            className="group font-display -my-2 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:-my-1 lg:min-h-[32px]"
                           >
                             Lihat Detail
                             <ArrowRight

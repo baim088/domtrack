@@ -204,9 +204,9 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="income">Pemasukan Bulan Ini</Badge>
             </div>
@@ -214,14 +214,14 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
               <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
                 +{formatIDR(data.totalIncome)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Periode {formatMonthLabel(data.month)}
               </p>
             </div>
           </CardContent>
         </Card>
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="expense">Pengeluaran Bulan Ini</Badge>
             </div>
@@ -229,14 +229,14 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
               <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
                 -{formatIDR(data.totalExpense)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Periode {formatMonthLabel(data.month)}
               </p>
             </div>
           </CardContent>
         </Card>
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="warning">Total Aktivitas</Badge>
             </div>
@@ -245,7 +245,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                 {data.totalEvents}{" "}
                 <span className="text-sm font-bold text-[var(--ink-muted)]">aktivitas</span>
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {data.scheduledCount} jadwal rutin &middot; {data.savingsTargetCount} target tabungan
               </p>
             </div>
@@ -544,7 +544,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                           {event.href ? (
                             <Link
                               href={event.href}
-                              className="font-display inline-flex min-h-[44px] items-center px-1 text-xs font-bold uppercase tracking-[0.04em] text-[var(--info-text)] underline underline-offset-2 sm:mt-1 sm:min-h-[28px] sm:px-0 sm:text-[11px]"
+                              className="font-display -my-2 inline-flex min-h-[44px] items-center px-1 text-xs font-bold uppercase tracking-[0.04em] text-[var(--info-text)] underline underline-offset-2 sm:my-0 sm:mt-1 sm:min-h-[28px] sm:px-0 sm:text-[11px]"
                             >
                               Buka
                             </Link>

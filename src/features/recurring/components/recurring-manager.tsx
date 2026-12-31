@@ -221,9 +221,9 @@ export function RecurringManager({
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="default">Jadwal Aktif</Badge>
             </div>
@@ -234,7 +234,7 @@ export function RecurringManager({
                   / {summary.rules.length}
                 </span>
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {summary.dueOccurrenceCount > 0
                   ? `${summary.dueOccurrenceCount} jadwal menunggu pencatatan`
                   : "Semua jadwal aktif sudah terbarui"}
@@ -244,7 +244,7 @@ export function RecurringManager({
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="income">Estimasi Masuk Bulanan</Badge>
             </div>
@@ -252,7 +252,7 @@ export function RecurringManager({
               <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
                 +{formatIDR(summary.monthlyEstimatedIncome)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Proyeksi pemasukan rutin dari jadwal aktif
               </p>
             </div>
@@ -260,7 +260,7 @@ export function RecurringManager({
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="expense">Estimasi Keluar Bulanan</Badge>
             </div>
@@ -268,7 +268,7 @@ export function RecurringManager({
               <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
                 -{formatIDR(summary.monthlyEstimatedExpense)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Proyeksi tagihan dan pengeluaran rutin aktif
               </p>
             </div>

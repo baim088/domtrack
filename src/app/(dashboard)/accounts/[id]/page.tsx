@@ -90,24 +90,24 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-12">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-12">
         <Card elevation="hero" className="bg-[var(--surface)] md:col-span-5">
-          <CardContent className="py-5">
+          <CardContent className="py-3.5 sm:py-5">
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Saldo Terkini
             </p>
             <p className="font-money mt-1 text-3xl font-extrabold text-[var(--ink)]">
               {formatIDR(account.current_balance)}
             </p>
-            <p className="mt-2 font-mono text-xs text-[var(--ink-muted)]">
+            <p className="mt-1.5 font-mono text-xs text-[var(--ink-muted)] sm:mt-2">
               Saldo Awal: {formatIDR(account.initial_balance)}
             </p>
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-4 md:col-span-7">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:col-span-7">
           <Card elevation="flat">
-            <CardContent className="py-4">
+            <CardContent className="py-3 sm:py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Total Pemasukan</p>
               <p className="font-money mt-1 text-lg font-bold text-[var(--income-text)]">
                 +{formatIDR(account.total_income)}
@@ -115,7 +115,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
             </CardContent>
           </Card>
           <Card elevation="flat">
-            <CardContent className="py-4">
+            <CardContent className="py-3 sm:py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Total Pengeluaran</p>
               <p className="font-money mt-1 text-lg font-bold text-[var(--expense-text)]">
                 -{formatIDR(account.total_expense)}
@@ -123,7 +123,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
             </CardContent>
           </Card>
           <Card elevation="flat">
-            <CardContent className="py-4">
+            <CardContent className="py-3 sm:py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Transfer Masuk</p>
               <p className="font-money mt-1 text-lg font-bold text-[var(--info-text)]">
                 +{formatIDR(account.total_transfer_in)}
@@ -131,7 +131,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
             </CardContent>
           </Card>
           <Card elevation="flat">
-            <CardContent className="py-4">
+            <CardContent className="py-3 sm:py-4">
               <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Transfer Keluar</p>
               <p className="font-money mt-1 text-lg font-bold text-[var(--ink)]">
                 -{formatIDR(account.total_transfer_out)}

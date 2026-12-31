@@ -186,9 +186,9 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
 
       <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="expense">Sisa Utang</Badge>
             </div>
@@ -196,7 +196,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
               <p className="font-money text-2xl font-extrabold text-[var(--expense-text)]">
                 {formatIDR(summary.totalDebtRemaining)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Total pinjaman yang masih perlu kamu bayar
               </p>
             </div>
@@ -204,7 +204,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant="income">Sisa Piutang</Badge>
             </div>
@@ -212,7 +212,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
               <p className="font-money text-2xl font-extrabold text-[var(--income-text)]">
                 {formatIDR(summary.totalReceivableRemaining)}
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 Total dana yang dipinjamkan ke pihak lain
               </p>
             </div>
@@ -220,7 +220,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
         </Card>
 
         <Card className="flex flex-col justify-between">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
               <Badge variant={summary.overdueCount > 0 ? "expense" : "default"}>
                 Status Tagihan
@@ -231,7 +231,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
                 {summary.activeCount}{" "}
                 <span className="text-sm font-bold text-[var(--ink-muted)]">aktif</span>
               </p>
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
                 {summary.overdueCount > 0
                   ? `${summary.overdueCount} melewati jatuh tempo · ${summary.paidCount} lunas`
                   : `${summary.paidCount} catatan sudah lunas`}

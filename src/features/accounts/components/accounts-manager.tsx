@@ -164,7 +164,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
       <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <Card elevation="hero" className="bg-[var(--surface)]">
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5 sm:gap-4 sm:py-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Total Saldo Seluruh Dompet Aktif ({activeAccounts.length} Dompet)

@@ -246,7 +246,7 @@ export function TransfersManager({
                 {transfers.map((tr) => (
                   <div
                     key={tr.id}
-                    className="flex flex-col gap-3 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-sm font-bold">

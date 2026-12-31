@@ -348,7 +348,7 @@ export function TransactionsManager({
       <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <Card elevation="flat">
-        <CardContent className="p-4">
+        <CardContent className="p-3.5 sm:p-4">
           <form onSubmit={handleSearchSubmit} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-12">
               <div className="sm:col-span-8">
@@ -604,7 +604,7 @@ export function TransactionsManager({
           <div className="space-y-3 md:hidden">
             {transactions.map((tx) => (
               <Card key={tx.id}>
-                <CardContent className="space-y-2.5 p-4">
+                <CardContent className="space-y-2 p-3.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate font-bold text-black">{tx.title}</p>
