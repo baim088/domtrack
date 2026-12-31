@@ -336,7 +336,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                 key={item.id}
                 className={item.is_read ? "opacity-80" : meta.unreadCard}
               >
-                <CardContent className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
+                <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span
                       aria-hidden="true"
@@ -352,13 +352,15 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                           {formatDate(item.created_at.slice(0, 10))}
                         </span>
                       </div>
-                      <h2 className="font-display mt-2 text-base font-bold text-[var(--ink)]">
+                      <h2 className="font-display mt-2 break-words text-base font-bold text-[var(--ink)]">
                         {item.title}
                       </h2>
-                      <p className="mt-1 text-sm text-[var(--ink-muted)]">{item.message}</p>
+                      <p className="mt-1 break-words text-sm text-[var(--ink-muted)]">
+                        {item.message}
+                      </p>
 
                       {item.href ? (
-                        <div className="mt-3">
+                        <div className="mt-2">
                           <Link
                             href={item.href}
                             className="group font-display inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] underline-offset-4 hover:underline lg:min-h-[32px]"
@@ -375,7 +377,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
                   </div>
 
                   {!summary.migrationMissing && !item.id.startsWith("overspend-preview-") ? (
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center justify-end gap-2 border-t-2 border-[var(--border-ink)]/15 pt-3 sm:border-t-0 sm:pt-0">
                       <Button
                         type="button"
                         variant="secondary"

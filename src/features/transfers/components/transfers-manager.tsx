@@ -246,20 +246,24 @@ export function TransfersManager({
                 {transfers.map((tr) => (
                   <div
                     key={tr.id}
-                    className="flex flex-wrap items-center justify-between gap-3 bg-white p-4"
+                    className="flex flex-col gap-3 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                        <Badge>{tr.from_account?.name ?? "Dompet Asal"}</Badge>
+                        <Badge className="max-w-full truncate">
+                          {tr.from_account?.name ?? "Dompet Asal"}
+                        </Badge>
                         <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <Badge variant="info">{tr.to_account?.name ?? "Dompet Tujuan"}</Badge>
+                        <Badge variant="info" className="max-w-full truncate">
+                          {tr.to_account?.name ?? "Dompet Tujuan"}
+                        </Badge>
                       </div>
-                      <p className="text-xs text-[var(--ink-muted)]">
+                      <p className="break-words text-xs text-[var(--ink-muted)]">
                         {formatDate(tr.transfer_date)}
                         {tr.note ? ` · ${tr.note}` : ""}
                       </p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-t-2 border-[var(--border-ink)]/15 pt-2.5 sm:justify-end sm:border-t-0 sm:pt-0">
                       <p className="font-money text-base font-extrabold text-black">
                         {formatIDR(tr.amount)}
                       </p>

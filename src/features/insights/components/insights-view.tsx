@@ -313,9 +313,9 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                     return (
                       <div
                         key={cat.id}
-                        className="flex flex-wrap items-center justify-between gap-3 border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3"
+                        className="flex flex-col gap-2 border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
                           <span
                             aria-hidden="true"
                             className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
@@ -326,7 +326,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                           >
                             <Icon className="h-4 w-4" />
                           </span>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-bold text-[var(--ink)]">
                               {cat.name}
                             </p>
@@ -338,7 +338,7 @@ export function InsightsView({ data }: { data: FinancialInsightsData }) {
                           </div>
                         </div>
 
-                        <div className="text-right">
+                        <div className="shrink-0 pl-12 text-right sm:pl-0">
                           <p className="font-money text-sm font-extrabold text-[var(--ink)]">
                             {formatIDR(cat.currentTotal)}
                           </p>

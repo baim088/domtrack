@@ -62,7 +62,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
               return (
                 <div
                   key={tx.id}
-                  className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:px-5"
+                  className="flex flex-col gap-2 border-l-4 border-l-transparent bg-[var(--surface)] px-4 py-3.5 transition-[background-color,border-color] duration-150 ease-out hover:border-l-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span
@@ -89,7 +89,7 @@ export function RecentTransactionsCard({ month, transactions }: RecentTransactio
                   </div>
 
                   <p
-                    className={`font-money shrink-0 text-sm font-extrabold sm:text-base ${
+                    className={`font-money shrink-0 pl-12 text-right text-sm font-extrabold sm:pl-0 sm:text-base ${
                       tx.type === "income"
                         ? "text-[var(--income-text)]"
                         : "text-[var(--expense-text)]"

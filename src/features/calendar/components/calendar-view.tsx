@@ -499,8 +499,8 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                       key={event.id}
                       className="border-2 border-[var(--border-ink)] bg-[var(--surface)] p-3"
                     >
-                      <div className="flex items-start justify-between gap-2.5">
-                        <div className="flex min-w-0 items-start gap-2.5">
+                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
                           <span
                             aria-hidden="true"
                             className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)]"
@@ -511,19 +511,23 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                           >
                             <IconComp className="h-4 w-4" />
                           </span>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <Badge variant={badge.variant}>{badge.label}</Badge>
-                            <p className="mt-1 truncate text-sm font-bold text-[var(--ink)]">
+                            <p className="mt-1 break-words text-sm font-bold text-[var(--ink)]">
                               {event.title}
                             </p>
-                            <p className="text-xs text-[var(--ink-muted)]">{event.subtitle}</p>
+                            <p className="break-words text-xs text-[var(--ink-muted)]">
+                              {event.subtitle}
+                            </p>
                             {event.note ? (
-                              <p className="mt-1 text-xs text-[var(--ink-muted)]">{event.note}</p>
+                              <p className="mt-1 break-words text-xs text-[var(--ink-muted)]">
+                                {event.note}
+                              </p>
                             ) : null}
                           </div>
                         </div>
 
-                        <div className="shrink-0 text-right">
+                        <div className="flex shrink-0 items-center justify-between gap-2 border-t-2 border-[var(--border-ink)]/15 pt-2 sm:block sm:border-t-0 sm:pt-0 sm:text-right">
                           <p
                             className={`font-money text-sm font-extrabold ${
                               event.txType === "income"
@@ -540,7 +544,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                           {event.href ? (
                             <Link
                               href={event.href}
-                              className="font-display mt-1 inline-block text-[11px] font-bold uppercase tracking-[0.04em] text-[var(--info-text)] underline underline-offset-2"
+                              className="font-display inline-flex min-h-[44px] items-center px-1 text-xs font-bold uppercase tracking-[0.04em] text-[var(--info-text)] underline underline-offset-2 sm:mt-1 sm:min-h-[28px] sm:px-0 sm:text-[11px]"
                             >
                               Buka
                             </Link>

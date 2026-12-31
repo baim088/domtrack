@@ -158,17 +158,17 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                 {transactions.map((tx) => (
                   <div
                     key={tx.id}
-                    className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5"
+                    className="flex flex-col gap-1.5 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-black">{tx.title}</p>
-                      <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                      <p className="mt-0.5 break-words text-xs text-[var(--ink-muted)]">
                         {formatDateID(tx.transaction_date, dateFormat)} &middot; {tx.category?.name ?? "Kategori"}
                         {tx.note ? ` · ${tx.note}` : ""}
                       </p>
                     </div>
                     <p
-                      className={`font-money shrink-0 text-sm font-extrabold ${
+                      className={`font-money shrink-0 self-end text-sm font-extrabold sm:self-auto ${
                         tx.type === "income"
                           ? "text-[var(--income-text)]"
                           : "text-[var(--expense-text)]"
@@ -201,21 +201,21 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                   return (
                     <div
                       key={tr.id}
-                      className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5"
+                      className="flex flex-col gap-1.5 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate font-bold text-black">
                           {isIncoming
                             ? `Dari ${tr.from_account?.name ?? "Dompet"}`
                             : `Ke ${tr.to_account?.name ?? "Dompet"}`}
                         </p>
-                        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                        <p className="mt-0.5 break-words text-xs text-[var(--ink-muted)]">
                           {formatDateID(tr.transfer_date, dateFormat)}
                           {tr.note ? ` · ${tr.note}` : ""}
                         </p>
                       </div>
                       <p
-                        className={`font-money shrink-0 text-sm font-extrabold ${
+                        className={`font-money shrink-0 self-end text-sm font-extrabold sm:self-auto ${
                           isIncoming ? "text-[var(--info-text)]" : "text-[var(--ink)]"
                         }`}
                       >

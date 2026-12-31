@@ -270,11 +270,11 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
             {archivedAll.map((cat) => (
               <div
                 key={cat.id}
-                className="flex items-center justify-between gap-3 border-2 border-black bg-white p-3"
+                className="flex flex-col gap-3 border-2 border-black bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
-                  <p className="font-bold">{cat.name}</p>
-                  <div className="mt-1 flex gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold">{cat.name}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
                     <Badge variant={cat.type === "income" ? "income" : "expense"}>
                       {cat.type === "income" ? "Pemasukan" : "Pengeluaran"}
                     </Badge>
@@ -288,6 +288,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                   size="sm"
                   disabled={isPending}
                   onClick={() => handleRestore(cat)}
+                  className="shrink-0 self-end sm:self-auto"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Aktifkan
