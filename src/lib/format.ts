@@ -47,7 +47,10 @@ export function formatIDR(amount: number): string {
   return `${sign}Rp ${formatGroupedDigitsID(Math.abs(safe))}`;
 }
 
-export function formatSignedIDR(amount: number, type: "income" | "expense"): string {
+export function formatSignedIDR(
+  amount: number,
+  type: "income" | "expense",
+): string {
   const safe = Number.isFinite(amount) ? Math.abs(Math.round(amount)) : 0;
   const sign = type === "income" ? "+" : "-";
   return `${sign}Rp ${formatGroupedDigitsID(safe)}`;
@@ -59,11 +62,17 @@ export function formatCompactIDR(amount: number): string {
   const abs = Math.abs(safe);
 
   if (abs >= 1_000_000_000) {
-    const val = (abs / 1_000_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    const val = (abs / 1_000_000_000)
+      .toFixed(1)
+      .replace(/\.0$/, "")
+      .replace(".", ",");
     return `${sign}Rp${val} M`;
   }
   if (abs >= 1_000_000) {
-    const val = (abs / 1_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    const val = (abs / 1_000_000)
+      .toFixed(1)
+      .replace(/\.0$/, "")
+      .replace(".", ",");
     return `${sign}Rp${val} jt`;
   }
   if (abs >= 1_000) {
@@ -75,7 +84,7 @@ export function formatCompactIDR(amount: number): string {
 
 export function formatDateID(
   dateStr: string,
-  format: DateFormatPreference = "dd MMM yyyy"
+  format: DateFormatPreference = "dd MMM yyyy",
 ): string {
   const isoDay = dateStr.length >= 10 ? dateStr.slice(0, 10) : dateStr;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDay);
@@ -117,22 +126,35 @@ export function formatMonthLabel(yearMonth: string): string {
   return `${longMonth} ${year}`;
 }
 
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function getWibDateParts(now: Date = new Date()): {
+  year: string;
+  month: string;
+  day: string;
+} {
+  const wib = new Date(now.getTime() + WIB_OFFSET_MS);
+  return {
+    year: String(wib.getUTCFullYear()),
+    month: String(wib.getUTCMonth() + 1).padStart(2, "0"),
+    day: String(wib.getUTCDate()).padStart(2, "0"),
+  };
+}
+
 export function todayISO(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  const { year, month, day } = getWibDateParts();
+  return `${year}-${month}-${day}`;
 }
 
 export function currentMonthISO(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  return `${y}-${m}`;
+  const { year, month } = getWibDateParts();
+  return `${year}-${month}`;
 }
 
-export function getMonthRange(yearMonth: string): { start: string; end: string } {
+export function getMonthRange(yearMonth: string): {
+  start: string;
+  end: string;
+} {
   const [year, month] = yearMonth.split("-").map(Number);
   const start = `${year}-${String(month).padStart(2, "0")}-01`;
   const lastDay = new Date(year, month, 0).getDate();
