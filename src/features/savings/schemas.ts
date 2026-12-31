@@ -37,9 +37,7 @@ export const savingContributionSchema = z.object({
     .number({ message: "Nominal harus berupa angka." })
     .positive("Nominal harus lebih dari Rp0.")
     .max(999999999999, "Nominal terlalu besar."),
-  contribution_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal mutasi belum dipilih."),
+  contribution_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal mutasi belum dipilih."),
   note: z.string().trim().max(300, "Catatan maksimal 300 karakter.").optional().nullable(),
 });
 

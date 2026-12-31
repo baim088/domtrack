@@ -495,8 +495,8 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                 <div>
                   <p className="text-sm font-bold text-[var(--ink)]">Tampilkan Misi &amp; Poin</p>
                   <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                    Aktifkan untuk melihat progres misi bulanan, klaim poin, dan jenjang gelar.
-                    Kamu bisa matikan kapan saja untuk tampilan yang lebih polos.
+                    Aktifkan untuk melihat progres misi bulanan, klaim poin, dan jenjang gelar. Kamu
+                    bisa matikan kapan saja untuk tampilan yang lebih polos.
                   </p>
                 </div>
                 <input
@@ -602,7 +602,10 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                 {parsedBackup ? (
                   <div className="space-y-3 border-2 border-[var(--border-ink)] bg-[var(--success-soft)] p-3.5 text-xs">
                     <div className="flex items-center gap-2 font-bold text-[var(--ink)]">
-                      <CheckCircle2 className="h-4 w-4 text-[var(--income-text)]" aria-hidden="true" />
+                      <CheckCircle2
+                        className="h-4 w-4 text-[var(--income-text)]"
+                        aria-hidden="true"
+                      />
                       <span>File valid dan siap dipulihkan</span>
                     </div>
                     <div className="space-y-1 font-mono text-[var(--ink-muted)]">
@@ -611,8 +614,8 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                         {parsedBackup.fileName}
                       </p>
                       <p>
-                        Diekspor: {formatDate(parsedBackup.payload.exported_at.slice(0, 10))} &middot;{" "}
-                        {parsedBackup.totalRows} baris data
+                        Diekspor: {formatDate(parsedBackup.payload.exported_at.slice(0, 10))}{" "}
+                        &middot; {parsedBackup.totalRows} baris data
                       </p>
                       <p>
                         {parsedBackup.payload.data.accounts.length} dompet &middot;{" "}
@@ -664,9 +667,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
                     <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                     Terlindungi
                   </Badge>
-                  <Badge variant="default">
-                    Sejak {formatDate(data.createdAt.slice(0, 10))}
-                  </Badge>
+                  <Badge variant="default">Sejak {formatDate(data.createdAt.slice(0, 10))}</Badge>
                 </div>
               </div>
 

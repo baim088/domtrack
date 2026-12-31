@@ -171,7 +171,9 @@ export function FinancialSummaryCards({
             <div className="min-w-0">
               <p
                 className={`font-money break-words text-xl font-extrabold xl:text-2xl ${
-                  budgetSummary.totalRemaining < 0 ? "text-[var(--expense-text)]" : "text-[var(--ink)]"
+                  budgetSummary.totalRemaining < 0
+                    ? "text-[var(--expense-text)]"
+                    : "text-[var(--ink)]"
                 }`}
               >
                 {budgetSummary.totalRemaining < 0

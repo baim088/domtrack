@@ -13,10 +13,7 @@ interface TransfersPageProps {
 
 export default async function TransfersPage({ searchParams }: TransfersPageProps) {
   const params = await searchParams;
-  const [accounts, transfers] = await Promise.all([
-    getAccountBalances(false),
-    getTransfers(100),
-  ]);
+  const [accounts, transfers] = await Promise.all([getAccountBalances(false), getTransfers(100)]);
 
   return (
     <TransfersManager

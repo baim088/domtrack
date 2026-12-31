@@ -92,7 +92,9 @@ export function DomTrackLogo({
       )}
     >
       <DomTrackMark className={s.mark} />
-      <span className={cn("flex-col leading-none", hideWordmarkOnMobile ? "hidden sm:flex" : "flex")}>
+      <span
+        className={cn("flex-col leading-none", hideWordmarkOnMobile ? "hidden sm:flex" : "flex")}
+      >
         <span
           className={cn(
             "font-display relative font-bold tracking-[-0.03em] text-[var(--ink)]",

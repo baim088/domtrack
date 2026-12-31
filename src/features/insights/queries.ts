@@ -1,5 +1,11 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
-import { currentMonthISO, formatIDR, formatMonthLabel, getMonthRange, todayISO } from "@/lib/format";
+import {
+  currentMonthISO,
+  formatIDR,
+  formatMonthLabel,
+  getMonthRange,
+  todayISO,
+} from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 
 export interface CategoryInsightMover {
@@ -66,15 +72,7 @@ export interface FinancialInsightsData {
   highlights: InsightHighlight[];
 }
 
-const WEEKDAY_NAMES = [
-  "Minggu",
-  "Senin",
-  "Selasa",
-  "Rabu",
-  "Kamis",
-  "Jumat",
-  "Sabtu",
-] as const;
+const WEEKDAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
 
 function previousMonthISO(yearMonth: string): string {
   const [y, m] = yearMonth.split("-").map(Number);
@@ -107,7 +105,9 @@ export async function getFinancialInsights(monthInput?: string): Promise<Financi
   const [currRes, prevRes] = await Promise.all([
     supabase
       .from("transactions")
-      .select("id, title, type, amount, transaction_date, category_id, category:categories(id, name, icon, color)")
+      .select(
+        "id, title, type, amount, transaction_date, category_id, category:categories(id, name, icon, color)"
+      )
       .gte("transaction_date", start)
       .lte("transaction_date", end)
       .order("transaction_date", { ascending: false }),
@@ -343,7 +343,9 @@ export async function getFinancialInsights(monthInput?: string): Promise<Financi
     }
   }
 
-  const biggestSpike = sortedMovers.find((m) => m.prevTotal > 0 && m.deltaAmount > 0 && (m.deltaPercent ?? 0) >= 20);
+  const biggestSpike = sortedMovers.find(
+    (m) => m.prevTotal > 0 && m.deltaAmount > 0 && (m.deltaPercent ?? 0) >= 20
+  );
   if (biggestSpike) {
     highlights.push({
       id: "category-spike",

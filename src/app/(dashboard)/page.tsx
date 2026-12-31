@@ -1,10 +1,6 @@
 import * as React from "react";
 import type { Metadata } from "next";
-import {
-  getCachedProfile,
-  getCachedUser,
-  resolveDisplayName,
-} from "@/lib/supabase/auth-cache";
+import { getCachedProfile, getCachedUser, resolveDisplayName } from "@/lib/supabase/auth-cache";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { DashboardView } from "@/features/dashboard/components/dashboard-view";
 import { getDashboardGamificationPill } from "@/features/quests/queries";
@@ -34,17 +30,13 @@ async function DashboardContent({ month }: { month: string }) {
 
   const displayName = user ? getFirstName(resolveDisplayName(user, profile)) : "Teman";
 
-  return (
-    <DashboardView data={data} userName={displayName} gamificationPill={gamificationPill} />
-  );
+  return <DashboardView data={data} userName={displayName} gamificationPill={gamificationPill} />;
 }
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const params = await searchParams;
   const month =
-    params.month && /^\d{4}-\d{2}$/.test(params.month)
-      ? params.month
-      : currentMonthISO();
+    params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : currentMonthISO();
 
   return (
     <React.Suspense key={month} fallback={<PageSkeleton />}>

@@ -74,10 +74,12 @@ export function RecurringManager({
   const [editing, setEditing] = React.useState<RecurringTransactionWithRelations | null>(null);
   const [txType, setTxType] = React.useState<TransactionType>("expense");
   const [frequency, setFrequency] = React.useState<RecurringFrequency>("monthly");
-  const [historyRule, setHistoryRule] =
-    React.useState<RecurringTransactionWithRelations | null>(null);
-  const [deleteTarget, setDeleteTarget] =
-    React.useState<RecurringTransactionWithRelations | null>(null);
+  const [historyRule, setHistoryRule] = React.useState<RecurringTransactionWithRelations | null>(
+    null
+  );
+  const [deleteTarget, setDeleteTarget] = React.useState<RecurringTransactionWithRelations | null>(
+    null
+  );
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -209,12 +211,7 @@ export function RecurringManager({
               <strong>{summary.dueRuleCount}</strong> aturan aktif yang siap dicatat ke Transaksi.
             </p>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            disabled={isPending}
-            onClick={() => handleProcessDue()}
-          >
+          <Button type="button" size="sm" disabled={isPending} onClick={() => handleProcessDue()}>
             <Zap className="h-3.5 w-3.5" aria-hidden="true" />
             Catat Semua Sekarang
           </Button>

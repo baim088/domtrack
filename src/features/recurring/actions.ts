@@ -73,10 +73,7 @@ export async function createRecurringAction(formData: FormData): Promise<ActionR
   return { success: "Sip! Jadwal transaksi rutin berhasil ditambahkan." };
 }
 
-export async function updateRecurringAction(
-  id: string,
-  formData: FormData
-): Promise<ActionResult> {
+export async function updateRecurringAction(id: string, formData: FormData): Promise<ActionResult> {
   const parsed = recurringSchema.safeParse({
     type: formData.get("type"),
     title: formData.get("title"),
@@ -167,7 +164,10 @@ export async function toggleRecurringActiveAction(
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, status jadwal belum berhasil diubah. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, status jadwal belum berhasil diubah. Coba lagi, ya."
+      ),
     };
   }
 
@@ -228,7 +228,10 @@ export async function processDueRecurringAction(ruleId?: string): Promise<Action
   const { data: dueRules, error: fetchError } = await query;
   if (fetchError) {
     return {
-      error: friendlyError(fetchError.message, "Ada masalah saat memuat jadwal rutin. Coba lagi, ya."),
+      error: friendlyError(
+        fetchError.message,
+        "Ada masalah saat memuat jadwal rutin. Coba lagi, ya."
+      ),
     };
   }
 

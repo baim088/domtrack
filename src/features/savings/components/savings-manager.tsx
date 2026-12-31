@@ -14,10 +14,7 @@ import {
 } from "lucide-react";
 import type { ContributionType, SavingsContributionRow } from "@/types/database.types";
 import type { ActionResult } from "@/features/accounts/actions";
-import type {
-  SavingGoalWithContributions,
-  SavingsSummary,
-} from "@/features/savings/queries";
+import type { SavingGoalWithContributions, SavingsSummary } from "@/features/savings/queries";
 import {
   addSavingContributionAction,
   createSavingGoalAction,
@@ -66,9 +63,8 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
   const [contribType, setContribType] = React.useState<ContributionType>("deposit");
 
   const [historyGoal, setHistoryGoal] = React.useState<SavingGoalWithContributions | null>(null);
-  const [deleteGoalTarget, setDeleteGoalTarget] = React.useState<SavingGoalWithContributions | null>(
-    null
-  );
+  const [deleteGoalTarget, setDeleteGoalTarget] =
+    React.useState<SavingGoalWithContributions | null>(null);
   const [deleteContribTarget, setDeleteContribTarget] =
     React.useState<SavingsContributionRow | null>(null);
 
@@ -179,7 +175,10 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
       </div>
 
       {summary.migrationMissing ? (
-        <div role="alert" className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm">
+        <div
+          role="alert"
+          className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm"
+        >
           <p className="font-bold">Tabel Phase 2A belum tersedia di Supabase.</p>
           <p className="mt-1 text-[var(--ink-muted)]">
             Jalankan file{" "}
@@ -262,7 +261,10 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
         <div className="grid gap-4 md:grid-cols-2">
           {summary.goals.map((goal) => {
             const Icon = getLucideIcon(goal.icon);
-            const barWidth = Math.min(100, Math.max(goal.current_amount > 0 ? 3 : 0, goal.percentage));
+            const barWidth = Math.min(
+              100,
+              Math.max(goal.current_amount > 0 ? 3 : 0, goal.percentage)
+            );
             return (
               <Card key={goal.id} interactive className="flex flex-col justify-between">
                 <CardHeader className="flex-row items-start justify-between gap-3">
@@ -327,7 +329,8 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                         {formatIDR(goal.current_amount)}
                       </p>
                       <p className="font-mono text-xs font-bold text-[var(--ink-muted)]">
-                        {Math.round(goal.percentage)}% &middot; Target {formatIDR(goal.target_amount)}
+                        {Math.round(goal.percentage)}% &middot; Target{" "}
+                        {formatIDR(goal.target_amount)}
                       </p>
                     </div>
                     <div
@@ -389,7 +392,9 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
       <Dialog open={goalDialogOpen} onOpenChange={setGoalDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingGoal ? "Ubah Target Tabungan" : "Buat Target Tabungan"}</DialogTitle>
+            <DialogTitle>
+              {editingGoal ? "Ubah Target Tabungan" : "Buat Target Tabungan"}
+            </DialogTitle>
             <DialogDescription>
               Tentukan target nominal dan tenggatnya, lalu mulai kumpulkan dananya pelan-pelan.
             </DialogDescription>

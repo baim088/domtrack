@@ -35,7 +35,10 @@ export async function createCategoryAction(formData: FormData): Promise<ActionRe
       return { error: "Kategori dengan nama dan jenis yang sama sudah ada." };
     }
     return {
-      error: friendlyError(error.message, "Yah, kategori baru belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, kategori baru belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -97,7 +100,10 @@ export async function updateCategoryAction(id: string, formData: FormData): Prom
       return { error: "Kategori dengan nama dan jenis yang sama sudah ada." };
     }
     return {
-      error: friendlyError(error.message, "Yah, perubahan kategori belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, perubahan kategori belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -138,15 +144,12 @@ export async function deleteOrArchiveCategoryAction(id: string): Promise<ActionR
     revalidatePath("/categories");
     revalidatePath("/transactions");
     return {
-      success: "Kategori ini diarsipkan karena sudah dipakai di transaksi, supaya riwayatmu tetap rapi.",
+      success:
+        "Kategori ini diarsipkan karena sudah dipakai di transaksi, supaya riwayatmu tetap rapi.",
     };
   }
 
-  const { error } = await supabase
-    .from("categories")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  const { error } = await supabase.from("categories").delete().eq("id", id).eq("user_id", user.id);
 
   if (error) {
     return {
@@ -175,7 +178,10 @@ export async function restoreCategoryAction(id: string): Promise<ActionResult> {
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Kategori belum berhasil diaktifkan kembali. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Kategori belum berhasil diaktifkan kembali. Coba lagi, ya."
+      ),
     };
   }
 

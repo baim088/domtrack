@@ -246,18 +246,15 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
                 <span className="text-sm font-bold text-[var(--ink-muted)]">aktivitas</span>
               </p>
               <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
-                {data.scheduledCount} jadwal rutin &middot; {data.savingsTargetCount} target tabungan
+                {data.scheduledCount} jadwal rutin &middot; {data.savingsTargetCount} target
+                tabungan
               </p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Filter aktivitas kalender"
-        className="flex flex-wrap gap-2"
-      >
+      <div role="tablist" aria-label="Filter aktivitas kalender" className="flex flex-wrap gap-2">
         {FILTER_OPTIONS.map((opt) => {
           const active = filterKind === opt.value;
           return (
@@ -284,7 +281,9 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-3">
             <div>
               <CardTitle>{formatMonthLabel(data.month)}</CardTitle>
-              <CardDescription>Klik tanggal untuk melihat rincian aktivitas hari itu.</CardDescription>
+              <CardDescription>
+                Klik tanggal untuk melihat rincian aktivitas hari itu.
+              </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold uppercase text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1">

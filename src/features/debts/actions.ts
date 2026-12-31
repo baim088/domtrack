@@ -103,7 +103,10 @@ export async function updateDebtAction(id: string, formData: FormData): Promise<
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, perubahan catatan belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, perubahan catatan belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -216,7 +219,10 @@ export async function deleteDebtPaymentAction(id: string): Promise<ActionResult>
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Riwayat pembayaran belum berhasil dihapus. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Riwayat pembayaran belum berhasil dihapus. Coba lagi, ya."
+      ),
     };
   }
 

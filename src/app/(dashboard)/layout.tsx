@@ -13,11 +13,7 @@ import { SetupBanner } from "@/components/layout/setup-banner";
 import { DateFormatProvider } from "@/components/preferences/date-format-provider";
 import { ThemeSync } from "@/components/theme/theme-provider";
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured()) {
     return <SetupBanner />;
   }
@@ -36,15 +32,11 @@ export default async function DashboardLayout({
   ]);
 
   const userName = resolveDisplayName(user, profile);
-  const gamificationBadge = prefState.preferences.gamification_enabled
-    ? gamificationSummary
-    : null;
+  const gamificationBadge = prefState.preferences.gamification_enabled ? gamificationSummary : null;
 
   return (
     <DateFormatProvider initialFormat={prefState.preferences.date_format}>
-      {!prefState.migrationMissing ? (
-        <ThemeSync serverTheme={prefState.preferences.theme} />
-      ) : null}
+      {!prefState.migrationMissing ? <ThemeSync serverTheme={prefState.preferences.theme} /> : null}
       <AppShell
         userName={userName}
         userEmail={user.email ?? ""}

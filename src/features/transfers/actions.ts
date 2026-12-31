@@ -53,11 +53,7 @@ export async function deleteTransferAction(id: string): Promise<ActionResult> {
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
-  const { error } = await supabase
-    .from("transfers")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  const { error } = await supabase.from("transfers").delete().eq("id", id).eq("user_id", user.id);
 
   if (error) {
     return {

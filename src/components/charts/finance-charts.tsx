@@ -110,7 +110,11 @@ export function IncomeExpenseBarChart({
           />
           <YAxis
             tickFormatter={(v) => formatCompactIDR(Number(v))}
-            tick={{ fontSize: 11, fill: "var(--ink)", fontFamily: "var(--font-mono)" }}
+            tick={{
+              fontSize: 11,
+              fill: "var(--ink)",
+              fontFamily: "var(--font-mono)",
+            }}
             axisLine={{ stroke: "var(--border-ink)", strokeWidth: 2 }}
             tickLine={{ stroke: "var(--border-ink)" }}
             width={68}

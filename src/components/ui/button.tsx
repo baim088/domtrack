@@ -14,8 +14,7 @@ const buttonVariants = cva(
           "bg-[var(--surface)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)] hover:bg-[var(--primary-soft)] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
         danger:
           "bg-[var(--danger)] text-[var(--danger-ink)] shadow-[4px_4px_0_var(--shadow-ink)] hover:bg-[var(--danger-hover)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_var(--shadow-ink)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none",
-        info:
-          "bg-[var(--info)] text-[var(--info-ink)] shadow-[4px_4px_0_var(--shadow-ink)] hover:bg-[var(--info-hover)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_var(--shadow-ink)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none",
+        info: "bg-[var(--info)] text-[var(--info-ink)] shadow-[4px_4px_0_var(--shadow-ink)] hover:bg-[var(--info-hover)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_var(--shadow-ink)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none",
         ghost:
           "border-transparent bg-transparent text-[var(--ink)] shadow-none hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
       },
@@ -34,8 +33,7 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
 

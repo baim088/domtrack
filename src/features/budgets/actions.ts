@@ -80,7 +80,10 @@ export async function updateBudgetAction(id: string, formData: FormData): Promis
       return { error: "Anggaran untuk kategori dan bulan ini sudah kamu buat sebelumnya." };
     }
     return {
-      error: friendlyError(error.message, "Yah, perubahan anggaran belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, perubahan anggaran belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -97,11 +100,7 @@ export async function deleteBudgetAction(id: string): Promise<ActionResult> {
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
-  const { error } = await supabase
-    .from("budgets")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  const { error } = await supabase.from("budgets").delete().eq("id", id).eq("user_id", user.id);
 
   if (error) {
     return {
@@ -135,7 +134,10 @@ export async function copyPreviousMonthBudgetsAction(targetMonth: string): Promi
 
   if (fetchError) {
     return {
-      error: friendlyError(fetchError.message, "Ada masalah saat mengambil anggaran bulan lalu. Coba lagi, ya."),
+      error: friendlyError(
+        fetchError.message,
+        "Ada masalah saat mengambil anggaran bulan lalu. Coba lagi, ya."
+      ),
     };
   }
   if (!prevRows || prevRows.length === 0) {
@@ -166,7 +168,10 @@ export async function copyPreviousMonthBudgetsAction(targetMonth: string): Promi
   const { error: insertError } = await supabase.from("budgets").insert(toInsert);
   if (insertError) {
     return {
-      error: friendlyError(insertError.message, "Yah, anggaran bulan lalu belum berhasil disalin. Coba lagi, ya."),
+      error: friendlyError(
+        insertError.message,
+        "Yah, anggaran bulan lalu belum berhasil disalin. Coba lagi, ya."
+      ),
     };
   }
 

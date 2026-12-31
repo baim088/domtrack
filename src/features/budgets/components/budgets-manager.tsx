@@ -2,15 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Copy,
-  Pencil,
-  PieChart,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Pencil, PieChart, Plus, Trash2 } from "lucide-react";
 import type { BudgetWithProgress, CategoryRow } from "@/types/database.types";
 import type { ActionResult } from "@/features/accounts/actions";
 import type { MonthlyBudgetSummary } from "@/features/budgets/queries";
@@ -135,9 +127,7 @@ export function BudgetsManager({
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Kelola Anggaran &middot; {formatMonthLabel(summary.month)}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Anggaran Bulanan
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Anggaran Bulanan</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Tentukan batas pengeluaran per kategori supaya keuanganmu tetap terkontrol.
           </p>
@@ -168,11 +158,7 @@ export function BudgetsManager({
             </Button>
           ) : null}
           {summary.budgets.length > 0 ? (
-            <Button
-              type="button"
-              onClick={openCreate}
-              disabled={remainingUnbudgetedCount === 0}
-            >
+            <Button type="button" onClick={openCreate} disabled={remainingUnbudgetedCount === 0}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Tambah Anggaran
             </Button>
@@ -181,10 +167,16 @@ export function BudgetsManager({
       </div>
 
       {summary.migrationMissing ? (
-        <div role="alert" className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm">
+        <div
+          role="alert"
+          className="border-2 border-[var(--border-ink)] bg-[var(--warning-soft)] p-4 text-sm"
+        >
           <p className="font-bold">Tabel Phase 2A belum tersedia di Supabase.</p>
           <p className="mt-1 text-[var(--ink-muted)]">
-            Jalankan file <code className="font-mono font-bold">supabase/migrations/0002_phase2a_budgets_savings.sql</code>{" "}
+            Jalankan file{" "}
+            <code className="font-mono font-bold">
+              supabase/migrations/0002_phase2a_budgets_savings.sql
+            </code>{" "}
             di Supabase SQL Editor, lalu muat ulang halaman ini.
           </p>
         </div>
@@ -199,7 +191,10 @@ export function BudgetsManager({
             summary.exceededCount > 0 ? "bg-[var(--danger-soft)]" : "bg-[var(--warning-soft)]"
           }`}
         >
-          <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--expense-text)]" aria-hidden="true" />
+          <AlertTriangle
+            className="h-5 w-5 shrink-0 text-[var(--expense-text)]"
+            aria-hidden="true"
+          />
           <p>
             {summary.exceededCount > 0
               ? `${summary.exceededCount} anggaran telah melewati batas`
@@ -258,7 +253,11 @@ export function BudgetsManager({
         <Card className="flex flex-col justify-between">
           <CardContent className="flex h-full flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-5">
             <div>
-              <Badge variant={overallPercent >= 100 ? "expense" : overallPercent >= 80 ? "warning" : "income"}>
+              <Badge
+                variant={
+                  overallPercent >= 100 ? "expense" : overallPercent >= 80 ? "warning" : "income"
+                }
+              >
                 Terpakai
               </Badge>
             </div>
@@ -281,15 +280,16 @@ export function BudgetsManager({
           description="Yuk, mulai atur batas pengeluaran per kategori supaya keuanganmu tetap terkontrol!"
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <Button type="button" variant="secondary" disabled={isPending} onClick={handleCopyPrevious}>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isPending}
+                onClick={handleCopyPrevious}
+              >
                 <Copy className="h-4 w-4" aria-hidden="true" />
                 Salin Bulan Lalu
               </Button>
-              <Button
-                type="button"
-                onClick={openCreate}
-                disabled={remainingUnbudgetedCount === 0}
-              >
+              <Button type="button" onClick={openCreate} disabled={remainingUnbudgetedCount === 0}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Tambah Anggaran
               </Button>
@@ -300,7 +300,10 @@ export function BudgetsManager({
         <div className="grid gap-4 md:grid-cols-2">
           {summary.budgets.map((budget) => {
             const Icon = getLucideIcon(budget.category?.icon);
-            const barWidth = Math.min(100, Math.max(budget.spent_amount > 0 ? 3 : 0, budget.percentage));
+            const barWidth = Math.min(
+              100,
+              Math.max(budget.spent_amount > 0 ? 3 : 0, budget.percentage)
+            );
             const barColor =
               budget.status === "exceeded"
                 ? "var(--danger)"
@@ -427,8 +430,8 @@ export function BudgetsManager({
           <DialogHeader>
             <DialogTitle>{editing ? "Ubah Anggaran" : "Tambah Anggaran Bulanan"}</DialogTitle>
             <DialogDescription>
-              Periode {formatMonthLabel(summary.month)}. Pemakaiannya langsung dihitung otomatis dari
-              transaksi pengeluaranmu di kategori ini.
+              Periode {formatMonthLabel(summary.month)}. Pemakaiannya langsung dihitung otomatis
+              dari transaksi pengeluaranmu di kategori ini.
             </DialogDescription>
           </DialogHeader>
 

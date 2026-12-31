@@ -51,7 +51,11 @@ export async function updatePreferencesAction(formData: FormData): Promise<Actio
   if (error) {
     const msg = error.message.toLowerCase();
     // Graceful fallback when migration 0009 has not added gamification_enabled yet
-    if (error.code === "42703" || error.code === "PGRST204" || msg.includes("gamification_enabled")) {
+    if (
+      error.code === "42703" ||
+      error.code === "PGRST204" ||
+      msg.includes("gamification_enabled")
+    ) {
       const fallback = await supabase
         .from("user_preferences")
         .upsert(basePayload, { onConflict: "user_id" });
@@ -68,11 +72,15 @@ export async function updatePreferencesAction(formData: FormData): Promise<Actio
     }
     if (error.code === "42P01" || error.code === "PGRST205" || msg.includes("schema cache")) {
       return {
-        error: "Tabel preferensi belum tersedia. Jalankan migrasi Phase 3 dulu di Supabase SQL Editor, ya.",
+        error:
+          "Tabel preferensi belum tersedia. Jalankan migrasi Phase 3 dulu di Supabase SQL Editor, ya.",
       };
     }
     return {
-      error: friendlyError(error.message, "Yah, preferensi belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, preferensi belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -176,165 +184,143 @@ export async function restoreBackupAction(rawJson: string): Promise<ActionResult
       label: "dompet",
       count: d.accounts.length,
       run: () =>
-        supabase
-          .from("accounts")
-          .upsert(
-            d.accounts.map((row) => ({ ...row, user_id: uid })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("accounts").upsert(
+          d.accounts.map((row) => ({ ...row, user_id: uid })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "kategori",
       count: d.categories.length,
       run: () =>
-        supabase
-          .from("categories")
-          .upsert(
-            d.categories.map((row) => ({ ...row, user_id: uid })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("categories").upsert(
+          d.categories.map((row) => ({ ...row, user_id: uid })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "target tabungan",
       count: d.savings_goals.length,
       run: () =>
-        supabase
-          .from("savings_goals")
-          .upsert(
-            d.savings_goals.map((row) => ({
-              ...row,
-              user_id: uid,
-              target_date: row.target_date ?? null,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("savings_goals").upsert(
+          d.savings_goals.map((row) => ({
+            ...row,
+            user_id: uid,
+            target_date: row.target_date ?? null,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "transaksi rutin",
       count: d.recurring_transactions.length,
       run: () =>
-        supabase
-          .from("recurring_transactions")
-          .upsert(
-            d.recurring_transactions.map((row) => ({
-              ...row,
-              user_id: uid,
-              end_date: row.end_date ?? null,
-              last_run_date: row.last_run_date ?? null,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("recurring_transactions").upsert(
+          d.recurring_transactions.map((row) => ({
+            ...row,
+            user_id: uid,
+            end_date: row.end_date ?? null,
+            last_run_date: row.last_run_date ?? null,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "transaksi",
       count: d.transactions.length,
       run: () =>
-        supabase
-          .from("transactions")
-          .upsert(
-            d.transactions.map((row) => ({
-              ...row,
-              user_id: uid,
-              note: row.note ?? null,
-              receipt_path: row.receipt_path ?? null,
-              recurring_id: row.recurring_id ?? null,
-              recurring_occurrence_date: row.recurring_occurrence_date ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("transactions").upsert(
+          d.transactions.map((row) => ({
+            ...row,
+            user_id: uid,
+            note: row.note ?? null,
+            receipt_path: row.receipt_path ?? null,
+            recurring_id: row.recurring_id ?? null,
+            recurring_occurrence_date: row.recurring_occurrence_date ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "transfer",
       count: d.transfers.length,
       run: () =>
-        supabase
-          .from("transfers")
-          .upsert(
-            d.transfers.map((row) => ({
-              ...row,
-              user_id: uid,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("transfers").upsert(
+          d.transfers.map((row) => ({
+            ...row,
+            user_id: uid,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "anggaran",
       count: d.budgets.length,
       run: () =>
-        supabase
-          .from("budgets")
-          .upsert(
-            d.budgets.map((row) => ({ ...row, user_id: uid })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("budgets").upsert(
+          d.budgets.map((row) => ({ ...row, user_id: uid })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "mutasi tabungan",
       count: d.savings_contributions.length,
       run: () =>
-        supabase
-          .from("savings_contributions")
-          .upsert(
-            d.savings_contributions.map((row) => ({
-              ...row,
-              user_id: uid,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("savings_contributions").upsert(
+          d.savings_contributions.map((row) => ({
+            ...row,
+            user_id: uid,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "utang & piutang",
       count: d.debts.length,
       run: () =>
-        supabase
-          .from("debts")
-          .upsert(
-            d.debts.map((row) => ({
-              ...row,
-              user_id: uid,
-              due_date: row.due_date ?? null,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("debts").upsert(
+          d.debts.map((row) => ({
+            ...row,
+            user_id: uid,
+            due_date: row.due_date ?? null,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "pembayaran utang",
       count: d.debt_payments.length,
       run: () =>
-        supabase
-          .from("debt_payments")
-          .upsert(
-            d.debt_payments.map((row) => ({
-              ...row,
-              user_id: uid,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("debt_payments").upsert(
+          d.debt_payments.map((row) => ({
+            ...row,
+            user_id: uid,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
     {
       label: "wishlist",
       count: d.wishlists.length,
       run: () =>
-        supabase
-          .from("wishlists")
-          .upsert(
-            d.wishlists.map((row) => ({
-              ...row,
-              user_id: uid,
-              product_url: row.product_url ?? null,
-              target_date: row.target_date ?? null,
-              savings_goal_id: row.savings_goal_id ?? null,
-              purchased_at: row.purchased_at ?? null,
-              note: row.note ?? null,
-            })),
-            { onConflict: "id", ignoreDuplicates: true }
-          ),
+        supabase.from("wishlists").upsert(
+          d.wishlists.map((row) => ({
+            ...row,
+            user_id: uid,
+            product_url: row.product_url ?? null,
+            target_date: row.target_date ?? null,
+            savings_goal_id: row.savings_goal_id ?? null,
+            purchased_at: row.purchased_at ?? null,
+            note: row.note ?? null,
+          })),
+          { onConflict: "id", ignoreDuplicates: true }
+        ),
     },
   ];
 

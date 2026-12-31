@@ -1,8 +1,4 @@
-import {
-  getCachedPreferences,
-  getCachedUser,
-  getServerSupabase,
-} from "@/lib/supabase/auth-cache";
+import { getCachedPreferences, getCachedUser, getServerSupabase } from "@/lib/supabase/auth-cache";
 import {
   currentMonthISO,
   formatDateID,

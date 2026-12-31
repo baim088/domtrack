@@ -3,15 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Archive,
-  ArrowUpRight,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { Archive, ArrowUpRight, Pencil, Plus, RotateCcw, Trash2, Wallet } from "lucide-react";
 import type { AccountBalanceRow, AccountType } from "@/types/database.types";
 import {
   createAccountAction,
@@ -136,20 +128,14 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Kelola Dompet
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Daftar Dompet
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Daftar Dompet</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Pantau saldo tunai, rekening bank, dan e-wallet kamu dari satu tempat.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {archivedAccounts.length > 0 ? (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setShowArchived((v) => !v)}
-            >
+            <Button type="button" variant="secondary" onClick={() => setShowArchived((v) => !v)}>
               <Archive className="h-4 w-4" aria-hidden="true" />
               {showArchived ? "Sembunyikan Arsip" : `Arsip (${archivedAccounts.length})`}
             </Button>
@@ -186,7 +172,9 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                   <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">
                     {ACCOUNT_TYPE_LABELS[type]}
                   </p>
-                  <p className="font-money text-sm font-bold text-[var(--ink)]">{formatIDR(subtotal)}</p>
+                  <p className="font-money text-sm font-bold text-[var(--ink)]">
+                    {formatIDR(subtotal)}
+                  </p>
                 </div>
               );
             })}

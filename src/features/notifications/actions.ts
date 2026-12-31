@@ -11,7 +11,10 @@ function revalidateNotificationPaths() {
   revalidatePath("/notifications");
 }
 
-export async function markNotificationReadAction(id: string, isRead: boolean): Promise<ActionResult> {
+export async function markNotificationReadAction(
+  id: string,
+  isRead: boolean
+): Promise<ActionResult> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -27,7 +30,10 @@ export async function markNotificationReadAction(id: string, isRead: boolean): P
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Status notifikasi belum berhasil diperbarui. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Status notifikasi belum berhasil diperbarui. Coba lagi, ya."
+      ),
     };
   }
 
@@ -91,7 +97,8 @@ export async function refreshNotificationsAction(): Promise<ActionResult> {
     revalidateNotificationPaths();
     if (res.migrationMissing) {
       return {
-        error: "Tabel notifikasi belum tersedia. Jalankan migrasi Phase 3 dulu di Supabase SQL Editor, ya.",
+        error:
+          "Tabel notifikasi belum tersedia. Jalankan migrasi Phase 3 dulu di Supabase SQL Editor, ya.",
       };
     }
     return { success: "Sip! Semua pengingat keuanganmu sudah diperiksa ulang." };

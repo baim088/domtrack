@@ -156,10 +156,7 @@ export function DashboardView({
 
       <BudgetOverviewCard month={data.month} budgetSummary={data.budgetSummary} />
 
-      <SecondaryInfoSection
-        savingsSummary={data.savingsSummary}
-        insights={data.insights}
-      />
+      <SecondaryInfoSection savingsSummary={data.savingsSummary} insights={data.insights} />
 
       <RecentTransactionsCard month={data.month} transactions={data.recentTransactions} />
     </div>

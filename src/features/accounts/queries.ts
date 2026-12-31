@@ -55,7 +55,9 @@ export async function getAccountOptions(includeArchived = false): Promise<Accoun
   const supabase = await getServerSupabase();
   let query = supabase
     .from("accounts")
-    .select("id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at")
+    .select(
+      "id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at"
+    )
     .order("is_archived", { ascending: true })
     .order("created_at", { ascending: true });
 
@@ -79,63 +81,67 @@ export async function getAccountOptions(includeArchived = false): Promise<Accoun
   );
 }
 
-export const getAccountDetail = cache(async (accountId: string): Promise<{
-  account: AccountBalanceRow | null;
-  transactions: TransactionWithRelations[];
-  transfers: TransferWithAccounts[];
-}> => {
-  const supabase = await getServerSupabase();
+export const getAccountDetail = cache(
+  async (
+    accountId: string
+  ): Promise<{
+    account: AccountBalanceRow | null;
+    transactions: TransactionWithRelations[];
+    transfers: TransferWithAccounts[];
+  }> => {
+    const supabase = await getServerSupabase();
 
-  const { data: accountData, error: accountError } = await supabase
-    .from("account_balances")
-    .select(
-      "id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at, total_income, total_expense, total_transfer_in, total_transfer_out, current_balance, activity_count"
-    )
-    .eq("id", accountId)
-    .maybeSingle();
+    const { data: accountData, error: accountError } = await supabase
+      .from("account_balances")
+      .select(
+        "id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at, total_income, total_expense, total_transfer_in, total_transfer_out, current_balance, activity_count"
+      )
+      .eq("id", accountId)
+      .maybeSingle();
 
-  if (accountError) throw new Error(accountError.message);
-  if (!accountData) {
-    return { account: null, transactions: [], transfers: [] };
+    if (accountError) throw new Error(accountError.message);
+    if (!accountData) {
+      return { account: null, transactions: [], transfers: [] };
+    }
+
+    const [{ data: txData, error: txError }, { data: trData, error: trError }] = await Promise.all([
+      supabase
+        .from("transactions")
+        .select(
+          "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
+        )
+        .eq("account_id", accountId)
+        .order("transaction_date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabase
+        .from("transfers")
+        .select(
+          "id, user_id, from_account_id, to_account_id, amount, transfer_date, note, created_at, updated_at, from_account:accounts!transfers_from_account_id_fkey(id, name, type, icon, color), to_account:accounts!transfers_to_account_id_fkey(id, name, type, icon, color)"
+        )
+        .or(`from_account_id.eq.${accountId},to_account_id.eq.${accountId}`)
+        .order("transfer_date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(100),
+    ]);
+
+    if (txError) throw new Error(txError.message);
+    if (trError) throw new Error(trError.message);
+
+    const transactions = (txData ?? []).map((tx) => ({
+      ...(tx as unknown as TransactionWithRelations),
+      amount: toNumber(tx.amount),
+    }));
+
+    const transfers = (trData ?? []).map((tr) => ({
+      ...(tr as unknown as TransferWithAccounts),
+      amount: toNumber(tr.amount),
+    }));
+
+    return {
+      account: normalizeBalanceRow(accountData as unknown as Record<string, unknown>),
+      transactions,
+      transfers,
+    };
   }
-
-  const [{ data: txData, error: txError }, { data: trData, error: trError }] = await Promise.all([
-    supabase
-      .from("transactions")
-      .select(
-        "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
-      )
-      .eq("account_id", accountId)
-      .order("transaction_date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(100),
-    supabase
-      .from("transfers")
-      .select(
-        "id, user_id, from_account_id, to_account_id, amount, transfer_date, note, created_at, updated_at, from_account:accounts!transfers_from_account_id_fkey(id, name, type, icon, color), to_account:accounts!transfers_to_account_id_fkey(id, name, type, icon, color)"
-      )
-      .or(`from_account_id.eq.${accountId},to_account_id.eq.${accountId}`)
-      .order("transfer_date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(100),
-  ]);
-
-  if (txError) throw new Error(txError.message);
-  if (trError) throw new Error(trError.message);
-
-  const transactions = (txData ?? []).map((tx) => ({
-    ...(tx as unknown as TransactionWithRelations),
-    amount: toNumber(tx.amount),
-  }));
-
-  const transfers = (trData ?? []).map((tr) => ({
-    ...(tr as unknown as TransferWithAccounts),
-    amount: toNumber(tr.amount),
-  }));
-
-  return {
-    account: normalizeBalanceRow(accountData as unknown as Record<string, unknown>),
-    transactions,
-    transfers,
-  };
-});
+);

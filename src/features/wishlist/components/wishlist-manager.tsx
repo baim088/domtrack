@@ -146,8 +146,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Wishlist Belanja</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Catat barang yang pengen kamu beli, atur prioritasnya, dan hubungkan ke Target
-            Tabungan.
+            Catat barang yang pengen kamu beli, atur prioritasnya, dan hubungkan ke Target Tabungan.
           </p>
         </div>
 

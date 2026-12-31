@@ -15,9 +15,7 @@ export const debtSchema = z.object({
   total_amount: z.coerce
     .number({ invalid_type_error: "Nominal harus berupa angka." })
     .positive("Nominal harus lebih dari Rp0."),
-  transaction_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal transaksi belum dipilih."),
+  transaction_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal transaksi belum dipilih."),
   due_date: z
     .string()
     .trim()
@@ -31,8 +29,6 @@ export const debtPaymentSchema = z.object({
   amount: z.coerce
     .number({ invalid_type_error: "Nominal pembayaran harus berupa angka." })
     .positive("Nominal pembayaran harus lebih dari Rp0."),
-  payment_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal pembayaran belum dipilih."),
+  payment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal pembayaran belum dipilih."),
   note: z.string().trim().max(250, "Catatan maksimal 250 karakter.").optional(),
 });

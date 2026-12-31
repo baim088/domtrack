@@ -34,7 +34,10 @@ export async function createSavingGoalAction(formData: FormData): Promise<Action
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, target tabungan belum berhasil dibuat. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, target tabungan belum berhasil dibuat. Coba lagi, ya."
+      ),
     };
   }
 
@@ -75,7 +78,10 @@ export async function updateSavingGoalAction(
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, target tabungan belum berhasil diperbarui. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, target tabungan belum berhasil diperbarui. Coba lagi, ya."
+      ),
     };
   }
 
@@ -154,7 +160,10 @@ export async function addSavingContributionAction(formData: FormData): Promise<A
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, mutasi dana tabungan belum berhasil dicatat. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, mutasi dana tabungan belum berhasil dicatat. Coba lagi, ya."
+      ),
     };
   }
 

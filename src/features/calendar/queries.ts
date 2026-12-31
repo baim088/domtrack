@@ -5,11 +5,7 @@ import { FREQUENCY_LABELS, getScheduledDatesInMonth } from "@/features/recurring
 import type { RecurringFrequency, TransactionType } from "@/types/database.types";
 
 export type CalendarEventKind =
-  | "transaction"
-  | "transfer"
-  | "recurring_scheduled"
-  | "savings_target"
-  | "debt_due";
+  "transaction" | "transfer" | "recurring_scheduled" | "savings_target" | "debt_due";
 
 export interface CalendarEvent {
   id: string;
@@ -98,7 +94,9 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
   if (txRes.error) throw new Error(txRes.error.message);
   if (transferRes.error) throw new Error(transferRes.error.message);
 
-  const recurringMigrationMissing = Boolean(recurringRes.error && isMissingTable(recurringRes.error));
+  const recurringMigrationMissing = Boolean(
+    recurringRes.error && isMissingTable(recurringRes.error)
+  );
   if (recurringRes.error && !recurringMigrationMissing) {
     throw new Error(recurringRes.error.message);
   }

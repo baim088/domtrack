@@ -23,10 +23,7 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const [profile, prefState] = await Promise.all([
-    getCachedProfile(),
-    getCachedPreferences(),
-  ]);
+  const [profile, prefState] = await Promise.all([getCachedProfile(), getCachedPreferences()]);
 
   const gamification = prefState.preferences.gamification_enabled
     ? await getProfileGamificationData()

@@ -201,9 +201,15 @@ export function InsightsView({
                   </Badge>
                   {data.expenseChangePercent !== null ? (
                     data.expenseChangePercent > 0 ? (
-                      <TrendingUp className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
+                      <TrendingUp
+                        className="h-4 w-4 text-[var(--expense-text)]"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <TrendingDown className="h-4 w-4 text-[var(--income-text)]" aria-hidden="true" />
+                      <TrendingDown
+                        className="h-4 w-4 text-[var(--income-text)]"
+                        aria-hidden="true"
+                      />
                     )
                   ) : null}
                 </div>
@@ -378,9 +384,7 @@ export function InsightsView({
             <Card>
               <CardHeader>
                 <CardTitle>Kebiasaan Transaksi</CardTitle>
-                <CardDescription>
-                  Pola belanja kamu sepanjang {data.monthLabel}.
-                </CardDescription>
+                <CardDescription>Pola belanja kamu sepanjang {data.monthLabel}.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5">

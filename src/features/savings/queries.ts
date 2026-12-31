@@ -1,9 +1,6 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { toNumber } from "@/lib/utils";
-import type {
-  SavingsContributionRow,
-  SavingsGoalProgressRow,
-} from "@/types/database.types";
+import type { SavingsContributionRow, SavingsGoalProgressRow } from "@/types/database.types";
 
 export interface SavingGoalWithContributions extends SavingsGoalProgressRow {
   percentage: number;

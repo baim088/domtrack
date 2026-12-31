@@ -154,9 +154,7 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Catatan Pinjaman
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Utang dan Piutang
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Utang dan Piutang</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Catat pinjaman pribadi, pantau cicilan, dan cek jatuh temponya biar nggak kelewat.
           </p>
@@ -241,7 +239,11 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
         </Card>
       </div>
 
-      <div role="tablist" aria-label="Filter catatan utang dan piutang" className="flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Filter catatan utang dan piutang"
+        className="flex flex-wrap gap-2"
+      >
         {(
           [
             { value: "all", label: `Semua (${summary.items.length})` },
@@ -678,7 +680,10 @@ export function DebtsManager({ summary, autoOpenNew = false }: DebtsManagerProps
         </DialogContent>
       </Dialog>
 
-      <Dialog open={Boolean(historyTarget)} onOpenChange={(open) => !open && setHistoryTarget(null)}>
+      <Dialog
+        open={Boolean(historyTarget)}
+        onOpenChange={(open) => !open && setHistoryTarget(null)}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Riwayat Pembayaran</DialogTitle>

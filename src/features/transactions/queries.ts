@@ -111,9 +111,7 @@ export async function getTransactionsPage(
     receipt_signed_url: null,
   }));
 
-  const receiptPaths = rows
-    .map((r) => r.receipt_path)
-    .filter((p): p is string => Boolean(p));
+  const receiptPaths = rows.map((r) => r.receipt_path).filter((p): p is string => Boolean(p));
 
   if (receiptPaths.length > 0) {
     const { data: signedList } = await supabase.storage

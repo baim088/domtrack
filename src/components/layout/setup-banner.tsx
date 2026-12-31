@@ -1,11 +1,5 @@
 import { Database, KeyRound, Terminal } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function SetupBanner() {
   return (
@@ -16,16 +10,12 @@ export function SetupBanner() {
             <Database className="h-4 w-4" />
             Konfigurasi Supabase Diperlukan
           </div>
-          <CardTitle className="text-2xl">
-            DomTrack Siap Dihubungkan ke Supabase
-          </CardTitle>
+          <CardTitle className="text-2xl">DomTrack Siap Dihubungkan ke Supabase</CardTitle>
           <CardDescription className="text-[var(--ink)]">
             File{" "}
-            <code className="border border-black bg-white px-1 font-mono text-xs">
-              .env.local
-            </code>{" "}
-            masih berisi nilai placeholder. Ikuti 3 langkah berikut agar
-            autentikasi, database, dan penyimpanan struk aktif.
+            <code className="border border-black bg-white px-1 font-mono text-xs">.env.local</code>{" "}
+            masih berisi nilai placeholder. Ikuti 3 langkah berikut agar autentikasi, database, dan
+            penyimpanan struk aktif.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -36,11 +26,10 @@ export function SetupBanner() {
                 1. Isi kredensial di .env.local
               </div>
               <p className="mt-1 text-[var(--ink-muted)]">
-                Salin <strong>Project URL</strong> dan <strong>Anon Key</strong>{" "}
-                dari Supabase Dashboard (Project Settings &rarr; API) ke{" "}
+                Salin <strong>Project URL</strong> dan <strong>Anon Key</strong> dari Supabase
+                Dashboard (Project Settings &rarr; API) ke{" "}
                 <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> dan{" "}
-                <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>
-                .
+                <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.
               </p>
             </li>
             <li className="border-2 border-black bg-[var(--canvas)] p-3">
@@ -49,21 +38,17 @@ export function SetupBanner() {
                 2. Jalankan SQL Migration Phase 1
               </div>
               <p className="mt-1 text-[var(--ink-muted)]">
-                Buka <strong>SQL Editor</strong> di Supabase Dashboard, lalu
-                jalankan isi file{" "}
-                <code className="font-mono">
-                  supabase/migrations/0001_phase1_core.sql
-                </code>
-                . Migration ini membuat 5 tabel inti, view saldo otomatis,
-                trigger auto-seed, RLS, dan bucket privat{" "}
-                <code className="font-mono">receipts</code>.
+                Buka <strong>SQL Editor</strong> di Supabase Dashboard, lalu jalankan isi file{" "}
+                <code className="font-mono">supabase/migrations/0001_phase1_core.sql</code>.
+                Migration ini membuat 5 tabel inti, view saldo otomatis, trigger auto-seed, RLS, dan
+                bucket privat <code className="font-mono">receipts</code>.
               </p>
             </li>
             <li className="border-2 border-black bg-[var(--canvas)] p-3">
               <div className="font-bold">3. Restart server Next.js</div>
               <p className="mt-1 text-[var(--ink-muted)]">
-                Jalankan ulang <code className="font-mono">npm run dev</code>{" "}
-                lalu muat ulang halaman ini.
+                Jalankan ulang <code className="font-mono">npm run dev</code> lalu muat ulang
+                halaman ini.
               </p>
             </li>
           </ol>

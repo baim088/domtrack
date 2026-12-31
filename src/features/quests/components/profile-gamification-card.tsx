@@ -152,7 +152,9 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
 
           <div className="grid grid-cols-2 gap-3 md:col-span-5">
             <div className="flex flex-col justify-between border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5">
-              <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">Misi Selesai</p>
+              <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">
+                Misi Selesai
+              </p>
               <div className="mt-2">
                 <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
                   {data.totalClaimedQuests}
@@ -164,7 +166,9 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
             </div>
 
             <div className="flex flex-col justify-between border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5">
-              <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">Gelar Terbuka</p>
+              <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">
+                Gelar Terbuka
+              </p>
               <div className="mt-2">
                 <p className="font-money text-2xl font-extrabold text-[var(--reward-text)]">
                   {data.unlockedTiersCount}{" "}

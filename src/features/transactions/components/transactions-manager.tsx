@@ -26,12 +26,7 @@ import {
   deleteTransactionAction,
   updateTransactionAction,
 } from "@/features/transactions/actions";
-import {
-  currentMonthISO,
-  formatIDR,
-  formatSignedIDR,
-  todayISO,
-} from "@/lib/format";
+import { currentMonthISO, formatIDR, formatSignedIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
@@ -335,9 +330,7 @@ export function TransactionsManager({
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Kelola Transaksi
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Daftar Transaksi
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Daftar Transaksi</h1>
         </div>
         <Button type="button" onClick={() => openCreate("expense")}>
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -590,7 +583,10 @@ export function TransactionsManager({
                             aria-label={`Hapus ${tx.title}`}
                             onClick={() => setDeleteTarget(tx)}
                           >
-                            <Trash2 className="h-4 w-4 text-[var(--expense-text)]" aria-hidden="true" />
+                            <Trash2
+                              className="h-4 w-4 text-[var(--expense-text)]"
+                              aria-hidden="true"
+                            />
                           </Button>
                         </div>
                       </td>
@@ -772,7 +768,9 @@ export function TransactionsManager({
                 name="title"
                 required
                 defaultValue={editing?.title ?? ""}
-                placeholder={txType === "income" ? "Contoh: Gaji Bulan Desember" : "Contoh: Makan Siang"}
+                placeholder={
+                  txType === "income" ? "Contoh: Gaji Bulan Desember" : "Contoh: Makan Siang"
+                }
                 hasError={Boolean(feedback?.fieldErrors?.title)}
               />
               <FieldError message={feedback?.fieldErrors?.title?.[0]} />

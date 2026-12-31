@@ -4,12 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/utils";
-import {
-  forgotPasswordSchema,
-  loginSchema,
-  registerSchema,
-  resetPasswordSchema,
-} from "./schemas";
+import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas";
 
 async function getSiteOrigin(): Promise<string> {
   const hdrs = await headers();
@@ -37,7 +32,8 @@ export async function loginAction(
 ): Promise<AuthActionState> {
   if (!isSupabaseConfigured()) {
     return {
-      error: "Kredensial Supabase belum diisi di .env.local. Lengkapi konfigurasi Supabase terlebih dahulu.",
+      error:
+        "Kredensial Supabase belum diisi di .env.local. Lengkapi konfigurasi Supabase terlebih dahulu.",
     };
   }
 
@@ -70,7 +66,8 @@ export async function registerAction(
 ): Promise<AuthActionState> {
   if (!isSupabaseConfigured()) {
     return {
-      error: "Kredensial Supabase belum diisi di .env.local. Lengkapi konfigurasi Supabase terlebih dahulu.",
+      error:
+        "Kredensial Supabase belum diisi di .env.local. Lengkapi konfigurasi Supabase terlebih dahulu.",
     };
   }
 

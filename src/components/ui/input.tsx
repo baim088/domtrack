@@ -85,8 +85,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             "relative flex h-[44px] w-full min-w-0 max-w-full items-center justify-between overflow-hidden rounded-none border-2 border-[var(--border-ink)] bg-[var(--surface)] pl-3 pr-2.5 transition-[box-shadow,background-color] duration-150 ease-out hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-within:shadow-[3px_3px_0_var(--shadow-ink)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] lg:h-[42px]",
             disabled && "bg-[var(--surface-subtle)] opacity-60 hover:shadow-none",
-            hasError &&
-              "border-[var(--expense-text)] focus-within:outline-[var(--expense-text)]",
+            hasError && "border-[var(--expense-text)] focus-within:outline-[var(--expense-text)]",
             className
           )}
         >

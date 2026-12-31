@@ -49,9 +49,7 @@ function isMissingColumnError(
   if (!error) return false;
   const msg = (error.message ?? "").toLowerCase();
   return (
-    error.code === "42703" ||
-    error.code === "PGRST204" ||
-    msg.includes(columnName.toLowerCase())
+    error.code === "42703" || error.code === "PGRST204" || msg.includes(columnName.toLowerCase())
   );
 }
 

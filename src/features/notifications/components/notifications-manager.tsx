@@ -45,7 +45,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "expense" as const,
         icon: AlertTriangle,
         iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
       };
     case "budget_warning":
       return {
@@ -53,7 +54,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "warning" as const,
         icon: PieChart,
         iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
       };
     case "overspend_deficit":
       return {
@@ -61,7 +63,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "expense" as const,
         icon: Flame,
         iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
       };
     case "overspend_spike":
       return {
@@ -69,7 +72,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "warning" as const,
         icon: TrendingUp,
         iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
       };
     case "recurring_due":
       return {
@@ -85,7 +89,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "expense" as const,
         icon: HandCoins,
         iconBox: "bg-[var(--danger)] text-[var(--danger-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-critical-border)] bg-[var(--danger-soft)]",
       };
     case "debt_due":
       return {
@@ -93,7 +98,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "warning" as const,
         icon: HandCoins,
         iconBox: "bg-[var(--warning)] text-[var(--primary-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-warning-border)] bg-[var(--warning-soft)]",
       };
     case "saving_goal_completed":
       return {
@@ -101,7 +107,8 @@ function getKindMeta(kind: NotificationKind) {
         variant: "income" as const,
         icon: CheckCircle2,
         iconBox: "bg-[var(--success)] text-[var(--success-ink)]",
-        unreadCard: "border-l-[6px] border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]",
+        unreadCard:
+          "border-l-[6px] border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]",
       };
     case "saving_goal_reminder":
     default:
@@ -133,15 +140,11 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
     }
     if (filter === "schedule") {
       return (
-        item.kind === "recurring_due" ||
-        item.kind === "debt_due" ||
-        item.kind === "debt_overdue"
+        item.kind === "recurring_due" || item.kind === "debt_due" || item.kind === "debt_overdue"
       );
     }
     if (filter === "savings") {
-      return (
-        item.kind === "saving_goal_reminder" || item.kind === "saving_goal_completed"
-      );
+      return item.kind === "saving_goal_reminder" || item.kind === "saving_goal_completed";
     }
     return true;
   });
@@ -192,7 +195,10 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
 
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="secondary" disabled={isPending} onClick={handleRefresh}>
-            <RefreshCw className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} aria-hidden="true" />
+            <RefreshCw
+              className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
             Periksa Pengingat
           </Button>
           {summary.unreadCount > 0 && !summary.migrationMissing ? (
@@ -332,10 +338,7 @@ export function NotificationsManager({ summary }: { summary: NotificationsSummar
             const meta = getKindMeta(item.kind);
             const Icon = meta.icon;
             return (
-              <Card
-                key={item.id}
-                className={item.is_read ? "opacity-80" : meta.unreadCard}
-              >
+              <Card key={item.id} className={item.is_read ? "opacity-80" : meta.unreadCard}>
                 <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-5">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span

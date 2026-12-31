@@ -140,9 +140,12 @@ html[data-theme="dark"] .divide-black > :not(:last-child) {
 }
 
 @theme inline {
-  --font-display: var(--font-bricolage-grotesque), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: var(--font-bricolage-grotesque), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: var(--font-bricolage-grotesque), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display:
+    var(--font-bricolage-grotesque), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans:
+    var(--font-bricolage-grotesque), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:
+    var(--font-bricolage-grotesque), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);

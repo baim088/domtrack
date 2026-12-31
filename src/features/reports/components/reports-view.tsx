@@ -298,7 +298,10 @@ export function ReportsView({ report }: { report: ReportData }) {
         </CardContent>
       </Card>
 
-      <section aria-label="Total pemasukan dan pengeluaran" className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
+      <section
+        aria-label="Total pemasukan dan pengeluaran"
+        className="grid gap-3.5 sm:gap-4 md:grid-cols-2"
+      >
         <Card className="flex flex-col justify-between">
           <CardContent className="flex h-full flex-col justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
@@ -395,8 +398,8 @@ export function ReportsView({ report }: { report: ReportData }) {
                   -{formatIDR(report.totalExpense)}
                 </p>
                 <p className="mt-1 text-xs text-[var(--ink-muted)] sm:mt-2">
-                  {report.expenseCount} transaksi &middot; {report.expenseByCategory.length} kategori
-                  pengeluaran
+                  {report.expenseCount} transaksi &middot; {report.expenseByCategory.length}{" "}
+                  kategori pengeluaran
                 </p>
               </div>
             )}
@@ -404,7 +407,10 @@ export function ReportsView({ report }: { report: ReportData }) {
         </Card>
       </section>
 
-      <section aria-label="Grafik arus kas dan komposisi pengeluaran" className="grid gap-6 xl:grid-cols-2">
+      <section
+        aria-label="Grafik arus kas dan komposisi pengeluaran"
+        className="grid gap-6 xl:grid-cols-2"
+      >
         <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Tren Pemasukan vs Pengeluaran</CardTitle>
@@ -434,7 +440,9 @@ export function ReportsView({ report }: { report: ReportData }) {
         <Card elevation="flat" className="flex flex-col">
           <CardHeader>
             <CardTitle>Komposisi Pengeluaran</CardTitle>
-            <CardDescription>Distribusi kategori pengeluaran pada {report.rangeLabel}</CardDescription>
+            <CardDescription>
+              Distribusi kategori pengeluaran pada {report.rangeLabel}
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col justify-between gap-4">
             <LazyExpenseCategoryChart items={report.expenseByCategory} maxItems={4} compact />

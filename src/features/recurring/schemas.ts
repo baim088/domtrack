@@ -14,9 +14,7 @@ export const recurringSchema = z
     frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
     account_id: z.string().uuid("Pilih dompet yang sesuai."),
     category_id: z.string().uuid("Pilih kategori yang sesuai."),
-    start_date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal mulai belum dipilih."),
+    start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal mulai belum dipilih."),
     end_date: z
       .string()
       .trim()

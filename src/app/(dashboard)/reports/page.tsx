@@ -1,9 +1,6 @@
 import * as React from "react";
 import type { Metadata } from "next";
-import {
-  getFinancialReport,
-  type ReportPeriod,
-} from "@/features/reports/queries";
+import { getFinancialReport, type ReportPeriod } from "@/features/reports/queries";
 import { ReportsView } from "@/features/reports/components/reports-view";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { todayISO } from "@/lib/format";

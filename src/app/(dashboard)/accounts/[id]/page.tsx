@@ -15,9 +15,7 @@ interface AccountDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: AccountDetailPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: AccountDetailPageProps): Promise<Metadata> {
   const { id } = await params;
   const { account } = await getAccountDetail(id);
   return {
@@ -116,7 +114,9 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
           </Card>
           <Card elevation="flat">
             <CardContent className="py-3 sm:py-4">
-              <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">Total Pengeluaran</p>
+              <p className="text-xs font-bold uppercase text-[var(--ink-muted)]">
+                Total Pengeluaran
+              </p>
               <p className="font-money mt-1 text-lg font-bold text-[var(--expense-text)]">
                 -{formatIDR(account.total_expense)}
               </p>
@@ -163,7 +163,8 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-black">{tx.title}</p>
                       <p className="mt-0.5 break-words text-xs text-[var(--ink-muted)]">
-                        {formatDateID(tx.transaction_date, dateFormat)} &middot; {tx.category?.name ?? "Kategori"}
+                        {formatDateID(tx.transaction_date, dateFormat)} &middot;{" "}
+                        {tx.category?.name ?? "Kategori"}
                         {tx.note ? ` · ${tx.note}` : ""}
                       </p>
                     </div>

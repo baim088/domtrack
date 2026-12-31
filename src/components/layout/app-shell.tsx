@@ -90,9 +90,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => [
-  ...group.items,
-]);
+const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => [...group.items]);
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -108,7 +106,7 @@ function getSectionLabel(pathname: string): string {
   const found = ALL_NAV_ITEMS.find((item) =>
     item.href === "/"
       ? pathname === "/"
-      : pathname === item.href || pathname.startsWith(`${item.href}/`),
+      : pathname === item.href || pathname.startsWith(`${item.href}/`)
   );
   return found?.label ?? "DomTrack";
 }
@@ -141,8 +139,7 @@ export function AppShell({
 
   const initials = getInitials(userName);
   const sectionLabel = getSectionLabel(pathname);
-  const isProfileActive =
-    pathname === "/profile" || pathname.startsWith("/profile/");
+  const isProfileActive = pathname === "/profile" || pathname.startsWith("/profile/");
   const isNotificationsActive =
     pathname === "/notifications" || pathname.startsWith("/notifications/");
   const unreadLabel = unreadNotifications > 9 ? "9+" : String(unreadNotifications);
@@ -179,10 +176,7 @@ export function AppShell({
           </Link>
         </div>
 
-        <nav
-          aria-label="Navigasi utama"
-          className="flex-1 space-y-3 overflow-y-auto p-3"
-        >
+        <nav aria-label="Navigasi utama" className="flex-1 space-y-3 overflow-y-auto p-3">
           {NAV_GROUPS.map((group, idx) => (
             <div
               key={group.id}
@@ -207,7 +201,7 @@ export function AppShell({
                         "flex min-h-[38px] items-center justify-between gap-2 border-2 px-2.5 py-1.5 text-[13px] transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                         active
                           ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                          : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
+                          : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
@@ -285,7 +279,7 @@ export function AppShell({
               "nb-avatar-circle font-display flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[2px_2px_0_var(--shadow-ink)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
               isProfileActive
                 ? "bg-[var(--primary-hover)]"
-                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
+                : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
             )}
           >
             {initials}
@@ -296,9 +290,7 @@ export function AppShell({
             type="button"
             variant="secondary"
             size="sm"
-            aria-label={
-              mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"
-            }
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
             className="h-11 w-11 shrink-0 px-0 sm:w-auto sm:px-3"
@@ -320,9 +312,7 @@ export function AppShell({
               className="fixed inset-y-0 left-0 z-[300] flex w-64 max-w-[85vw] flex-col border-r-[3px] border-[var(--border-ink)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] focus:outline-none lg:hidden"
             >
               <div className="flex h-14 items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--surface)] px-4">
-                <DialogPrimitive.Title className="sr-only">
-                  DomTrack
-                </DialogPrimitive.Title>
+                <DialogPrimitive.Title className="sr-only">DomTrack</DialogPrimitive.Title>
                 <DomTrackLogo size="sm" />
                 <DialogPrimitive.Close
                   aria-label="Tutup menu"
@@ -338,7 +328,9 @@ export function AppShell({
                 {NAV_GROUPS.map((group, idx) => (
                   <div
                     key={group.id}
-                    className={idx > 0 ? "border-t border-[var(--border-ink)]/15 pt-3.5" : undefined}
+                    className={
+                      idx > 0 ? "border-t border-[var(--border-ink)]/15 pt-3.5" : undefined
+                    }
                   >
                     {group.title ? (
                       <p className="mb-1 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)]">
@@ -349,8 +341,7 @@ export function AppShell({
                       {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = isActive(item.href);
-                        const showBadge =
-                          item.href === "/notifications" && unreadNotifications > 0;
+                        const showBadge = item.href === "/notifications" && unreadNotifications > 0;
                         return (
                           <Link
                             key={item.href}
@@ -361,14 +352,11 @@ export function AppShell({
                               "flex min-h-[44px] items-center justify-between gap-2 border-2 px-3 py-2 text-sm transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                               active
                                 ? "font-display border-[var(--border-ink)] bg-[var(--primary)] font-bold text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                                : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]",
+                                : "border-transparent font-medium text-[var(--ink)] hover:translate-x-0.5 hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[3px_3px_0_var(--shadow-ink)]"
                             )}
                           >
                             <span className="flex items-center gap-3">
-                              <Icon
-                                className="h-4 w-4 shrink-0"
-                                aria-hidden="true"
-                              />
+                              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                               <span>{item.label}</span>
                             </span>
                             {showBadge ? (
@@ -442,7 +430,7 @@ export function AppShell({
                 "nb-avatar-circle font-display flex h-9 w-9 items-center justify-center border-2 border-[var(--border-ink)] text-xs font-bold uppercase tracking-wider text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                 isProfileActive
                   ? "bg-[var(--primary-hover)]"
-                  : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]",
+                  : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
               )}
             >
               {initials}

@@ -46,7 +46,10 @@ export async function createWishlistAction(formData: FormData): Promise<ActionRe
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, item wishlist belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, item wishlist belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -96,7 +99,10 @@ export async function updateWishlistAction(id: string, formData: FormData): Prom
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, perubahan wishlist belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, perubahan wishlist belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -146,11 +152,7 @@ export async function deleteWishlistAction(id: string): Promise<ActionResult> {
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
-  const { error } = await supabase
-    .from("wishlists")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  const { error } = await supabase.from("wishlists").delete().eq("id", id).eq("user_id", user.id);
 
   if (error) {
     return {

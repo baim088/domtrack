@@ -86,7 +86,7 @@ export async function getWishlistSummary(): Promise<WishlistSummary> {
   const items: WishlistItemWithGoal[] = (wishRes.data ?? [])
     .map((row) => {
       const price = toNumber(row.estimated_price);
-      const goal = row.savings_goal_id ? goalMap.get(row.savings_goal_id) ?? null : null;
+      const goal = row.savings_goal_id ? (goalMap.get(row.savings_goal_id) ?? null) : null;
       return {
         ...row,
         estimated_price: price,

@@ -11,11 +11,5 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  return (
-    <LoginForm
-      nextPath={params.next}
-      urlError={params.error}
-      urlMessage={params.message}
-    />
-  );
+  return <LoginForm nextPath={params.next} urlError={params.error} urlMessage={params.message} />;
 }

@@ -259,11 +259,7 @@ export type UserPreferencesRow = {
 };
 
 export type QuestId =
-  | "log_5_tx"
-  | "active_budget"
-  | "savings_deposit"
-  | "no_spend_3_days"
-  | "budget_safe";
+  "log_5_tx" | "active_budget" | "savings_deposit" | "no_spend_3_days" | "budget_safe";
 
 export type UserQuestClaimRow = {
   id: string;

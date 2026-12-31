@@ -128,20 +128,14 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Kelola Kategori
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Kategori Transaksi
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Kategori Transaksi</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Kelompokkan pemasukan dan pengeluaranmu biar laporan keuangan makin jelas.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {archivedAll.length > 0 ? (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setShowArchived((v) => !v)}
-            >
+            <Button type="button" variant="secondary" onClick={() => setShowArchived((v) => !v)}>
               <Archive className="h-4 w-4" aria-hidden="true" />
               {showArchived ? "Sembunyikan Arsip" : `Arsip (${archivedAll.length})`}
             </Button>

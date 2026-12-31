@@ -81,7 +81,8 @@ function getKindMeta(kind: NotificationKind) {
       return {
         label: "Tabungan",
         iconBox: "bg-[var(--success)] text-[var(--success-ink)]",
-        unreadRow: "border-l-[5px] border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]",
+        unreadRow:
+          "border-l-[5px] border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]",
         icon: CheckCircle2,
       };
     case "saving_goal_reminder":
@@ -136,9 +137,7 @@ export function NotificationBellMenu({
     setOpen(false);
 
     if (!item.is_read) {
-      setItems((prev) =>
-        prev.map((row) => (row.id === item.id ? { ...row, is_read: true } : row))
-      );
+      setItems((prev) => prev.map((row) => (row.id === item.id ? { ...row, is_read: true } : row)));
       setUnreadCount((prev) => Math.max(0, prev - 1));
       startTransition(async () => {
         await markNotificationReadAction(item.id, true);
@@ -156,9 +155,7 @@ export function NotificationBellMenu({
           suppressHydrationWarning
           title="Notifikasi & Pengingat"
           aria-label={
-            unreadCount > 0
-              ? `Buka notifikasi (${unreadCount} belum dibaca)`
-              : "Buka notifikasi"
+            unreadCount > 0 ? `Buka notifikasi (${unreadCount} belum dibaca)` : "Buka notifikasi"
           }
           className={cn(
             "relative flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] shadow-[3px_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1px_1px_0_var(--shadow-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:h-9 lg:w-9",
@@ -187,9 +184,7 @@ export function NotificationBellMenu({
           <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
             <div className="flex items-center gap-2">
               <p className="font-display text-sm font-bold text-[var(--ink)]">Notifikasi</p>
-              {unreadCount > 0 ? (
-                <Badge variant="primary">{unreadCount} Baru</Badge>
-              ) : null}
+              {unreadCount > 0 ? <Badge variant="primary">{unreadCount} Baru</Badge> : null}
             </div>
 
             {unreadCount > 0 ? (
@@ -234,9 +229,7 @@ export function NotificationBellMenu({
                     }}
                     className={cn(
                       "flex cursor-pointer items-start gap-3 px-3.5 py-3 text-left outline-none transition-colors duration-150 hover:bg-[var(--primary-soft)] focus:bg-[var(--primary-soft)]",
-                      !item.is_read
-                        ? meta.unreadRow
-                        : "bg-[var(--surface)] opacity-80"
+                      !item.is_read ? meta.unreadRow : "bg-[var(--surface)] opacity-80"
                     )}
                   >
                     <span

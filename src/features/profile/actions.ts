@@ -44,7 +44,12 @@ export async function updateProfileAction(formData: FormData): Promise<ActionRes
   );
 
   if (upsertError) {
-    return { error: friendlyError(upsertError.message, "Yah, profil belum berhasil disimpan. Coba lagi, ya.") };
+    return {
+      error: friendlyError(
+        upsertError.message,
+        "Yah, profil belum berhasil disimpan. Coba lagi, ya."
+      ),
+    };
   }
 
   await supabase.auth.updateUser({

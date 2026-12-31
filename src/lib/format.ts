@@ -47,10 +47,7 @@ export function formatIDR(amount: number): string {
   return `${sign}Rp ${formatGroupedDigitsID(Math.abs(safe))}`;
 }
 
-export function formatSignedIDR(
-  amount: number,
-  type: "income" | "expense",
-): string {
+export function formatSignedIDR(amount: number, type: "income" | "expense"): string {
   const safe = Number.isFinite(amount) ? Math.abs(Math.round(amount)) : 0;
   const sign = type === "income" ? "+" : "-";
   return `${sign}Rp ${formatGroupedDigitsID(safe)}`;
@@ -62,17 +59,11 @@ export function formatCompactIDR(amount: number): string {
   const abs = Math.abs(safe);
 
   if (abs >= 1_000_000_000) {
-    const val = (abs / 1_000_000_000)
-      .toFixed(1)
-      .replace(/\.0$/, "")
-      .replace(".", ",");
+    const val = (abs / 1_000_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
     return `${sign}Rp${val} M`;
   }
   if (abs >= 1_000_000) {
-    const val = (abs / 1_000_000)
-      .toFixed(1)
-      .replace(/\.0$/, "")
-      .replace(".", ",");
+    const val = (abs / 1_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
     return `${sign}Rp${val} jt`;
   }
   if (abs >= 1_000) {
@@ -84,7 +75,7 @@ export function formatCompactIDR(amount: number): string {
 
 export function formatDateID(
   dateStr: string,
-  format: DateFormatPreference = "dd MMM yyyy",
+  format: DateFormatPreference = "dd MMM yyyy"
 ): string {
   const isoDay = dateStr.length >= 10 ? dateStr.slice(0, 10) : dateStr;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDay);

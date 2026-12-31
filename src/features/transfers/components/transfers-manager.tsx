@@ -86,9 +86,7 @@ export function TransfersManager({
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
           Pindah Saldo
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-          Transfer Antardompet
-        </h1>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Transfer Antardompet</h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Pindahkan saldo antar dompet milikmu tanpa bikin catatan pemasukan atau pengeluaranmu ikut
           berubah.

@@ -147,10 +147,7 @@ export async function computeQuestMetricsForMonth(
   const supabase = await getServerSupabase();
 
   const [budgetsRes, depositsRes, txRes] = await Promise.all([
-    supabase
-      .from("budgets")
-      .select("category_id, amount")
-      .eq("period_month", month),
+    supabase.from("budgets").select("category_id, amount").eq("period_month", month),
     supabase
       .from("savings_contributions")
       .select("id", { count: "exact", head: true })
@@ -236,10 +233,7 @@ export async function fetchQuestMonthExtras(monthInput?: string): Promise<QuestM
   const supabase = await getServerSupabase();
 
   const [budgetsRes, depositsRes, claimsState] = await Promise.all([
-    supabase
-      .from("budgets")
-      .select("category_id, amount")
-      .eq("period_month", month),
+    supabase.from("budgets").select("category_id, amount").eq("period_month", month),
     supabase
       .from("savings_contributions")
       .select("id", { count: "exact", head: true })

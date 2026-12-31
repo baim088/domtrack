@@ -23,7 +23,10 @@ export function FinancialChartsSection({
   const monthLabel = formatMonthLabel(month);
 
   return (
-    <section aria-label="Grafik arus kas dan kategori pengeluaran" className="grid gap-6 xl:grid-cols-2">
+    <section
+      aria-label="Grafik arus kas dan kategori pengeluaran"
+      className="grid gap-6 xl:grid-cols-2"
+    >
       <Card className="flex flex-col">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">

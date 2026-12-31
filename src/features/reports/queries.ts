@@ -1,9 +1,6 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { toNumber } from "@/lib/utils";
-import type {
-  CashflowPoint,
-  CategoryBreakdownItem,
-} from "@/components/charts/finance-charts";
+import type { CashflowPoint, CategoryBreakdownItem } from "@/components/charts/finance-charts";
 
 export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 

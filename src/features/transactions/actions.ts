@@ -6,11 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import { syncNotificationsSafe } from "@/features/notifications/queries";
-import {
-  RECEIPT_ALLOWED_TYPES,
-  RECEIPT_MAX_BYTES,
-  transactionSchema,
-} from "./schemas";
+import { RECEIPT_ALLOWED_TYPES, RECEIPT_MAX_BYTES, transactionSchema } from "./schemas";
 
 function getExtensionFromMime(mime: string): string {
   switch (mime) {
@@ -96,10 +92,7 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
       await supabase.storage.from("receipts").remove([uploadedPath]);
     }
     return {
-      error: friendlyError(
-        error.message,
-        "Yah, transaksi belum berhasil disimpan. Coba lagi, ya."
-      ),
+      error: friendlyError(error.message, "Yah, transaksi belum berhasil disimpan. Coba lagi, ya."),
     };
   }
 

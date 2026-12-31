@@ -23,7 +23,12 @@ interface SecondaryInfoSectionProps {
 
 const INSIGHT_STYLES: Record<
   InsightTone,
-  { bg: string; icon: typeof Lightbulb; badge: "income" | "warning" | "expense" | "info"; label: string }
+  {
+    bg: string;
+    icon: typeof Lightbulb;
+    badge: "income" | "warning" | "expense" | "info";
+    label: string;
+  }
 > = {
   positive: {
     bg: "bg-[var(--success-soft)]",

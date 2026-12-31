@@ -38,7 +38,10 @@ export async function createAccountAction(formData: FormData): Promise<ActionRes
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, dompet baru belum berhasil disimpan. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, dompet baru belum berhasil disimpan. Coba lagi, ya."
+      ),
     };
   }
 
@@ -77,7 +80,10 @@ export async function updateAccountAction(id: string, formData: FormData): Promi
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Yah, info dompet belum berhasil diperbarui. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Yah, info dompet belum berhasil diperbarui. Coba lagi, ya."
+      ),
     };
   }
 
@@ -130,7 +136,8 @@ export async function deleteOrArchiveAccountAction(id: string): Promise<ActionRe
     revalidatePath("/transactions");
     revalidatePath("/transfers");
     return {
-      success: "Dompet ini diarsipkan karena sudah punya riwayat transaksi, supaya saldomu tetap akurat.",
+      success:
+        "Dompet ini diarsipkan karena sudah punya riwayat transaksi, supaya saldomu tetap akurat.",
     };
   }
 
@@ -164,7 +171,10 @@ export async function restoreAccountAction(id: string): Promise<ActionResult> {
 
   if (error) {
     return {
-      error: friendlyError(error.message, "Dompet belum berhasil diaktifkan kembali. Coba lagi, ya."),
+      error: friendlyError(
+        error.message,
+        "Dompet belum berhasil diaktifkan kembali. Coba lagi, ya."
+      ),
     };
   }
 

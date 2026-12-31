@@ -10,10 +10,7 @@ import type {
   SavingsGoalProgressRow,
   TransactionWithRelations,
 } from "@/types/database.types";
-import type {
-  CashflowPoint,
-  CategoryBreakdownItem,
-} from "@/components/charts/finance-charts";
+import type { CashflowPoint, CategoryBreakdownItem } from "@/components/charts/finance-charts";
 
 export type InsightTone = "positive" | "warning" | "danger" | "neutral";
 
@@ -92,49 +89,43 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
   const trendMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
   const trendStart = getMonthRange(trendMonths[0]).start;
 
-  const [
-    accounts,
-    trendRpcRes,
-    catBreakdownRpcRes,
-    recentTxRes,
-    budgetsRes,
-    savingsGoalsRes,
-  ] = await Promise.all([
-    getAccountBalances(false),
-    rpcClient.rpc<TrendRpcRow>("get_dashboard_monthly_trend", {
-      p_start: trendStart,
-      p_end: end,
-    }),
-    rpcClient.rpc<CategoryBreakdownRpcRow>("get_period_category_breakdown", {
-      p_start: start,
-      p_end: end,
-      p_type: "expense",
-    }),
-    supabase
-      .from("transactions")
-      .select(
-        "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
-      )
-      .gte("transaction_date", start)
-      .lte("transaction_date", end)
-      .order("transaction_date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(8),
-    supabase
-      .from("budgets")
-      .select(
-        "id, user_id, category_id, period_month, amount, warning_threshold, created_at, updated_at, category:categories(id, name, icon, color, is_archived)"
-      )
-      .eq("period_month", month)
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("savings_goal_progress")
-      .select(
-        "id, user_id, name, target_amount, target_date, icon, color, note, is_archived, created_at, updated_at, total_deposit, total_withdraw, current_amount, remaining_amount, contribution_count"
-      )
-      .eq("is_archived", false)
-      .order("created_at", { ascending: false }),
-  ]);
+  const [accounts, trendRpcRes, catBreakdownRpcRes, recentTxRes, budgetsRes, savingsGoalsRes] =
+    await Promise.all([
+      getAccountBalances(false),
+      rpcClient.rpc<TrendRpcRow>("get_dashboard_monthly_trend", {
+        p_start: trendStart,
+        p_end: end,
+      }),
+      rpcClient.rpc<CategoryBreakdownRpcRow>("get_period_category_breakdown", {
+        p_start: start,
+        p_end: end,
+        p_type: "expense",
+      }),
+      supabase
+        .from("transactions")
+        .select(
+          "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
+        )
+        .gte("transaction_date", start)
+        .lte("transaction_date", end)
+        .order("transaction_date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(8),
+      supabase
+        .from("budgets")
+        .select(
+          "id, user_id, category_id, period_month, amount, warning_threshold, created_at, updated_at, category:categories(id, name, icon, color, is_archived)"
+        )
+        .eq("period_month", month)
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("savings_goal_progress")
+        .select(
+          "id, user_id, name, target_amount, target_date, icon, color, note, is_archived, created_at, updated_at, total_deposit, total_withdraw, current_amount, remaining_amount, contribution_count"
+        )
+        .eq("is_archived", false)
+        .order("created_at", { ascending: false }),
+    ]);
 
   if (recentTxRes.error) throw new Error(recentTxRes.error.message);
 
@@ -464,8 +455,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
   }
 
   if (savingsSummary.goals.length > 0 && insights.length < 3) {
-    const activeGoal =
-      savingsSummary.goals.find((g) => !g.is_completed) ?? savingsSummary.goals[0];
+    const activeGoal = savingsSummary.goals.find((g) => !g.is_completed) ?? savingsSummary.goals[0];
     insights.push({
       id: "savings-momentum",
       tone: activeGoal.is_completed ? "positive" : "neutral",
