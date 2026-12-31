@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getCachedUser, getServerSupabase } from "@/lib/supabase/auth-cache";
+import { getCachedPreferences, getCachedUser, getServerSupabase } from "@/lib/supabase/auth-cache";
 import { currentMonthISO, formatMonthLabel, getMonthRange, todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { QuestId } from "@/types/database.types";
@@ -343,6 +343,56 @@ export function buildMonthlyQuestsData(
     monthMaxPoints,
     levelInfo: computeLevelInfo(totalPoints),
     migrationMissing: extras.migrationMissing,
+  };
+}
+
+export interface DashboardGamificationPill {
+  level: number;
+  levelTitle: string;
+  claimedCount: number;
+  claimableCount: number;
+  totalQuests: number;
+}
+
+export async function getDashboardGamificationPill(
+  monthInput?: string
+): Promise<DashboardGamificationPill | null> {
+  const { preferences } = await getCachedPreferences();
+  if (!preferences.gamification_enabled) return null;
+
+  const month = monthInput && /^\d{4}-\d{2}$/.test(monthInput) ? monthInput : currentMonthISO();
+  const [metrics, claimsState] = await Promise.all([
+    computeQuestMetricsForMonth(month),
+    getCachedQuestClaims(),
+  ]);
+
+  const claimedKeys = new Set(claimsState.claims.map((c) => c.quest_key));
+  const progressMap: Record<QuestId, number> = {
+    log_5_tx: metrics.txCount,
+    active_budget: metrics.activeBudgetCount,
+    savings_deposit: metrics.savingsDepositCount,
+    no_spend_3_days: metrics.noSpendDaysEligible,
+    budget_safe: metrics.safeBudgetCount,
+  };
+
+  let claimedCount = 0;
+  let claimableCount = 0;
+  for (const def of QUEST_DEFINITIONS) {
+    const key = `${month}:${def.id}`;
+    if (claimedKeys.has(key)) {
+      claimedCount += 1;
+    } else if ((progressMap[def.id] ?? 0) >= def.target) {
+      claimableCount += 1;
+    }
+  }
+
+  const levelInfo = computeLevelInfo(claimsState.totalPoints);
+  return {
+    level: levelInfo.level,
+    levelTitle: levelInfo.title,
+    claimedCount,
+    claimableCount,
+    totalQuests: QUEST_DEFINITIONS.length,
   };
 }
 

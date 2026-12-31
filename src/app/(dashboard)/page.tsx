@@ -7,6 +7,7 @@ import {
 } from "@/lib/supabase/auth-cache";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { DashboardView } from "@/features/dashboard/components/dashboard-view";
+import { getDashboardGamificationPill } from "@/features/quests/queries";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { currentMonthISO } from "@/lib/format";
 
@@ -24,15 +25,18 @@ function getFirstName(fullName: string): string {
 }
 
 async function DashboardContent({ month }: { month: string }) {
-  const [data, user, profile] = await Promise.all([
+  const [data, user, profile, gamificationPill] = await Promise.all([
     getDashboardData(month),
     getCachedUser(),
     getCachedProfile(),
+    getDashboardGamificationPill(month),
   ]);
 
   const displayName = user ? getFirstName(resolveDisplayName(user, profile)) : "Teman";
 
-  return <DashboardView data={data} userName={displayName} />;
+  return (
+    <DashboardView data={data} userName={displayName} gamificationPill={gamificationPill} />
+  );
 }
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
