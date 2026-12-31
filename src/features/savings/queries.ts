@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { toNumber } from "@/lib/utils";
 import type {
   SavingsContributionRow,
@@ -30,18 +30,20 @@ function isMissingRelationError(error: { code?: string; message?: string } | nul
 }
 
 export async function getSavingsSummary(): Promise<SavingsSummary> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
 
   const [{ data: goalRows, error: goalError }, { data: contribRows, error: contribError }] =
     await Promise.all([
       supabase
         .from("savings_goal_progress")
-        .select("*")
+        .select(
+          "id, user_id, name, target_amount, target_date, icon, color, note, is_archived, created_at, updated_at, total_deposit, total_withdraw, current_amount, remaining_amount, contribution_count"
+        )
         .eq("is_archived", false)
         .order("created_at", { ascending: false }),
       supabase
         .from("savings_contributions")
-        .select("*")
+        .select("id, user_id, goal_id, type, amount, contribution_date, note, created_at")
         .order("contribution_date", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(200),

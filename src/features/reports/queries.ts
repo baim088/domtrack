@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { toNumber } from "@/lib/utils";
 import type {
   CashflowPoint,
@@ -179,12 +179,18 @@ export async function getFinancialReport(
   period: ReportPeriod,
   anchorDate: string
 ): Promise<ReportData> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
+  const rpcClient = supabase as unknown as {
+    rpc: <T>(
+      fn: string,
+      args: Record<string, unknown>
+    ) => Promise<{ data: T[] | null; error: { code?: string; message?: string } | null }>;
+  };
   const win = getPeriodWindow(period, anchorDate);
   const prevAnchor = shiftAnchorDate(period, anchorDate, -1);
   const prevWin = getPeriodWindow(period, prevAnchor);
 
-  const [{ data, error }, { data: prevData, error: prevError }] = await Promise.all([
+  const [{ data, error }, prevRpcRes] = await Promise.all([
     supabase
       .from("transactions")
       .select(
@@ -194,15 +200,43 @@ export async function getFinancialReport(
       .lte("transaction_date", win.endDate)
       .order("transaction_date", { ascending: false })
       .order("created_at", { ascending: false }),
-    supabase
-      .from("transactions")
-      .select("type, amount")
-      .gte("transaction_date", prevWin.startDate)
-      .lte("transaction_date", prevWin.endDate),
+    rpcClient.rpc<{
+      total_income: number | string;
+      total_expense: number | string;
+      income_count: number;
+      expense_count: number;
+    }>("get_period_totals", {
+      p_start: prevWin.startDate,
+      p_end: prevWin.endDate,
+    }),
   ]);
 
   if (error) throw new Error(error.message);
-  if (prevError) throw new Error(prevError.message);
+
+  let previousIncome = 0;
+  let previousExpense = 0;
+  let previousTransactionCount = 0;
+
+  if (!prevRpcRes.error && Array.isArray(prevRpcRes.data) && prevRpcRes.data.length > 0) {
+    const row = prevRpcRes.data[0];
+    previousIncome = toNumber(row.total_income);
+    previousExpense = toNumber(row.total_expense);
+    previousTransactionCount = toNumber(row.income_count) + toNumber(row.expense_count);
+  } else if (prevRpcRes.error) {
+    // Graceful fallback when migration 0008 has not been applied yet
+    const { data: prevData, error: prevError } = await supabase
+      .from("transactions")
+      .select("type, amount")
+      .gte("transaction_date", prevWin.startDate)
+      .lte("transaction_date", prevWin.endDate);
+    if (prevError) throw new Error(prevError.message);
+    for (const row of prevData ?? []) {
+      const amount = toNumber(row.amount);
+      if (row.type === "income") previousIncome += amount;
+      else previousExpense += amount;
+    }
+    previousTransactionCount = (prevData ?? []).length;
+  }
 
   const seriesMap = new Map<string, { label: string; income: number; expense: number }>();
   for (const b of win.buckets) {
@@ -267,14 +301,6 @@ export async function getFinancialReport(
     }
   }
 
-  let previousIncome = 0;
-  let previousExpense = 0;
-  for (const row of prevData ?? []) {
-    const amount = toNumber(row.amount);
-    if (row.type === "income") previousIncome += amount;
-    else previousExpense += amount;
-  }
-
   const toBreakdown = (
     map: Map<
       string,
@@ -320,7 +346,7 @@ export async function getFinancialReport(
     previousIncome,
     previousExpense,
     previousNetCashflow: previousIncome - previousExpense,
-    previousTransactionCount: (prevData ?? []).length,
+    previousTransactionCount,
     series: [...seriesMap.values()],
     expenseByCategory: toBreakdown(expenseMap, totalExpense),
     incomeByCategory: toBreakdown(incomeMap, totalIncome),

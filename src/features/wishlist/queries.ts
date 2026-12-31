@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { toNumber } from "@/lib/utils";
-import type { SavingsGoalProgressRow, WishlistRow } from "@/types/database.types";
+import type { WishlistRow } from "@/types/database.types";
 
 export interface WishlistItemWithGoal extends WishlistRow {
   linked_goal: {
@@ -40,22 +40,24 @@ function isMissingWishlistTable(error: { code?: string; message?: string } | nul
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 } as const;
 
 export async function getWishlistSummary(): Promise<WishlistSummary> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
 
   const [wishRes, goalsRes] = await Promise.all([
     supabase
       .from("wishlists")
-      .select("*")
+      .select(
+        "id, user_id, name, estimated_price, priority, product_url, target_date, savings_goal_id, is_purchased, purchased_at, note, created_at, updated_at"
+      )
       .order("is_purchased", { ascending: true })
       .order("created_at", { ascending: false }),
     supabase
       .from("savings_goal_progress")
-      .select("*")
+      .select("id, name, current_amount, target_amount, color")
       .eq("is_archived", false)
       .order("created_at", { ascending: false }),
   ]);
 
-  const savingsGoals = (goalsRes.data ?? []).map((g: SavingsGoalProgressRow) => ({
+  const savingsGoals = (goalsRes.data ?? []).map((g) => ({
     id: g.id,
     name: g.name,
     current_amount: toNumber(g.current_amount),

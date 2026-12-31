@@ -1,4 +1,8 @@
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedPreferences,
+  getCachedUser,
+  getServerSupabase,
+} from "@/lib/supabase/auth-cache";
 import {
   currentMonthISO,
   formatDateID,
@@ -10,6 +14,9 @@ import {
 import { toNumber } from "@/lib/utils";
 import { getMonthlyBudgets } from "@/features/budgets/queries";
 import type { NotificationKind, NotificationRow } from "@/types/database.types";
+
+const NOTIFICATION_COLUMNS =
+  "id, user_id, dedupe_key, kind, title, message, href, is_read, created_at";
 
 export interface NotificationsSummary {
   items: NotificationRow[];
@@ -53,15 +60,13 @@ function previousMonthISO(yearMonth: string): string {
 }
 
 export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCachedUser();
 
   if (!user) {
     return { items: [], unreadCount: 0, totalCount: 0, migrationMissing: false };
   }
 
+  const supabase = await getServerSupabase();
   const today = todayISO();
   const currentMonth = currentMonthISO();
   const prevMonth = previousMonthISO(currentMonth);
@@ -70,43 +75,38 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
   const next7Days = addDaysISO(today, 7);
   const next14Days = addDaysISO(today, 14);
 
-  const prefRes = await supabase
-    .from("user_preferences")
-    .select("date_format, notify_budget, notify_recurring, notify_debt, notify_savings")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  const prefs = {
-    date_format:
-      (prefRes.data?.date_format as "dd MMM yyyy" | "dd/MM/yyyy" | "yyyy-MM-dd") ??
-      "dd MMM yyyy",
-    notify_budget: prefRes.data?.notify_budget ?? true,
-    notify_recurring: prefRes.data?.notify_recurring ?? true,
-    notify_debt: prefRes.data?.notify_debt ?? true,
-    notify_savings: prefRes.data?.notify_savings ?? true,
-  };
+  const { preferences: prefs } = await getCachedPreferences();
 
   const candidates: CandidateNotification[] = [];
 
-  const [budgetSummary, currTxRes, prevTxRes, recurringRes, debtRes, savingsRes] =
+  const rpcClient = supabase as unknown as {
+    rpc: <T>(
+      fn: string,
+      args: Record<string, unknown>
+    ) => Promise<{ data: T[] | null; error: { code?: string; message?: string } | null }>;
+  };
+
+  type TotalsRow = {
+    total_income: number | string;
+    total_expense: number | string;
+    income_count: number;
+    expense_count: number;
+  };
+
+  const [budgetSummary, currTotalsRpc, prevTotalsRpc, recurringRes, debtRes, savingsRes] =
     await Promise.all([
       prefs.notify_budget ? getMonthlyBudgets(currentMonth) : Promise.resolve(null),
       prefs.notify_budget
-        ? supabase
-            .from("transactions")
-            .select("type, amount")
-            .eq("user_id", user.id)
-            .gte("transaction_date", currRange.start)
-            .lte("transaction_date", currRange.end)
+        ? rpcClient.rpc<TotalsRow>("get_period_totals", {
+            p_start: currRange.start,
+            p_end: currRange.end,
+          })
         : Promise.resolve({ data: null, error: null }),
       prefs.notify_budget
-        ? supabase
-            .from("transactions")
-            .select("type, amount")
-            .eq("user_id", user.id)
-            .eq("type", "expense")
-            .gte("transaction_date", prevRange.start)
-            .lte("transaction_date", prevRange.end)
+        ? rpcClient.rpc<TotalsRow>("get_period_totals", {
+            p_start: prevRange.start,
+            p_end: prevRange.end,
+          })
         : Promise.resolve({ data: null, error: null }),
       prefs.notify_recurring
         ? supabase
@@ -158,13 +158,39 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
     }
   }
 
-  if (prefs.notify_budget && currTxRes.data && !currTxRes.error) {
+  if (prefs.notify_budget) {
     let currIncome = 0;
     let currExpense = 0;
-    for (const row of currTxRes.data) {
-      const amount = toNumber(row.amount);
-      if (row.type === "income") currIncome += amount;
-      else currExpense += amount;
+    let prevExpense = 0;
+
+    if (!currTotalsRpc.error && Array.isArray(currTotalsRpc.data) && currTotalsRpc.data[0]) {
+      currIncome = toNumber(currTotalsRpc.data[0].total_income);
+      currExpense = toNumber(currTotalsRpc.data[0].total_expense);
+    } else if (currTotalsRpc.error) {
+      const { data: currRows } = await supabase
+        .from("transactions")
+        .select("type, amount")
+        .eq("user_id", user.id)
+        .gte("transaction_date", currRange.start)
+        .lte("transaction_date", currRange.end);
+      for (const row of currRows ?? []) {
+        const amount = toNumber(row.amount);
+        if (row.type === "income") currIncome += amount;
+        else currExpense += amount;
+      }
+    }
+
+    if (!prevTotalsRpc.error && Array.isArray(prevTotalsRpc.data) && prevTotalsRpc.data[0]) {
+      prevExpense = toNumber(prevTotalsRpc.data[0].total_expense);
+    } else if (prevTotalsRpc.error) {
+      const { data: prevRows } = await supabase
+        .from("transactions")
+        .select("amount")
+        .eq("user_id", user.id)
+        .eq("type", "expense")
+        .gte("transaction_date", prevRange.start)
+        .lte("transaction_date", prevRange.end);
+      prevExpense = (prevRows ?? []).reduce((sum, row) => sum + toNumber(row.amount), 0);
     }
 
     const monthLabel = formatMonthLabel(currentMonth);
@@ -180,20 +206,17 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
       });
     }
 
-    if (prevTxRes.data && !prevTxRes.error) {
-      const prevExpense = prevTxRes.data.reduce((sum, row) => sum + toNumber(row.amount), 0);
-      if (prevExpense > 0 && currExpense > prevExpense) {
-        const spikePercent = Math.round(((currExpense - prevExpense) / prevExpense) * 100);
-        if (spikePercent >= 25) {
-          const prevMonthLabel = formatMonthLabel(prevMonth);
-          candidates.push({
-            dedupe_key: `overspend_spike:${currentMonth}`,
-            kind: "overspend_spike",
-            title: `Pengeluaran naik ${spikePercent}% dibanding ${prevMonthLabel}`,
-            message: `Total keluar di ${monthLabel} mencapai ${formatIDR(currExpense)}, lebih tinggi ${formatIDR(currExpense - prevExpense)} dari bulan lalu (${formatIDR(prevExpense)}). Rem pelan-pelan biar akhir bulan tetap aman, ya.`,
-            href: `/insights?month=${currentMonth}`,
-          });
-        }
+    if (prevExpense > 0 && currExpense > prevExpense) {
+      const spikePercent = Math.round(((currExpense - prevExpense) / prevExpense) * 100);
+      if (spikePercent >= 25) {
+        const prevMonthLabel = formatMonthLabel(prevMonth);
+        candidates.push({
+          dedupe_key: `overspend_spike:${currentMonth}`,
+          kind: "overspend_spike",
+          title: `Pengeluaran naik ${spikePercent}% dibanding ${prevMonthLabel}`,
+          message: `Total keluar di ${monthLabel} mencapai ${formatIDR(currExpense)}, lebih tinggi ${formatIDR(currExpense - prevExpense)} dari bulan lalu (${formatIDR(prevExpense)}). Rem pelan-pelan biar akhir bulan tetap aman, ya.`,
+          href: `/insights?month=${currentMonth}`,
+        });
       }
     }
   }
@@ -343,7 +366,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
 
   const { data: rows, error: listError } = await supabase
     .from("notifications")
-    .select("*")
+    .select(NOTIFICATION_COLUMNS)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(60);
@@ -364,6 +387,36 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
   };
 }
 
+export async function getNotificationsListOnly(): Promise<NotificationsSummary> {
+  const user = await getCachedUser();
+  if (!user) {
+    return { items: [], unreadCount: 0, totalCount: 0, migrationMissing: false };
+  }
+
+  const supabase = await getServerSupabase();
+  const { data: rows, error } = await supabase
+    .from("notifications")
+    .select(NOTIFICATION_COLUMNS)
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(60);
+
+  if (isMissingTableError(error)) {
+    return { items: [], unreadCount: 0, totalCount: 0, migrationMissing: true };
+  }
+  if (error) throw new Error(error.message);
+
+  const items = (rows ?? []) as NotificationRow[];
+  const unreadCount = items.filter((n) => !n.is_read).length;
+
+  return {
+    items,
+    unreadCount,
+    totalCount: items.length,
+    migrationMissing: false,
+  };
+}
+
 export async function syncNotificationsSafe(): Promise<void> {
   try {
     await syncAndGetNotifications();
@@ -373,13 +426,10 @@ export async function syncNotificationsSafe(): Promise<void> {
 }
 
 export async function getUnreadNotificationCount(): Promise<number> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCachedUser();
   if (!user) return 0;
 
+  const supabase = await getServerSupabase();
   const { count, error } = await supabase
     .from("notifications")
     .select("id", { count: "exact", head: true })
@@ -394,13 +444,10 @@ export async function getNotificationBellData(limit = 5): Promise<{
   unreadCount: number;
   recentItems: NotificationRow[];
 }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCachedUser();
   if (!user) return { unreadCount: 0, recentItems: [] };
 
+  const supabase = await getServerSupabase();
   const [countRes, listRes] = await Promise.all([
     supabase
       .from("notifications")
@@ -409,7 +456,7 @@ export async function getNotificationBellData(limit = 5): Promise<{
       .eq("is_read", false),
     supabase
       .from("notifications")
-      .select("*")
+      .select(NOTIFICATION_COLUMNS)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(limit),

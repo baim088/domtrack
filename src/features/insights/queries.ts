@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { currentMonthISO, formatIDR, formatMonthLabel, getMonthRange, todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 
@@ -103,7 +103,7 @@ export async function getFinancialInsights(monthInput?: string): Promise<Financi
   const { start, end } = getMonthRange(month);
   const prevRange = getMonthRange(prevMonth);
 
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
   const [currRes, prevRes] = await Promise.all([
     supabase
       .from("transactions")

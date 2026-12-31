@@ -27,7 +27,32 @@ import {
   restoreBackupAction,
   updatePreferencesAction,
 } from "@/features/settings/actions";
-import { backupPayloadSchema, type BackupPayload } from "@/features/settings/schemas";
+import type { BackupPayload } from "@/features/settings/schemas";
+
+function parseBackupPreview(raw: unknown): BackupPayload | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  if (obj.version !== 1 || typeof obj.exported_at !== "string") return null;
+  if (!obj.data || typeof obj.data !== "object") return null;
+  const data = obj.data as Record<string, unknown>;
+  const requiredArrays = [
+    "accounts",
+    "categories",
+    "transactions",
+    "transfers",
+    "budgets",
+    "savings_goals",
+    "savings_contributions",
+    "recurring_transactions",
+    "debts",
+    "debt_payments",
+    "wishlists",
+  ] as const;
+  for (const key of requiredArrays) {
+    if (!Array.isArray(data[key])) return null;
+  }
+  return obj as unknown as BackupPayload;
+}
 import { logoutAction } from "@/features/auth/actions";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -174,16 +199,16 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
     try {
       const text = await file.text();
       const json = JSON.parse(text);
-      const result = backupPayloadSchema.safeParse(json);
+      const parsed = parseBackupPreview(json);
 
-      if (!result.success) {
+      if (!parsed) {
         setBackupFileError(
           "Format file tidak cocok dengan struktur backup DomTrack v1. Pastikan file tidak diubah manual."
         );
         return;
       }
 
-      const d = result.data.data;
+      const d = parsed.data;
       const totalRows =
         d.accounts.length +
         d.categories.length +
@@ -200,7 +225,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
       setParsedBackup({
         fileName: file.name,
         rawJson: text,
-        payload: result.data,
+        payload: parsed,
         totalRows,
       });
     } catch {
@@ -283,7 +308,7 @@ export function SettingsManager({ data }: { data: SettingsPageData }) {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.value)}
-              className={`font-display min-h-[42px] border-2 border-[var(--border-ink)] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] px-4 py-2 text-xs font-bold uppercase tracking-[0.05em] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[42px] ${
                 active
                   ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
                   : "bg-[var(--surface)] text-[var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"

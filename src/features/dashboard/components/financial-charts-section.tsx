@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
-  ExpenseCategoryChart,
-  IncomeExpenseBarChart,
+  LazyExpenseCategoryChart,
+  LazyIncomeExpenseBarChart,
   type CashflowPoint,
   type CategoryBreakdownItem,
-} from "@/components/charts/finance-charts";
+} from "@/components/charts/finance-charts-lazy";
 import { formatMonthLabel } from "@/lib/format";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -32,7 +32,7 @@ export function FinancialChartsSection({
           </div>
           <Link
             href="/reports"
-            className="group font-display inline-flex shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="group font-display inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px]"
           >
             Laporan
             <ArrowRight
@@ -42,7 +42,7 @@ export function FinancialChartsSection({
           </Link>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-between gap-4">
-          <IncomeExpenseBarChart data={cashflowTrend} height={270} />
+          <LazyIncomeExpenseBarChart data={cashflowTrend} height={270} />
           <div className="flex flex-wrap items-center gap-4 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
             <span className="inline-flex items-center gap-1.5">
               <span
@@ -68,13 +68,13 @@ export function FinancialChartsSection({
           <CardDescription>Distribusi biaya khusus pengeluaran pada {monthLabel}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-between gap-4">
-          <ExpenseCategoryChart items={expenseByCategory} maxItems={4} compact />
+          <LazyExpenseCategoryChart items={expenseByCategory} maxItems={4} compact />
           {expenseByCategory.length > 0 ? (
             <div className="flex items-center justify-between gap-2 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
               <span>{expenseByCategory.length} kategori pengeluaran aktif</span>
               <Link
                 href="/reports"
-                className="group font-display inline-flex items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)]"
+                className="group font-display inline-flex min-h-[44px] items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] lg:min-h-[36px]"
               >
                 Rincian
                 <ArrowRight

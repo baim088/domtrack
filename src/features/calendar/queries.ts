@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import { FREQUENCY_LABELS, getScheduledDatesInMonth } from "@/features/recurring/schedule";
@@ -54,13 +54,15 @@ function isMissingTable(error: { code?: string; message?: string } | null): bool
 }
 
 export async function getCalendarMonthData(month: string): Promise<CalendarMonthData> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
   const { start, end } = getMonthRange(month);
 
   const [txRes, transferRes, recurringRes, savingsRes, debtRes] = await Promise.all([
     supabase
       .from("transactions")
-      .select("*, account:accounts(id, name, color), category:categories(id, name, icon, color)")
+      .select(
+        "id, type, amount, transaction_date, title, note, recurring_id, recurring_occurrence_date, account:accounts(id, name, color), category:categories(id, name, icon, color)"
+      )
       .gte("transaction_date", start)
       .lte("transaction_date", end)
       .order("transaction_date", { ascending: true })
@@ -68,7 +70,7 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
     supabase
       .from("transfers")
       .select(
-        "*, from_account:accounts!transfers_from_account_id_fkey(id, name), to_account:accounts!transfers_to_account_id_fkey(id, name)"
+        "id, amount, transfer_date, note, from_account:accounts!transfers_from_account_id_fkey(id, name), to_account:accounts!transfers_to_account_id_fkey(id, name)"
       )
       .gte("transfer_date", start)
       .lte("transfer_date", end)
@@ -76,7 +78,7 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
     supabase
       .from("recurring_transactions")
       .select(
-        "*, account:accounts(id, name), category:categories(id, name, icon, color)"
+        "id, type, title, amount, frequency, start_date, end_date, next_run_date, is_active, note, account:accounts(id, name), category:categories(id, name, icon, color)"
       )
       .eq("is_active", true),
     supabase

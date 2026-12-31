@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  ChevronLeft,
+  ChevronRight,
   FileText,
   Paperclip,
   Pencil,
@@ -54,6 +56,15 @@ import {
 import { EmptyState } from "@/components/ui/skeleton";
 import { FeedbackBanner } from "@/components/ui/feedback-banner";
 
+interface TransactionsPagination {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  totalIncome: number;
+  totalExpense: number;
+}
+
 interface TransactionsManagerProps {
   transactions: TransactionWithRelations[];
   accounts: AccountBalanceRow[];
@@ -65,6 +76,7 @@ interface TransactionsManagerProps {
     categoryId: string;
     month: string;
   };
+  pagination?: TransactionsPagination;
   autoOpenNew?: boolean;
   prefillAccountId?: string;
 }
@@ -74,6 +86,7 @@ export function TransactionsManager({
   accounts,
   categories,
   initialFilters,
+  pagination,
   autoOpenNew = false,
   prefillAccountId,
 }: TransactionsManagerProps) {
@@ -116,12 +129,15 @@ export function TransactionsManager({
     categoryFilter !== "all" ||
     monthFilter !== defaultMonth;
 
-  const totalIncome = transactions
-    .filter((t) => t.type === "income")
-    .reduce((sum, t) => sum + t.amount, 0);
-  const totalExpense = transactions
-    .filter((t) => t.type === "expense")
-    .reduce((sum, t) => sum + t.amount, 0);
+  const totalCount = pagination?.totalCount ?? transactions.length;
+  const currentPage = pagination?.page ?? 1;
+  const totalPages = pagination?.totalPages ?? 1;
+  const totalIncome =
+    pagination?.totalIncome ??
+    transactions.filter((t) => t.type === "income").reduce((sum, t) => sum + t.amount, 0);
+  const totalExpense =
+    pagination?.totalExpense ??
+    transactions.filter((t) => t.type === "expense").reduce((sum, t) => sum + t.amount, 0);
 
   const buildFilterUrl = React.useCallback(
     (next: {
@@ -130,6 +146,7 @@ export function TransactionsManager({
       accountId: string;
       categoryId: string;
       month: string;
+      page?: number;
     }) => {
       const params = new URLSearchParams();
       if (next.search.trim()) params.set("search", next.search.trim());
@@ -137,6 +154,7 @@ export function TransactionsManager({
       if (next.accountId !== "all") params.set("accountId", next.accountId);
       if (next.categoryId !== "all") params.set("categoryId", next.categoryId);
       if (next.month) params.set("month", next.month);
+      if (next.page && next.page > 1) params.set("page", String(next.page));
       const query = params.toString();
       return query ? `/transactions?${query}` : "/transactions";
     },
@@ -429,7 +447,12 @@ export function TransactionsManager({
             <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-black pt-3">
               <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
                 <span>
-                  Hasil: <span className="font-mono">{transactions.length}</span> transaksi
+                  Hasil: <span className="font-mono">{totalCount}</span> transaksi
+                  {totalPages > 1 ? (
+                    <span className="ml-1 font-mono text-[var(--ink-muted)]">
+                      (Hal. {currentPage}/{totalPages})
+                    </span>
+                  ) : null}
                 </span>
                 <span className="font-money text-[var(--income-text)]">
                   Masuk: +{formatIDR(totalIncome)}
@@ -644,6 +667,61 @@ export function TransactionsManager({
               </Card>
             ))}
           </div>
+          {totalPages > 1 ? (
+            <nav
+              aria-label="Navigasi halaman transaksi"
+              className="flex flex-wrap items-center justify-between gap-3 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 shadow-[2px_2px_0_var(--shadow-ink)]"
+            >
+              <p className="font-mono text-xs font-bold text-[var(--ink-muted)]">
+                Menampilkan {transactions.length} dari {totalCount} transaksi &middot; Halaman{" "}
+                {currentPage} / {totalPages}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={currentPage <= 1}
+                  onClick={() =>
+                    router.push(
+                      buildFilterUrl({
+                        search,
+                        type: typeFilter,
+                        accountId: accountFilter,
+                        categoryId: categoryFilter,
+                        month: monthFilter,
+                        page: currentPage - 1,
+                      })
+                    )
+                  }
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  Sebelumnya
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={currentPage >= totalPages}
+                  onClick={() =>
+                    router.push(
+                      buildFilterUrl({
+                        search,
+                        type: typeFilter,
+                        accountId: accountFilter,
+                        categoryId: categoryFilter,
+                        month: monthFilter,
+                        page: currentPage + 1,
+                      })
+                    )
+                  }
+                >
+                  Berikutnya
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </nav>
+          ) : null}
         </>
       )}
 
@@ -906,6 +984,8 @@ export function TransactionsManager({
                     alt={`Bukti transaksi ${previewTx.title}`}
                     width={900}
                     height={675}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain"
                   />
                 </div>

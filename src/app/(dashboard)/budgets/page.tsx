@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCategories } from "@/features/categories/queries";
+import { getCategoryOptions } from "@/features/categories/queries";
 import { getMonthlyBudgets } from "@/features/budgets/queries";
 import { BudgetsManager } from "@/features/budgets/components/budgets-manager";
 import { currentMonthISO } from "@/lib/format";
@@ -19,7 +19,7 @@ export default async function BudgetsPage({ searchParams }: BudgetsPageProps) {
 
   const [summary, categories] = await Promise.all([
     getMonthlyBudgets(month),
-    getCategories(false),
+    getCategoryOptions(false),
   ]);
 
   const expenseCategories = categories.filter((c) => c.type === "expense");

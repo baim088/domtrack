@@ -17,14 +17,13 @@ import {
   ReceiptText,
 } from "lucide-react";
 import type { ReportData, ReportPeriod } from "@/features/reports/queries";
-import { exportReportToExcel, exportReportToPDF } from "@/features/reports/export";
 import { formatIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import {
-  ExpenseCategoryChart,
-  IncomeExpenseBarChart,
-} from "@/components/charts/finance-charts";
+  LazyExpenseCategoryChart,
+  LazyIncomeExpenseBarChart,
+} from "@/components/charts/finance-charts-lazy";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -118,7 +117,10 @@ export function ReportsView({ report }: { report: ReportData }) {
             variant="secondary"
             size="sm"
             disabled={report.transactionCount === 0}
-            onClick={() => exportReportToExcel(report, dateFormat)}
+            onClick={async () => {
+              const { exportReportToExcel } = await import("@/features/reports/export");
+              exportReportToExcel(report, dateFormat);
+            }}
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             Ekspor Excel
@@ -127,7 +129,10 @@ export function ReportsView({ report }: { report: ReportData }) {
             type="button"
             size="sm"
             disabled={report.transactionCount === 0}
-            onClick={() => exportReportToPDF(report, dateFormat)}
+            onClick={async () => {
+              const { exportReportToPDF } = await import("@/features/reports/export");
+              exportReportToPDF(report, dateFormat);
+            }}
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             Ekspor PDF
@@ -151,7 +156,7 @@ export function ReportsView({ report }: { report: ReportData }) {
                   role="tab"
                   aria-selected={report.period === opt.value}
                   onClick={() => navigate(opt.value, report.anchorDate)}
-                  className={`font-display min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`font-display min-h-[44px] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px] ${
                     report.period === opt.value
                       ? "border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--ink)]"
                       : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
@@ -406,7 +411,7 @@ export function ReportsView({ report }: { report: ReportData }) {
             <CardDescription>Rincian per periode pada {report.rangeLabel}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col justify-between gap-4">
-            <IncomeExpenseBarChart data={report.series} height={270} />
+            <LazyIncomeExpenseBarChart data={report.series} height={270} />
             <div className="flex flex-wrap items-center gap-4 border-t-2 border-[var(--border-ink)] pt-3 text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1.5">
                 <span
@@ -432,7 +437,7 @@ export function ReportsView({ report }: { report: ReportData }) {
             <CardDescription>Distribusi kategori pengeluaran pada {report.rangeLabel}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col justify-between gap-4">
-            <ExpenseCategoryChart items={report.expenseByCategory} maxItems={4} compact />
+            <LazyExpenseCategoryChart items={report.expenseByCategory} maxItems={4} compact />
             {report.expenseByCategory.length > 0 ? (
               <p className="border-t-2 border-[var(--border-ink)] pt-3 font-mono text-xs font-bold uppercase tracking-[0.04em] text-[var(--ink-muted)]">
                 Total {report.expenseByCategory.length} kategori pengeluaran aktif
@@ -462,7 +467,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               role="tab"
               aria-selected={breakdownTab === "expense"}
               onClick={() => setBreakdownTab("expense")}
-              className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`font-display min-h-[44px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px] ${
                 breakdownTab === "expense"
                   ? "border-2 border-[var(--border-ink)] bg-[var(--danger)] text-[var(--ink)]"
                   : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"
@@ -475,7 +480,7 @@ export function ReportsView({ report }: { report: ReportData }) {
               role="tab"
               aria-selected={breakdownTab === "income"}
               onClick={() => setBreakdownTab("income")}
-              className={`font-display min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`font-display min-h-[44px] px-3 py-1 text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-[36px] ${
                 breakdownTab === "income"
                   ? "border-2 border-[var(--border-ink)] bg-[var(--success)] text-[var(--ink)]"
                   : "border-2 border-transparent text-[var(--ink)] hover:bg-[var(--primary-soft)]"

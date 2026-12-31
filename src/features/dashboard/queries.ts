@@ -1,11 +1,13 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { getAccountBalances } from "@/features/accounts/queries";
-import { getMonthlyBudgets, type MonthlyBudgetSummary } from "@/features/budgets/queries";
-import { getSavingsSummary, type SavingsSummary } from "@/features/savings/queries";
+import type { MonthlyBudgetSummary } from "@/features/budgets/queries";
+import type { SavingGoalWithContributions, SavingsSummary } from "@/features/savings/queries";
 import { formatIDR, getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type {
   AccountBalanceRow,
+  BudgetWithProgress,
+  SavingsGoalProgressRow,
   TransactionWithRelations,
 } from "@/types/database.types";
 import type {
@@ -39,6 +41,32 @@ export interface DashboardData {
   insights: DashboardInsight[];
 }
 
+interface TrendRpcRow {
+  ym: string;
+  total_income: number | string;
+  total_expense: number | string;
+  income_count: number;
+  expense_count: number;
+}
+
+interface CategoryBreakdownRpcRow {
+  category_id: string | null;
+  category_name: string;
+  category_icon: string;
+  category_color: string;
+  total: number | string;
+  tx_count: number;
+}
+
+function isMissingRelation(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === "42P01" ||
+    error.code === "PGRST205" ||
+    Boolean(error.message?.includes("Could not find the table"))
+  );
+}
+
 function shiftMonth(yearMonth: string, offset: number): string {
   const [y, m] = yearMonth.split("-").map(Number);
   const d = new Date(y, m - 1 + offset, 1);
@@ -52,7 +80,13 @@ function shortMonthName(yearMonth: string): string {
 }
 
 export async function getDashboardData(month: string): Promise<DashboardData> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
+  const rpcClient = supabase as unknown as {
+    rpc: <T>(
+      fn: string,
+      args: Record<string, unknown>
+    ) => Promise<{ data: T[] | null; error: { code?: string; message?: string } | null }>;
+  };
   const { start, end } = getMonthRange(month);
 
   const trendMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
@@ -60,80 +94,172 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
 
   const [
     accounts,
-    { data: trendTx, error: trendError },
-    { data: recentTx, error: recentError },
-    budgetSummary,
-    savingsSummary,
+    trendRpcRes,
+    catBreakdownRpcRes,
+    recentTxRes,
+    budgetsRes,
+    savingsGoalsRes,
   ] = await Promise.all([
     getAccountBalances(false),
-    supabase
-      .from("transactions")
-      .select("id, type, amount, transaction_date, category:categories(id, name, color)")
-      .gte("transaction_date", trendStart)
-      .lte("transaction_date", end),
+    rpcClient.rpc<TrendRpcRow>("get_dashboard_monthly_trend", {
+      p_start: trendStart,
+      p_end: end,
+    }),
+    rpcClient.rpc<CategoryBreakdownRpcRow>("get_period_category_breakdown", {
+      p_start: start,
+      p_end: end,
+      p_type: "expense",
+    }),
     supabase
       .from("transactions")
       .select(
-        "*, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
+        "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
       )
       .gte("transaction_date", start)
       .lte("transaction_date", end)
       .order("transaction_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(8),
-    getMonthlyBudgets(month),
-    getSavingsSummary(),
+    supabase
+      .from("budgets")
+      .select(
+        "id, user_id, category_id, period_month, amount, warning_threshold, created_at, updated_at, category:categories(id, name, icon, color, is_archived)"
+      )
+      .eq("period_month", month)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("savings_goal_progress")
+      .select(
+        "id, user_id, name, target_amount, target_date, icon, color, note, is_archived, created_at, updated_at, total_deposit, total_withdraw, current_amount, remaining_amount, contribution_count"
+      )
+      .eq("is_archived", false)
+      .order("created_at", { ascending: false }),
   ]);
 
-  if (trendError) throw new Error(trendError.message);
-  if (recentError) throw new Error(recentError.message);
+  if (recentTxRes.error) throw new Error(recentTxRes.error.message);
 
   const totalBalance = accounts.reduce((sum, a) => sum + a.current_balance, 0);
 
-  const trendMap = new Map<string, { income: number; expense: number }>();
+  const trendMap = new Map<
+    string,
+    { income: number; expense: number; incomeCount: number; expenseCount: number }
+  >();
   for (const ym of trendMonths) {
-    trendMap.set(ym, { income: 0, expense: 0 });
+    trendMap.set(ym, { income: 0, expense: 0, incomeCount: 0, expenseCount: 0 });
   }
 
   let periodIncome = 0;
   let periodExpense = 0;
   let periodIncomeCount = 0;
   let periodExpenseCount = 0;
-  const catTotals = new Map<
-    string,
-    { id: string; name: string; color: string; total: number; count: number }
-  >();
+  const spentByCategory = new Map<string, number>();
+  let expenseByCategory: CategoryBreakdownItem[] = [];
 
-  for (const row of trendTx ?? []) {
-    const amount = toNumber(row.amount);
-    const ym = String(row.transaction_date).slice(0, 7);
-    const bucket = trendMap.get(ym);
-    if (bucket) {
-      if (row.type === "income") bucket.income += amount;
-      else bucket.expense += amount;
-    }
-
-    if (ym === month) {
-      if (row.type === "income") {
-        periodIncome += amount;
-        periodIncomeCount += 1;
-      } else {
-        periodExpense += amount;
-        periodExpenseCount += 1;
-        const cat = row.category as unknown as { id: string; name: string; color: string } | null;
-        const catId = cat?.id ?? "uncategorized";
-        const prev = catTotals.get(catId) ?? {
-          id: catId,
-          name: cat?.name ?? "Lainnya",
-          color: cat?.color ?? "#D4CFC4",
-          total: 0,
-          count: 0,
-        };
-        prev.total += amount;
-        prev.count += 1;
-        catTotals.set(catId, prev);
+  if (
+    !trendRpcRes.error &&
+    Array.isArray(trendRpcRes.data) &&
+    !catBreakdownRpcRes.error &&
+    Array.isArray(catBreakdownRpcRes.data)
+  ) {
+    for (const row of trendRpcRes.data) {
+      const bucket = trendMap.get(row.ym);
+      const inc = toNumber(row.total_income);
+      const exp = toNumber(row.total_expense);
+      const incCount = toNumber(row.income_count);
+      const expCount = toNumber(row.expense_count);
+      if (bucket) {
+        bucket.income = inc;
+        bucket.expense = exp;
+        bucket.incomeCount = incCount;
+        bucket.expenseCount = expCount;
+      }
+      if (row.ym === month) {
+        periodIncome = inc;
+        periodExpense = exp;
+        periodIncomeCount = incCount;
+        periodExpenseCount = expCount;
       }
     }
+
+    expenseByCategory = catBreakdownRpcRes.data.map((row) => {
+      const total = toNumber(row.total);
+      const catId = row.category_id ?? "uncategorized";
+      if (row.category_id) {
+        spentByCategory.set(row.category_id, total);
+      }
+      return {
+        id: catId,
+        name: row.category_name,
+        color: row.category_color,
+        total,
+        count: toNumber(row.tx_count),
+        percentage: periodExpense > 0 ? (total / periodExpense) * 100 : 0,
+      };
+    });
+  } else {
+    // Graceful fallback when migration 0008 RPCs have not been applied yet (single scan, reused for budgets)
+    const { data: trendTx, error: trendError } = await supabase
+      .from("transactions")
+      .select("type, amount, transaction_date, category_id, category:categories(id, name, color)")
+      .gte("transaction_date", trendStart)
+      .lte("transaction_date", end);
+
+    if (trendError) throw new Error(trendError.message);
+
+    const catTotals = new Map<
+      string,
+      { id: string; name: string; color: string; total: number; count: number }
+    >();
+
+    for (const row of trendTx ?? []) {
+      const amount = toNumber(row.amount);
+      const ym = String(row.transaction_date).slice(0, 7);
+      const bucket = trendMap.get(ym);
+      if (bucket) {
+        if (row.type === "income") {
+          bucket.income += amount;
+          bucket.incomeCount += 1;
+        } else {
+          bucket.expense += amount;
+          bucket.expenseCount += 1;
+        }
+      }
+
+      if (ym === month) {
+        if (row.type === "income") {
+          periodIncome += amount;
+          periodIncomeCount += 1;
+        } else {
+          periodExpense += amount;
+          periodExpenseCount += 1;
+          if (row.category_id) {
+            spentByCategory.set(
+              row.category_id,
+              (spentByCategory.get(row.category_id) ?? 0) + amount
+            );
+          }
+          const cat = row.category as unknown as { id: string; name: string; color: string } | null;
+          const catId = cat?.id ?? "uncategorized";
+          const prev = catTotals.get(catId) ?? {
+            id: catId,
+            name: cat?.name ?? "Lainnya",
+            color: cat?.color ?? "#D4CFC4",
+            total: 0,
+            count: 0,
+          };
+          prev.total += amount;
+          prev.count += 1;
+          catTotals.set(catId, prev);
+        }
+      }
+    }
+
+    expenseByCategory = [...catTotals.values()]
+      .sort((a, b) => b.total - a.total)
+      .map((item) => ({
+        ...item,
+        percentage: periodExpense > 0 ? (item.total / periodExpense) * 100 : 0,
+      }));
   }
 
   const cashflowTrend: CashflowPoint[] = trendMonths.map((ym) => {
@@ -145,23 +271,128 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
     };
   });
 
-  const expenseByCategory: CategoryBreakdownItem[] = [...catTotals.values()]
-    .sort((a, b) => b.total - a.total)
-    .map((item) => ({
-      ...item,
-      percentage: periodExpense > 0 ? (item.total / periodExpense) * 100 : 0,
-    }));
-
-  const recentTransactions = (recentTx ?? []).map((tx) => ({
+  const recentTransactions = (recentTxRes.data ?? []).map((tx) => ({
     ...(tx as unknown as TransactionWithRelations),
     amount: toNumber(tx.amount),
   }));
 
-  const sortedBudgets = [...budgetSummary.budgets].sort((a, b) => b.percentage - a.percentage);
-  const normalizedBudgetSummary: MonthlyBudgetSummary = {
-    ...budgetSummary,
-    budgets: sortedBudgets,
-  };
+  // Build MonthlyBudgetSummary reusing spentByCategory (eliminates duplicate transactions query)
+  let normalizedBudgetSummary: MonthlyBudgetSummary;
+  if (isMissingRelation(budgetsRes.error)) {
+    normalizedBudgetSummary = {
+      month,
+      budgets: [],
+      totalBudget: 0,
+      totalSpent: 0,
+      totalRemaining: 0,
+      warningCount: 0,
+      exceededCount: 0,
+      migrationMissing: true,
+    };
+  } else {
+    if (budgetsRes.error) throw new Error(budgetsRes.error.message);
+    let totalBudget = 0;
+    let totalSpent = 0;
+    let warningCount = 0;
+    let exceededCount = 0;
+
+    const budgets: BudgetWithProgress[] = (budgetsRes.data ?? []).map((row) => {
+      const limit = toNumber(row.amount);
+      const spent = spentByCategory.get(row.category_id) ?? 0;
+      const remaining = limit - spent;
+      const percentage = limit > 0 ? (spent / limit) * 100 : 0;
+      const threshold = toNumber(row.warning_threshold) || 80;
+
+      let status: BudgetWithProgress["status"] = "safe";
+      if (percentage >= 100) {
+        status = "exceeded";
+        exceededCount += 1;
+      } else if (percentage >= threshold) {
+        status = "warning";
+        warningCount += 1;
+      }
+
+      totalBudget += limit;
+      totalSpent += spent;
+
+      return {
+        ...(row as unknown as BudgetWithProgress),
+        amount: limit,
+        warning_threshold: threshold,
+        spent_amount: spent,
+        remaining_amount: remaining,
+        percentage,
+        status,
+      };
+    });
+
+    budgets.sort((a, b) => b.percentage - a.percentage);
+
+    normalizedBudgetSummary = {
+      month,
+      budgets,
+      totalBudget,
+      totalSpent,
+      totalRemaining: totalBudget - totalSpent,
+      warningCount,
+      exceededCount,
+    };
+  }
+
+  // Build SavingsSummary from savings_goal_progress without fetching 200 unused contribution rows
+  let savingsSummary: SavingsSummary;
+  if (isMissingRelation(savingsGoalsRes.error)) {
+    savingsSummary = {
+      goals: [],
+      totalSaved: 0,
+      totalTarget: 0,
+      totalRemaining: 0,
+      completedCount: 0,
+      migrationMissing: true,
+    };
+  } else {
+    if (savingsGoalsRes.error) throw new Error(savingsGoalsRes.error.message);
+    let totalSaved = 0;
+    let totalTarget = 0;
+    let totalRemaining = 0;
+    let completedCount = 0;
+
+    const goals: SavingGoalWithContributions[] = (savingsGoalsRes.data ?? []).map((raw) => {
+      const targetAmount = toNumber(raw.target_amount);
+      const currentAmount = toNumber(raw.current_amount);
+      const remainingAmount = toNumber(raw.remaining_amount);
+      const percentage = targetAmount > 0 ? Math.min(100, (currentAmount / targetAmount) * 100) : 0;
+      const isCompleted = currentAmount >= targetAmount && targetAmount > 0;
+
+      totalSaved += currentAmount;
+      totalTarget += targetAmount;
+      totalRemaining += remainingAmount;
+      if (isCompleted) completedCount += 1;
+
+      return {
+        ...(raw as unknown as SavingsGoalProgressRow),
+        target_amount: targetAmount,
+        total_deposit: toNumber(raw.total_deposit),
+        total_withdraw: toNumber(raw.total_withdraw),
+        current_amount: currentAmount,
+        remaining_amount: remainingAmount,
+        contribution_count: toNumber(raw.contribution_count),
+        percentage,
+        is_completed: isCompleted,
+        contributions: [],
+      };
+    });
+
+    savingsSummary = {
+      goals,
+      totalSaved,
+      totalTarget,
+      totalRemaining,
+      completedCount,
+    };
+  }
+
+  const sortedBudgets = normalizedBudgetSummary.budgets;
 
   const insights: DashboardInsight[] = [];
 

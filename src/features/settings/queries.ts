@@ -1,4 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
+import {
+  DEFAULT_CACHED_PREFERENCES,
+  getCachedPreferences,
+  getCachedProfile,
+  getCachedUser,
+  getServerSupabase,
+  resolveDisplayName,
+} from "@/lib/supabase/auth-cache";
 import type { DateFormatPreference, ThemePreference } from "@/types/database.types";
 
 export interface UserPreferencesView {
@@ -32,73 +39,17 @@ export interface SettingsPageData {
   migrationMissing: boolean;
 }
 
-export const DEFAULT_PREFERENCES: UserPreferencesView = {
-  theme: "light",
-  date_format: "dd MMM yyyy",
-  currency: "IDR",
-  notify_budget: true,
-  notify_recurring: true,
-  notify_debt: true,
-  notify_savings: true,
-};
-
-function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const msg = (error.message ?? "").toLowerCase();
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("schema cache")
-  );
-}
+export const DEFAULT_PREFERENCES: UserPreferencesView = DEFAULT_CACHED_PREFERENCES;
 
 export async function getUserPreferences(): Promise<{
   preferences: UserPreferencesView;
   migrationMissing: boolean;
 }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { preferences: DEFAULT_PREFERENCES, migrationMissing: false };
-  }
-
-  const { data, error } = await supabase
-    .from("user_preferences")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (isMissingTableError(error)) {
-    return { preferences: DEFAULT_PREFERENCES, migrationMissing: true };
-  }
-
-  if (!data) {
-    return { preferences: DEFAULT_PREFERENCES, migrationMissing: false };
-  }
-
-  return {
-    preferences: {
-      theme: (data.theme as ThemePreference) ?? "light",
-      date_format: (data.date_format as DateFormatPreference) ?? "dd MMM yyyy",
-      currency: data.currency ?? "IDR",
-      notify_budget: data.notify_budget ?? true,
-      notify_recurring: data.notify_recurring ?? true,
-      notify_debt: data.notify_debt ?? true,
-      notify_savings: data.notify_savings ?? true,
-    },
-    migrationMissing: false,
-  };
+  return getCachedPreferences();
 }
 
 export async function getUserSettingsData(): Promise<SettingsPageData> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCachedUser();
 
   if (!user) {
     return {
@@ -121,53 +72,77 @@ export async function getUserSettingsData(): Promise<SettingsPageData> {
     };
   }
 
-  const [
-    profileRes,
-    prefState,
-    accountsRes,
-    categoriesRes,
-    txRes,
-    transfersRes,
-    budgetsRes,
-    goalsRes,
-    recurringRes,
-    debtsRes,
-    wishlistRes,
-  ] = await Promise.all([
-    supabase.from("profiles").select("full_name, created_at").eq("id", user.id).maybeSingle(),
-    getUserPreferences(),
-    supabase.from("accounts").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("categories").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase
-      .from("transactions")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id),
-    supabase.from("transfers").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("budgets").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase
-      .from("savings_goals")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id),
-    supabase
-      .from("recurring_transactions")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id),
-    supabase.from("debts").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("wishlists").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+  const supabase = await getServerSupabase();
+  const rpcClient = supabase as unknown as {
+    rpc: (fn: string) => Promise<{
+      data: Partial<BackupCounts> | null;
+      error: { code?: string; message?: string } | null;
+    }>;
+  };
+
+  const [profile, prefState, countsRpcRes] = await Promise.all([
+    getCachedProfile(),
+    getCachedPreferences(),
+    rpcClient.rpc("get_user_record_counts"),
   ]);
 
-  const fullName =
-    profileRes.data?.full_name ||
-    (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null) ||
-    user.email?.split("@")[0] ||
-    "Pengguna";
+  let counts: BackupCounts;
+  if (!countsRpcRes.error && countsRpcRes.data) {
+    const c = countsRpcRes.data;
+    counts = {
+      accounts: Number(c.accounts ?? 0),
+      categories: Number(c.categories ?? 0),
+      transactions: Number(c.transactions ?? 0),
+      transfers: Number(c.transfers ?? 0),
+      budgets: Number(c.budgets ?? 0),
+      savings_goals: Number(c.savings_goals ?? 0),
+      recurring_transactions: Number(c.recurring_transactions ?? 0),
+      debts: Number(c.debts ?? 0),
+      wishlists: Number(c.wishlists ?? 0),
+    };
+  } else {
+    // Graceful fallback when migration 0008 RPC has not been applied yet
+    const [
+      accountsRes,
+      categoriesRes,
+      txRes,
+      transfersRes,
+      budgetsRes,
+      goalsRes,
+      recurringRes,
+      debtsRes,
+      wishlistRes,
+    ] = await Promise.all([
+      supabase.from("accounts").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase
+        .from("categories")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+      supabase
+        .from("transactions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+      supabase
+        .from("transfers")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+      supabase.from("budgets").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase
+        .from("savings_goals")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+      supabase
+        .from("recurring_transactions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+      supabase.from("debts").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase
+        .from("wishlists")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+    ]);
 
-  return {
-    fullName,
-    email: user.email ?? "",
-    createdAt: profileRes.data?.created_at ?? user.created_at ?? new Date().toISOString(),
-    preferences: prefState.preferences,
-    counts: {
+    counts = {
       accounts: accountsRes.error ? 0 : (accountsRes.count ?? 0),
       categories: categoriesRes.error ? 0 : (categoriesRes.count ?? 0),
       transactions: txRes.error ? 0 : (txRes.count ?? 0),
@@ -177,7 +152,17 @@ export async function getUserSettingsData(): Promise<SettingsPageData> {
       recurring_transactions: recurringRes.error ? 0 : (recurringRes.count ?? 0),
       debts: debtsRes.error ? 0 : (debtsRes.count ?? 0),
       wishlists: wishlistRes.error ? 0 : (wishlistRes.count ?? 0),
-    },
+    };
+  }
+
+  const fullName = resolveDisplayName(user, profile);
+
+  return {
+    fullName,
+    email: user.email ?? "",
+    createdAt: profile?.created_at ?? user.created_at ?? new Date().toISOString(),
+    preferences: prefState.preferences,
+    counts,
     migrationMissing: prefState.migrationMissing,
   };
 }

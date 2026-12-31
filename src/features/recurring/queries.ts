@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { RecurringTransactionWithRelations } from "@/types/database.types";
@@ -28,13 +28,13 @@ function isMissingPhase2bSchema(error: { code?: string; message?: string } | nul
 }
 
 export async function getRecurringSummary(): Promise<RecurringSummary> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
   const today = todayISO();
 
   const { data: rawRules, error: rulesError } = await supabase
     .from("recurring_transactions")
     .select(
-      "*, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
+      "id, user_id, account_id, category_id, type, title, amount, frequency, start_date, end_date, next_run_date, last_run_date, is_active, note, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
     )
     .order("is_active", { ascending: false })
     .order("next_run_date", { ascending: true })

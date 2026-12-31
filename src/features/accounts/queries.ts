@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { toNumber } from "@/lib/utils";
 import type {
   AccountBalanceRow,
@@ -28,10 +29,12 @@ function normalizeBalanceRow(row: Record<string, unknown>): AccountBalanceRow {
 }
 
 export async function getAccountBalances(includeArchived = false): Promise<AccountBalanceRow[]> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
   let query = supabase
     .from("account_balances")
-    .select("*")
+    .select(
+      "id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at, total_income, total_expense, total_transfer_in, total_transfer_out, current_balance, activity_count"
+    )
     .order("is_archived", { ascending: true })
     .order("created_at", { ascending: true });
 
@@ -45,16 +48,49 @@ export async function getAccountBalances(includeArchived = false): Promise<Accou
   return (data ?? []).map((row) => normalizeBalanceRow(row as unknown as Record<string, unknown>));
 }
 
-export async function getAccountDetail(accountId: string): Promise<{
+/**
+ * Lightweight account list for dropdowns (no aggregate balance view scan).
+ */
+export async function getAccountOptions(includeArchived = false): Promise<AccountBalanceRow[]> {
+  const supabase = await getServerSupabase();
+  let query = supabase
+    .from("accounts")
+    .select("id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at")
+    .order("is_archived", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (!includeArchived) {
+    query = query.eq("is_archived", false);
+  }
+
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((row) =>
+    normalizeBalanceRow({
+      ...(row as unknown as Record<string, unknown>),
+      total_income: 0,
+      total_expense: 0,
+      total_transfer_in: 0,
+      total_transfer_out: 0,
+      current_balance: row.initial_balance,
+      activity_count: 0,
+    })
+  );
+}
+
+export const getAccountDetail = cache(async (accountId: string): Promise<{
   account: AccountBalanceRow | null;
   transactions: TransactionWithRelations[];
   transfers: TransferWithAccounts[];
-}> {
-  const supabase = await createClient();
+}> => {
+  const supabase = await getServerSupabase();
 
   const { data: accountData, error: accountError } = await supabase
     .from("account_balances")
-    .select("*")
+    .select(
+      "id, user_id, name, type, initial_balance, icon, color, is_archived, created_at, updated_at, total_income, total_expense, total_transfer_in, total_transfer_out, current_balance, activity_count"
+    )
     .eq("id", accountId)
     .maybeSingle();
 
@@ -67,7 +103,7 @@ export async function getAccountDetail(accountId: string): Promise<{
     supabase
       .from("transactions")
       .select(
-        "*, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
+        "id, user_id, account_id, category_id, type, amount, transaction_date, title, note, receipt_path, created_at, updated_at, account:accounts(id, name, type, icon, color), category:categories(id, name, type, icon, color)"
       )
       .eq("account_id", accountId)
       .order("transaction_date", { ascending: false })
@@ -76,7 +112,7 @@ export async function getAccountDetail(accountId: string): Promise<{
     supabase
       .from("transfers")
       .select(
-        "*, from_account:accounts!transfers_from_account_id_fkey(id, name, type, icon, color), to_account:accounts!transfers_to_account_id_fkey(id, name, type, icon, color)"
+        "id, user_id, from_account_id, to_account_id, amount, transfer_date, note, created_at, updated_at, from_account:accounts!transfers_from_account_id_fkey(id, name, type, icon, color), to_account:accounts!transfers_to_account_id_fkey(id, name, type, icon, color)"
       )
       .or(`from_account_id.eq.${accountId},to_account_id.eq.${accountId}`)
       .order("transfer_date", { ascending: false })
@@ -102,4 +138,4 @@ export async function getAccountDetail(accountId: string): Promise<{
     transactions,
     transfers,
   };
-}
+});

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { BudgetWithProgress } from "@/types/database.types";
@@ -24,14 +24,16 @@ function isMissingTableError(error: { code?: string; message?: string } | null):
 }
 
 export async function getMonthlyBudgets(month: string): Promise<MonthlyBudgetSummary> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
   const { start, end } = getMonthRange(month);
 
   const [{ data: budgetRows, error: budgetError }, { data: expenseRows, error: txError }] =
     await Promise.all([
       supabase
         .from("budgets")
-        .select("*, category:categories(id, name, icon, color, is_archived)")
+        .select(
+          "id, user_id, category_id, period_month, amount, warning_threshold, created_at, updated_at, category:categories(id, name, icon, color, is_archived)"
+        )
         .eq("period_month", month)
         .order("created_at", { ascending: true }),
       supabase

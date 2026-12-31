@@ -1,7 +1,13 @@
+import * as React from "react";
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedProfile,
+  getCachedUser,
+  resolveDisplayName,
+} from "@/lib/supabase/auth-cache";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { DashboardView } from "@/features/dashboard/components/dashboard-view";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { currentMonthISO } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -17,6 +23,18 @@ function getFirstName(fullName: string): string {
   return first || "Teman";
 }
 
+async function DashboardContent({ month }: { month: string }) {
+  const [data, user, profile] = await Promise.all([
+    getDashboardData(month),
+    getCachedUser(),
+    getCachedProfile(),
+  ]);
+
+  const displayName = user ? getFirstName(resolveDisplayName(user, profile)) : "Teman";
+
+  return <DashboardView data={data} userName={displayName} />;
+}
+
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const params = await searchParams;
   const month =
@@ -24,29 +42,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       ? params.month
       : currentMonthISO();
 
-  const supabase = await createClient();
-  const [
-    data,
-    {
-      data: { user },
-    },
-  ] = await Promise.all([getDashboardData(month), supabase.auth.getUser()]);
-
-  let displayName = "Teman";
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const fullName =
-      profile?.full_name ||
-      (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null) ||
-      user.email?.split("@")[0] ||
-      "Teman";
-    displayName = getFirstName(fullName);
-  }
-
-  return <DashboardView data={data} userName={displayName} />;
+  return (
+    <React.Suspense key={month} fallback={<PageSkeleton />}>
+      <DashboardContent month={month} />
+    </React.Suspense>
+  );
 }

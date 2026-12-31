@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getAccountBalances } from "@/features/accounts/queries";
-import { getCategories } from "@/features/categories/queries";
+import { getAccountOptions } from "@/features/accounts/queries";
+import { getCategoryOptions } from "@/features/categories/queries";
 import { getRecurringSummary } from "@/features/recurring/queries";
 import { RecurringManager } from "@/features/recurring/components/recurring-manager";
 
@@ -16,8 +16,8 @@ export default async function RecurringPage({ searchParams }: RecurringPageProps
   const [params, summary, accounts, categories] = await Promise.all([
     searchParams,
     getRecurringSummary(),
-    getAccountBalances(true),
-    getCategories(true),
+    getAccountOptions(true),
+    getCategoryOptions(true),
   ]);
 
   return (

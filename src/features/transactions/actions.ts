@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
@@ -102,7 +103,7 @@ export async function createTransactionAction(formData: FormData): Promise<Actio
     };
   }
 
-  await syncNotificationsSafe();
+  after(() => syncNotificationsSafe());
 
   revalidatePath("/", "layout");
   revalidatePath("/");
@@ -207,7 +208,7 @@ export async function updateTransactionAction(
     await supabase.storage.from("receipts").remove([existing.receipt_path]);
   }
 
-  await syncNotificationsSafe();
+  after(() => syncNotificationsSafe());
 
   revalidatePath("/", "layout");
   revalidatePath("/");

@@ -1,26 +1,15 @@
-"use client";
-
-import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeftRight, Plus } from "lucide-react";
 import type { DashboardData } from "@/features/dashboard/queries";
 import { formatMonthLabel } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
 import { BudgetOverviewCard } from "./budget-overview-card";
+import { DashboardGreeting, DashboardMonthPicker } from "./dashboard-header-controls";
 import { FinancialChartsSection } from "./financial-charts-section";
 import { FinancialSummaryCards } from "./financial-summary-cards";
 import { RecentTransactionsCard } from "./recent-transactions-card";
 import { SecondaryInfoSection } from "./secondary-info-section";
 import { TotalBalanceHero } from "./total-balance-hero";
-
-function getTimeGreeting(hour: number): string {
-  if (hour >= 4 && hour < 11) return "Selamat pagi";
-  if (hour >= 11 && hour < 15) return "Selamat siang";
-  if (hour >= 15 && hour < 18) return "Selamat sore";
-  return "Selamat malam";
-}
 
 export function DashboardView({
   data,
@@ -29,18 +18,6 @@ export function DashboardView({
   data: DashboardData;
   userName?: string;
 }) {
-  const router = useRouter();
-  const [greeting, setGreeting] = React.useState("Halo");
-
-  React.useEffect(() => {
-    setGreeting(getTimeGreeting(new Date().getHours()));
-  }, []);
-
-  const handleMonthChange = (value: string) => {
-    if (!value) return;
-    router.push(`/?month=${value}`);
-  };
-
   return (
     <div className="space-y-6 nb-enter">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -48,27 +25,14 @@ export function DashboardView({
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
             Ringkasan Keuangan &middot; {formatMonthLabel(data.month)}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            {greeting}, {userName}
-          </h1>
+          <DashboardGreeting userName={userName} />
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Yuk, lihat kondisi saldo, arus kas, dan anggaranmu periode ini.
           </p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
-          <div>
-            <Label htmlFor="dash-month" className="mb-1">
-              Periode
-            </Label>
-            <Input
-              id="dash-month"
-              type="month"
-              value={data.month}
-              onChange={(e) => handleMonthChange(e.target.value)}
-              className="w-48"
-            />
-          </div>
+          <DashboardMonthPicker month={data.month} />
           <Button asChild variant="secondary">
             <Link href="/transfers">
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />

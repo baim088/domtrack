@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getServerSupabase } from "@/lib/supabase/auth-cache";
 import { todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { DebtPaymentRow, DebtProgressRow } from "@/types/database.types";
@@ -32,12 +32,14 @@ function isMissingPhase2c(error: { code?: string; message?: string } | null): bo
 }
 
 export async function getDebtsSummary(): Promise<DebtsSummary> {
-  const supabase = await createClient();
+  const supabase = await getServerSupabase();
   const today = todayISO();
 
   const { data: rawDebts, error: debtsError } = await supabase
     .from("debt_progress")
-    .select("*")
+    .select(
+      "id, user_id, type, person_name, title, total_amount, transaction_date, due_date, note, created_at, updated_at, paid_amount, remaining_amount, payment_count, status"
+    )
     .order("created_at", { ascending: false });
 
   if (debtsError) {
