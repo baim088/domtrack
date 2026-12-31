@@ -1,33 +1,76 @@
 import type { DateFormatPreference } from "@/types/database.types";
 
-const idrFormatter = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
+const MONTH_SHORT_ID = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
 
-const compactIdrFormatter = new Intl.NumberFormat("id-ID", {
-  notation: "compact",
-  compactDisplay: "short",
-  maximumFractionDigits: 1,
-});
+const MONTH_LONG_ID = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+] as const;
+
+function formatGroupedDigitsID(absValue: number): string {
+  const rounded = Math.round(absValue);
+  return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+export function formatNumberID(value: number): string {
+  const safe = Number.isFinite(value) ? Math.round(value) : 0;
+  const sign = safe < 0 ? "-" : "";
+  return `${sign}${formatGroupedDigitsID(Math.abs(safe))}`;
+}
 
 export function formatIDR(amount: number): string {
-  const safe = Number.isFinite(amount) ? amount : 0;
-  return idrFormatter.format(safe);
+  const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
+  const sign = safe < 0 ? "-" : "";
+  return `${sign}Rp ${formatGroupedDigitsID(Math.abs(safe))}`;
 }
 
 export function formatSignedIDR(amount: number, type: "income" | "expense"): string {
-  const abs = Math.abs(Number.isFinite(amount) ? amount : 0);
+  const safe = Number.isFinite(amount) ? Math.abs(Math.round(amount)) : 0;
   const sign = type === "income" ? "+" : "-";
-  return `${sign}${idrFormatter.format(abs)}`;
+  return `${sign}Rp ${formatGroupedDigitsID(safe)}`;
 }
 
 export function formatCompactIDR(amount: number): string {
   const safe = Number.isFinite(amount) ? amount : 0;
-  if (Math.abs(safe) < 1000) return `Rp${safe}`;
-  return `Rp${compactIdrFormatter.format(safe)}`;
+  const sign = safe < 0 ? "-" : "";
+  const abs = Math.abs(safe);
+
+  if (abs >= 1_000_000_000) {
+    const val = (abs / 1_000_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    return `${sign}Rp${val} M`;
+  }
+  if (abs >= 1_000_000) {
+    const val = (abs / 1_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    return `${sign}Rp${val} jt`;
+  }
+  if (abs >= 1_000) {
+    const val = (abs / 1_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    return `${sign}Rp${val} rb`;
+  }
+  return `${sign}Rp${Math.round(abs)}`;
 }
 
 export function formatDateID(
@@ -36,17 +79,21 @@ export function formatDateID(
 ): string {
   const isoDay = dateStr.length >= 10 ? dateStr.slice(0, 10) : dateStr;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDay);
-  if (!match) {
+
+  let year: string;
+  let month: string;
+  let day: string;
+
+  if (match) {
+    [, year, month, day] = match;
+  } else {
     const fallback = new Date(dateStr);
     if (Number.isNaN(fallback.getTime())) return dateStr;
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(fallback);
+    year = String(fallback.getFullYear());
+    month = String(fallback.getMonth() + 1).padStart(2, "0");
+    day = String(fallback.getDate()).padStart(2, "0");
   }
 
-  const [, year, month, day] = match;
   if (format === "dd/MM/yyyy") {
     return `${day}/${month}/${year}`;
   }
@@ -54,23 +101,20 @@ export function formatDateID(
     return `${year}-${month}-${day}`;
   }
 
-  const date = new Date(`${isoDay}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return dateStr;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  const monthIdx = Number(month) - 1;
+  const shortMonth = MONTH_SHORT_ID[monthIdx];
+  if (!shortMonth) return `${day}/${month}/${year}`;
+  return `${day} ${shortMonth} ${year}`;
 }
 
 export function formatMonthLabel(yearMonth: string): string {
-  const [year, month] = yearMonth.split("-").map(Number);
-  if (!year || !month) return yearMonth;
-  const date = new Date(year, month - 1, 1);
-  return new Intl.DateTimeFormat("id-ID", {
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  const match = /^(\d{4})-(\d{2})$/.exec(yearMonth);
+  if (!match) return yearMonth;
+  const year = match[1];
+  const monthIdx = Number(match[2]) - 1;
+  const longMonth = MONTH_LONG_ID[monthIdx];
+  if (!longMonth) return yearMonth;
+  return `${longMonth} ${year}`;
 }
 
 export function todayISO(): string {

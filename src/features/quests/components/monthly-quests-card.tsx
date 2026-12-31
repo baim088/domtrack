@@ -17,6 +17,7 @@ import type { ActionResult } from "@/features/accounts/actions";
 import type { MonthlyQuestsData } from "@/features/quests/queries";
 import { claimQuestAction, type QuestClaimReward } from "@/features/quests/actions";
 import type { QuestId } from "@/types/database.types";
+import { formatNumberID } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,7 +59,7 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
     });
   };
 
-  const formattedTotalPoints = data.levelInfo.totalPoints.toLocaleString("id-ID");
+  const formattedTotalPoints = formatNumberID(data.levelInfo.totalPoints);
 
   return (
     <>
@@ -337,7 +338,7 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
                         Total Poin Sekarang
                       </p>
                       <p className="font-money text-lg font-extrabold leading-tight text-[var(--ink)]">
-                        {rewardModal.newTotalPoints.toLocaleString("id-ID")} Poin{" "}
+                        {formatNumberID(rewardModal.newTotalPoints)} Poin{" "}
                         <span className="text-xs font-bold text-[var(--income-text)]">
                           (+{rewardModal.pointsEarned})
                         </span>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Calendar, Coins, Mail, Save, Settings, ShieldCheck } from "lucide-react";
 import type { ActionResult } from "@/features/accounts/actions";
 import { updateProfileAction } from "@/features/profile/actions";
+import { formatNumberID } from "@/lib/format";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,7 +101,7 @@ export function ProfileManager({
                   {gamificationBadge ? (
                     <span className="font-display inline-flex items-center gap-1 border-2 border-[var(--border-ink)] bg-[var(--reward)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[var(--reward-ink)] shadow-[2px_2px_0_var(--shadow-ink)]">
                       <Coins className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      {gamificationBadge.totalPoints.toLocaleString("id-ID")} Poin &middot; Lv{" "}
+                      {formatNumberID(gamificationBadge.totalPoints)} Poin &middot; Lv{" "}
                       {gamificationBadge.level}
                     </span>
                   ) : null}

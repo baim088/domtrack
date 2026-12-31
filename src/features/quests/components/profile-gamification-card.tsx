@@ -13,6 +13,7 @@ import {
   Trophy,
 } from "lucide-react";
 import type { ProfileGamificationData } from "@/features/quests/queries";
+import { formatNumberID } from "@/lib/format";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ProfileGamificationCardProps {
@@ -36,7 +37,7 @@ function getTierIcon(level: number) {
 
 export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) {
   const { levelInfo } = data;
-  const formattedPoints = levelInfo.totalPoints.toLocaleString("id-ID");
+  const formattedPoints = formatNumberID(levelInfo.totalPoints);
 
   return (
     <Card>
