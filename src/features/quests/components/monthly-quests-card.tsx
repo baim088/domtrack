@@ -126,11 +126,11 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between border-t-2 border-[var(--border-ink)]/15 pt-2.5 sm:block sm:border-t-0 sm:pt-0 sm:text-right">
-            <p className="font-mono text-xs font-bold text-[var(--ink)]">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t-2 border-[var(--border-ink)]/15 pt-2.5 sm:block sm:border-t-0 sm:pt-0 sm:text-right">
+            <p className="font-mono text-[11px] font-bold text-[var(--ink)] sm:text-xs">
               {data.claimedCount}/{data.quests.length} misi diklaim
             </p>
-            <p className="font-mono text-xs font-bold text-[var(--reward-text)]">
+            <p className="font-mono text-[11px] font-bold text-[var(--reward-text)] sm:text-xs">
               +{data.monthEarnedPoints} / {data.monthMaxPoints} poin bulan ini
             </p>
           </div>

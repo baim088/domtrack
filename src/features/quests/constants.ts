@@ -85,11 +85,11 @@ export interface LevelTier {
 }
 
 export const LEVEL_TIERS: readonly LevelTier[] = [
-  { level: 1, title: "Baru Mulai", minPoints: 0 },
-  { level: 2, title: "Mulai Rapi", minPoints: 100 },
-  { level: 3, title: "Pencatat Andal", minPoints: 250 },
-  { level: 4, title: "Jago Atur Uang", minPoints: 500 },
-  { level: 5, title: "Master Cashflow", minPoints: 900 },
+  { level: 1, title: "Perintis", minPoints: 0 },
+  { level: 2, title: "Pengatur", minPoints: 100 },
+  { level: 3, title: "Penjaga", minPoints: 250 },
+  { level: 4, title: "Ahli Strategi", minPoints: 500 },
+  { level: 5, title: "Maestro Finansial", minPoints: 900 },
 ] as const;
 
 export interface LevelInfo {
@@ -193,31 +193,31 @@ export function computeAchievementBadges(
   return [
     {
       key: "first_claim",
-      title: "Langkah Pertama",
+      title: "Pembuka Jalan",
       description: "Berhasil klaim misi bulanan pertamamu.",
       unlocked: claims.length > 0,
     },
     {
       key: "first_saver",
-      title: "Penabung Pemula",
+      title: "Arsitek Tabungan",
       description: "Pernah menyelesaikan misi Nabung Dikit-Dikit.",
       unlocked: hasSavingsClaim,
     },
     {
       key: "budget_keeper",
-      title: "Penjaga Anggaran",
+      title: "Benteng Anggaran",
       description: "Pernah menjaga anggaran tetap aman di bawah batas.",
       unlocked: hasBudgetSafeClaim,
     },
     {
       key: "monthly_sweep",
-      title: "Sapu Bersih",
+      title: "Penakluk Bulan",
       description: "Selesaikan dan klaim semua 5 misi dalam satu bulan.",
       unlocked: hasFullMonthSweep,
     },
     {
       key: "level_3",
-      title: "Pencatat Andal",
+      title: "Panglima Dompet",
       description: "Kumpulkan minimal 250 poin dan capai Level 3.",
       unlocked: totalPoints >= 250,
     },
