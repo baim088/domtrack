@@ -1,4 +1,5 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { RecurringTransactionWithRelations } from "@/types/database.types";
@@ -12,19 +13,6 @@ export interface RecurringSummary {
   monthlyEstimatedIncome: number;
   monthlyEstimatedExpense: number;
   migrationMissing?: boolean;
-}
-
-function isMissingPhase2bSchema(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const code = error.code ?? "";
-  const msg = (error.message ?? "").toLowerCase();
-  return (
-    code === "42P01" ||
-    code === "42703" ||
-    code === "PGRST205" ||
-    msg.includes("recurring_transactions") ||
-    msg.includes("recurring_id")
-  );
 }
 
 export async function getRecurringSummary(): Promise<RecurringSummary> {
@@ -41,7 +29,10 @@ export async function getRecurringSummary(): Promise<RecurringSummary> {
     .order("created_at", { ascending: false });
 
   if (rulesError) {
-    if (isMissingPhase2bSchema(rulesError)) {
+    if (isMissingTableError(rulesError, {
+      includeMissingColumn: true,
+      keywords: ["recurring_transactions", "recurring_id"],
+    })) {
       return {
         rules: [],
         activeCount: 0,
@@ -71,7 +62,10 @@ export async function getRecurringSummary(): Promise<RecurringSummary> {
       .order("transaction_date", { ascending: false })
       .order("created_at", { ascending: false });
 
-    if (genError && !isMissingPhase2bSchema(genError)) {
+    if (genError && !isMissingTableError(genError, {
+      includeMissingColumn: true,
+      keywords: ["recurring_transactions", "recurring_id"],
+    })) {
       throw new Error(genError.message);
     }
 

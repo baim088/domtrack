@@ -28,7 +28,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
 import { formatNumberID } from "@/lib/format";
 import type { NotificationRow } from "@/types/database.types";
 import { logoutAction } from "@/features/auth/actions";
@@ -91,13 +91,6 @@ const NAV_GROUPS: readonly NavGroup[] = [
 ];
 
 const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => [...group.items]);
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "U";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-}
 
 function getSectionLabel(pathname: string): string {
   if (pathname === "/profile" || pathname.startsWith("/profile/")) {

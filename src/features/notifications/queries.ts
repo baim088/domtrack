@@ -1,10 +1,12 @@
 import { getCachedPreferences, getCachedUser, getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import {
   currentMonthISO,
   formatDateID,
   formatIDR,
   formatMonthLabel,
   getMonthRange,
+  shiftMonthISO,
   todayISO,
 } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
@@ -29,17 +31,6 @@ interface CandidateNotification {
   href: string;
 }
 
-function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const msg = (error.message ?? "").toLowerCase();
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("schema cache")
-  );
-}
-
 function addDaysISO(isoDate: string, days: number): string {
   const d = new Date(`${isoDate}T00:00:00`);
   d.setDate(d.getDate() + days);
@@ -47,12 +38,6 @@ function addDaysISO(isoDate: string, days: number): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
-}
-
-function previousMonthISO(yearMonth: string): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const d = new Date(y, m - 2, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
@@ -65,7 +50,7 @@ export async function syncAndGetNotifications(): Promise<NotificationsSummary> {
   const supabase = await getServerSupabase();
   const today = todayISO();
   const currentMonth = currentMonthISO();
-  const prevMonth = previousMonthISO(currentMonth);
+  const prevMonth = shiftMonthISO(currentMonth, -1);
   const currRange = getMonthRange(currentMonth);
   const prevRange = getMonthRange(prevMonth);
   const next7Days = addDaysISO(today, 7);

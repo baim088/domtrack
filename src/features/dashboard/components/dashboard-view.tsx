@@ -1,18 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  CheckCircle2,
-  Compass,
-  Crown,
-  Plus,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
-  Trophy,
-} from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CheckCircle2, Plus, Sparkles, Trophy } from "lucide-react";
 import type { DashboardData } from "@/features/dashboard/queries";
 import type { DashboardGamificationPill } from "@/features/quests/queries";
+import { getTierIcon } from "@/features/quests/tier-icon";
 import { formatMonthLabel } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { BudgetOverviewCard } from "./budget-overview-card";
@@ -22,21 +12,6 @@ import { FinancialSummaryCards } from "./financial-summary-cards";
 import { RecentTransactionsCard } from "./recent-transactions-card";
 import { SecondaryInfoSection } from "./secondary-info-section";
 import { TotalBalanceHero } from "./total-balance-hero";
-
-function getTierIcon(level: number) {
-  switch (level) {
-    case 1:
-      return Compass;
-    case 2:
-      return SlidersHorizontal;
-    case 3:
-      return ShieldCheck;
-    case 4:
-      return Sparkles;
-    default:
-      return Crown;
-  }
-}
 
 export function DashboardView({
   data,

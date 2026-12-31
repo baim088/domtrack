@@ -1,4 +1,5 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { toNumber } from "@/lib/utils";
 import type { WishlistRow } from "@/types/database.types";
 
@@ -30,13 +31,6 @@ export interface WishlistSummary {
   migrationMissing?: boolean;
 }
 
-function isMissingWishlistTable(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const code = error.code ?? "";
-  const msg = (error.message ?? "").toLowerCase();
-  return code === "42P01" || code === "PGRST205" || msg.includes("wishlists");
-}
-
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 } as const;
 
 export async function getWishlistSummary(): Promise<WishlistSummary> {
@@ -66,7 +60,7 @@ export async function getWishlistSummary(): Promise<WishlistSummary> {
   }));
 
   if (wishRes.error) {
-    if (isMissingWishlistTable(wishRes.error)) {
+    if (isMissingTableError(wishRes.error, { keywords: ["wishlists"] })) {
       return {
         items: [],
         savingsGoals,

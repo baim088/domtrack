@@ -2,15 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { shiftMonthISO } from "@/lib/format";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import { budgetSchema } from "./schemas";
-
-function previousMonthISO(yearMonth: string): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const d = new Date(y, m - 2, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
 
 export async function createBudgetAction(formData: FormData): Promise<ActionResult> {
   const supabase = await createClient();
@@ -125,7 +120,7 @@ export async function copyPreviousMonthBudgetsAction(targetMonth: string): Promi
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
 
-  const prevMonth = previousMonthISO(targetMonth);
+  const prevMonth = shiftMonthISO(targetMonth, -1);
   const { data: prevRows, error: fetchError } = await supabase
     .from("budgets")
     .select("category_id, amount, warning_threshold")

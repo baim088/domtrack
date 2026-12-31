@@ -1,4 +1,5 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import { FREQUENCY_LABELS, getScheduledDatesInMonth } from "@/features/recurring/schedule";
@@ -40,13 +41,6 @@ export interface CalendarMonthData {
   scheduledCount: number;
   savingsTargetCount: number;
   recurringMigrationMissing?: boolean;
-}
-
-function isMissingTable(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const code = error.code ?? "";
-  const msg = (error.message ?? "").toLowerCase();
-  return code === "42P01" || code === "PGRST205" || msg.includes("does not exist");
 }
 
 export async function getCalendarMonthData(month: string): Promise<CalendarMonthData> {
@@ -95,15 +89,15 @@ export async function getCalendarMonthData(month: string): Promise<CalendarMonth
   if (transferRes.error) throw new Error(transferRes.error.message);
 
   const recurringMigrationMissing = Boolean(
-    recurringRes.error && isMissingTable(recurringRes.error)
+    recurringRes.error && isMissingTableError(recurringRes.error)
   );
   if (recurringRes.error && !recurringMigrationMissing) {
     throw new Error(recurringRes.error.message);
   }
-  if (savingsRes.error && !isMissingTable(savingsRes.error)) {
+  if (savingsRes.error && !isMissingTableError(savingsRes.error)) {
     throw new Error(savingsRes.error.message);
   }
-  if (debtRes.error && !isMissingTable(debtRes.error)) {
+  if (debtRes.error && !isMissingTableError(debtRes.error)) {
     throw new Error(debtRes.error.message);
   }
 

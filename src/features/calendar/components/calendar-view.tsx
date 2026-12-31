@@ -24,6 +24,7 @@ import {
   formatIDR,
   formatMonthLabel,
   formatSignedIDR,
+  shiftMonthISO,
   todayISO,
 } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
@@ -46,12 +47,6 @@ const FILTER_OPTIONS: Array<{ value: FilterKind; label: string }> = [
   { value: "transfer", label: "Transfer" },
   { value: "savings_target", label: "Target Tabungan" },
 ];
-
-function shiftYearMonth(yearMonth: string, delta: number): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
 
 function buildCalendarCells(yearMonth: string): Array<string | null> {
   const [y, m] = yearMonth.split("-").map(Number);
@@ -140,7 +135,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
               variant="secondary"
               size="icon"
               aria-label="Bulan sebelumnya"
-              onClick={() => navigateMonth(shiftYearMonth(data.month, -1))}
+              onClick={() => navigateMonth(shiftMonthISO(data.month, -1))}
               className="h-11 w-11 sm:h-11 sm:w-11"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +157,7 @@ export function CalendarView({ data }: { data: CalendarMonthData }) {
               variant="secondary"
               size="icon"
               aria-label="Bulan berikutnya"
-              onClick={() => navigateMonth(shiftYearMonth(data.month, 1))}
+              onClick={() => navigateMonth(shiftMonthISO(data.month, 1))}
               className="h-11 w-11 sm:h-11 sm:w-11"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

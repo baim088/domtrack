@@ -3,8 +3,9 @@ import {
   currentMonthISO,
   formatIDR,
   formatMonthLabel,
+  getElapsedDaysInMonth,
   getMonthRange,
-  todayISO,
+  shiftMonthISO,
 } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 
@@ -74,30 +75,9 @@ export interface FinancialInsightsData {
 
 const WEEKDAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
 
-function previousMonthISO(yearMonth: string): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const d = new Date(y, m - 2, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function getElapsedDaysInMonth(yearMonth: string): number {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const totalDays = new Date(y, m, 0).getDate();
-  const today = todayISO();
-  const currentMonth = today.slice(0, 7);
-
-  if (yearMonth === currentMonth) {
-    return Math.max(1, Math.min(totalDays, Number(today.slice(8, 10))));
-  }
-  if (yearMonth > currentMonth) {
-    return 1;
-  }
-  return totalDays;
-}
-
 export async function getFinancialInsights(monthInput?: string): Promise<FinancialInsightsData> {
   const month = monthInput && /^\d{4}-\d{2}$/.test(monthInput) ? monthInput : currentMonthISO();
-  const prevMonth = previousMonthISO(month);
+  const prevMonth = shiftMonthISO(month, -1);
   const { start, end } = getMonthRange(month);
   const prevRange = getMonthRange(prevMonth);
 
@@ -257,7 +237,7 @@ export async function getFinancialInsights(monthInput?: string): Promise<Financi
     .filter((c) => c.currentTotal > 0 || c.prevTotal > 0)
     .sort((a, b) => Math.abs(b.deltaAmount) - Math.abs(a.deltaAmount));
 
-  const elapsedDays = getElapsedDaysInMonth(month);
+  const elapsedDays = getElapsedDaysInMonth(month, 1);
   const spendDays = spendDateSet.size;
   const noSpendDays = Math.max(0, elapsedDays - spendDays);
   const dailyAverageExpense = expense > 0 ? Math.round(expense / elapsedDays) : 0;

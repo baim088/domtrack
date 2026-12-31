@@ -1,8 +1,9 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { getAccountBalances } from "@/features/accounts/queries";
 import type { MonthlyBudgetSummary } from "@/features/budgets/queries";
 import type { SavingGoalWithContributions, SavingsSummary } from "@/features/savings/queries";
-import { formatIDR, getMonthRange } from "@/lib/format";
+import { formatIDR, getMonthRange, shiftMonthISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type {
   AccountBalanceRow,
@@ -55,21 +56,6 @@ interface CategoryBreakdownRpcRow {
   tx_count: number;
 }
 
-function isMissingRelation(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    Boolean(error.message?.includes("Could not find the table"))
-  );
-}
-
-function shiftMonth(yearMonth: string, offset: number): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const d = new Date(y, m - 1 + offset, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
 function shortMonthName(yearMonth: string): string {
   const [y, m] = yearMonth.split("-").map(Number);
   const d = new Date(y, m - 1, 1);
@@ -86,7 +72,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
   };
   const { start, end } = getMonthRange(month);
 
-  const trendMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
+  const trendMonths = Array.from({ length: 6 }, (_, i) => shiftMonthISO(month, i - 5));
   const trendStart = getMonthRange(trendMonths[0]).start;
 
   const [accounts, trendRpcRes, catBreakdownRpcRes, recentTxRes, budgetsRes, savingsGoalsRes] =
@@ -269,7 +255,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
 
   // Build MonthlyBudgetSummary reusing spentByCategory (eliminates duplicate transactions query)
   let normalizedBudgetSummary: MonthlyBudgetSummary;
-  if (isMissingRelation(budgetsRes.error)) {
+  if (isMissingTableError(budgetsRes.error)) {
     normalizedBudgetSummary = {
       month,
       budgets: [],
@@ -332,7 +318,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
 
   // Build SavingsSummary from savings_goal_progress without fetching 200 unused contribution rows
   let savingsSummary: SavingsSummary;
-  if (isMissingRelation(savingsGoalsRes.error)) {
+  if (isMissingTableError(savingsGoalsRes.error)) {
     savingsSummary = {
       goals: [],
       totalSaved: 0,
@@ -409,7 +395,7 @@ export async function getDashboardData(month: string): Promise<DashboardData> {
     });
   }
 
-  const prevMonthKey = shiftMonth(month, -1);
+  const prevMonthKey = shiftMonthISO(month, -1);
   const prevMonthExpense = trendMap.get(prevMonthKey)?.expense ?? 0;
   if (periodExpenseCount > 0 && prevMonthExpense > 0) {
     const diff = periodExpense - prevMonthExpense;

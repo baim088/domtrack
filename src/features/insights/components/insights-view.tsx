@@ -21,7 +21,7 @@ import {
 import type { FinancialInsightsData, InsightHighlight } from "@/features/insights/queries";
 import type { MonthlyQuestsData } from "@/features/quests/queries";
 import { MonthlyQuestsCard } from "@/features/quests/components/monthly-quests-card";
-import { formatIDR } from "@/lib/format";
+import { formatIDR, shiftMonthISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
@@ -29,12 +29,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/skeleton";
-
-function shiftMonthISO(yearMonth: string, offset: number): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const d = new Date(y, m - 1 + offset, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function getToneMeta(tone: InsightHighlight["tone"]) {
   switch (tone) {

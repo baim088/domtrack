@@ -1,4 +1,5 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { todayISO } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { DebtPaymentRow, DebtProgressRow } from "@/types/database.types";
@@ -19,18 +20,6 @@ export interface DebtsSummary {
   migrationMissing?: boolean;
 }
 
-function isMissingPhase2c(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const code = error.code ?? "";
-  const msg = (error.message ?? "").toLowerCase();
-  return (
-    code === "42P01" ||
-    code === "PGRST205" ||
-    msg.includes("debt_progress") ||
-    msg.includes("debts")
-  );
-}
-
 export async function getDebtsSummary(): Promise<DebtsSummary> {
   const supabase = await getServerSupabase();
   const today = todayISO();
@@ -43,7 +32,7 @@ export async function getDebtsSummary(): Promise<DebtsSummary> {
     .order("created_at", { ascending: false });
 
   if (debtsError) {
-    if (isMissingPhase2c(debtsError)) {
+    if (isMissingTableError(debtsError, { keywords: ["debt_progress", "debts"] })) {
       return {
         items: [],
         totalDebtRemaining: 0,
@@ -69,7 +58,7 @@ export async function getDebtsSummary(): Promise<DebtsSummary> {
       .order("payment_date", { ascending: false })
       .order("created_at", { ascending: false });
 
-    if (payError && !isMissingPhase2c(payError)) {
+    if (payError && !isMissingTableError(payError, { keywords: ["debt_progress", "debts"] })) {
       throw new Error(payError.message);
     }
 

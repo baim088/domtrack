@@ -1,4 +1,5 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { toNumber } from "@/lib/utils";
 import type { SavingsContributionRow, SavingsGoalProgressRow } from "@/types/database.types";
 
@@ -15,15 +16,6 @@ export interface SavingsSummary {
   totalRemaining: number;
   completedCount: number;
   migrationMissing?: boolean;
-}
-
-function isMissingRelationError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    Boolean(error.message?.includes("Could not find the table"))
-  );
 }
 
 export async function getSavingsSummary(): Promise<SavingsSummary> {
@@ -46,7 +38,7 @@ export async function getSavingsSummary(): Promise<SavingsSummary> {
         .limit(200),
     ]);
 
-  if (isMissingRelationError(goalError) || isMissingRelationError(contribError)) {
+  if (isMissingTableError(goalError) || isMissingTableError(contribError)) {
     return {
       goals: [],
       totalSaved: 0,

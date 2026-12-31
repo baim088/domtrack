@@ -1,6 +1,12 @@
 import { cache } from "react";
 import { getCachedPreferences, getCachedUser, getServerSupabase } from "@/lib/supabase/auth-cache";
-import { currentMonthISO, formatMonthLabel, getMonthRange, todayISO } from "@/lib/format";
+import { isMissingTableError } from "@/lib/supabase/errors";
+import {
+  currentMonthISO,
+  formatMonthLabel,
+  getElapsedDaysInMonth,
+  getMonthRange,
+} from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { QuestId } from "@/types/database.types";
 import {
@@ -39,7 +45,7 @@ const getCachedQuestClaims = cache(
       .select("quest_key, month_key, quest_id, points, claimed_at")
       .eq("user_id", user.id);
 
-    if (isMissingQuestTableError(error)) {
+    if (isMissingTableError(error)) {
       return { claims: [], totalPoints: 0, migrationMissing: true };
     }
 
@@ -105,32 +111,6 @@ export interface PrecomputedMonthStats {
   txCount: number;
   noSpendDays: number;
   expenseByCategory: Map<string, number>;
-}
-
-function isMissingQuestTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const msg = (error.message ?? "").toLowerCase();
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("schema cache")
-  );
-}
-
-function getElapsedDaysInMonth(yearMonth: string): number {
-  const [y, m] = yearMonth.split("-").map(Number);
-  const totalDays = new Date(y, m, 0).getDate();
-  const today = todayISO();
-  const currentMonth = today.slice(0, 7);
-
-  if (yearMonth === currentMonth) {
-    return Math.max(1, Math.min(totalDays, Number(today.slice(8, 10))));
-  }
-  if (yearMonth > currentMonth) {
-    return 0;
-  }
-  return totalDays;
 }
 
 export async function computeQuestMetricsForMonth(

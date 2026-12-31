@@ -152,3 +152,24 @@ export function getMonthRange(yearMonth: string): {
   const end = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
   return { start, end };
 }
+
+export function shiftMonthISO(yearMonth: string, offset: number): string {
+  const [year, month] = yearMonth.split("-").map(Number);
+  const d = new Date(Date.UTC(year, month - 1 + offset, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+export function getElapsedDaysInMonth(yearMonth: string, futureFallback = 0): number {
+  const [year, month] = yearMonth.split("-").map(Number);
+  const totalDays = new Date(year, month, 0).getDate();
+  const today = todayISO();
+  const currentMonth = today.slice(0, 7);
+
+  if (yearMonth === currentMonth) {
+    return Math.max(1, Math.min(totalDays, Number(today.slice(8, 10))));
+  }
+  if (yearMonth > currentMonth) {
+    return futureFallback;
+  }
+  return totalDays;
+}

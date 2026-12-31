@@ -1,38 +1,12 @@
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Coins,
-  Compass,
-  Crown,
-  Lock,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
-  Trophy,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Coins, Lock, Trophy } from "lucide-react";
 import type { ProfileGamificationData } from "@/features/quests/queries";
+import { getTierIcon } from "@/features/quests/tier-icon";
 import { formatNumberID } from "@/lib/format";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ProfileGamificationCardProps {
   data: ProfileGamificationData;
-}
-
-function getTierIcon(level: number) {
-  switch (level) {
-    case 1:
-      return Compass;
-    case 2:
-      return SlidersHorizontal;
-    case 3:
-      return ShieldCheck;
-    case 4:
-      return Sparkles;
-    default:
-      return Crown;
-  }
 }
 
 export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) {

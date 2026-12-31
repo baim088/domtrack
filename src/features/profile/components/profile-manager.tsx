@@ -6,6 +6,7 @@ import { Calendar, Coins, Mail, Save, Settings, ShieldCheck } from "lucide-react
 import type { ActionResult } from "@/features/accounts/actions";
 import { updateProfileAction } from "@/features/profile/actions";
 import { formatNumberID } from "@/lib/format";
+import { getInitials } from "@/lib/utils";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,13 +24,6 @@ interface ProfileManagerProps {
     level: number;
     levelTitle: string;
   } | null;
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "U";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 export function ProfileManager({

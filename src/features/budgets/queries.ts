@@ -1,4 +1,5 @@
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import { getMonthRange } from "@/lib/format";
 import { toNumber } from "@/lib/utils";
 import type { BudgetWithProgress } from "@/types/database.types";
@@ -12,15 +13,6 @@ export interface MonthlyBudgetSummary {
   warningCount: number;
   exceededCount: number;
   migrationMissing?: boolean;
-}
-
-function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    Boolean(error.message?.includes("Could not find the table"))
-  );
 }
 
 export async function getMonthlyBudgets(month: string): Promise<MonthlyBudgetSummary> {

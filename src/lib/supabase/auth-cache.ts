@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { isMissingTableError } from "@/lib/supabase/errors";
 import type { DateFormatPreference, ThemePreference } from "@/types/database.types";
 
 export interface CachedProfile {
@@ -30,17 +31,6 @@ export const DEFAULT_CACHED_PREFERENCES: CachedUserPreferences = {
   notify_savings: true,
   gamification_enabled: true,
 };
-
-function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const msg = (error.message ?? "").toLowerCase();
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("schema cache")
-  );
-}
 
 function isMissingColumnError(
   error: { code?: string; message?: string } | null,
