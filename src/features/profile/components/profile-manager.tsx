@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Calendar, Mail, Save, Settings, ShieldCheck } from "lucide-react";
+import { Calendar, Coins, Mail, Save, Settings, ShieldCheck } from "lucide-react";
 import type { ActionResult } from "@/features/accounts/actions";
 import { updateProfileAction } from "@/features/profile/actions";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
@@ -17,6 +17,11 @@ interface ProfileManagerProps {
   email: string;
   currency: string;
   createdAt: string;
+  gamificationBadge?: {
+    totalPoints: number;
+    level: number;
+    levelTitle: string;
+  } | null;
 }
 
 function getInitials(name: string): string {
@@ -29,7 +34,13 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
-export function ProfileManager({ fullName, email, currency, createdAt }: ProfileManagerProps) {
+export function ProfileManager({
+  fullName,
+  email,
+  currency,
+  createdAt,
+  gamificationBadge = null,
+}: ProfileManagerProps) {
   const { formatDate } = useDateFormat();
   const [nameInput, setNameInput] = React.useState(fullName);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
@@ -86,6 +97,13 @@ export function ProfileManager({ fullName, email, currency, createdAt }: Profile
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Badge variant="income">Akun Aktif</Badge>
                   <Badge variant="default">{currency}</Badge>
+                  {gamificationBadge ? (
+                    <span className="font-display inline-flex items-center gap-1 border-2 border-[var(--border-ink)] bg-[var(--reward)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[var(--reward-ink)] shadow-[2px_2px_0_var(--shadow-ink)]">
+                      <Coins className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {gamificationBadge.totalPoints.toLocaleString("id-ID")} Poin &middot; Lv{" "}
+                      {gamificationBadge.level}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>

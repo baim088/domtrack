@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Coins,
   Sparkles,
   Trophy,
 } from "lucide-react";
@@ -43,19 +44,26 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
     });
   };
 
+  const formattedTotalPoints = data.levelInfo.totalPoints.toLocaleString("id-ID");
+
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex min-w-0 items-center gap-2">
-            <Trophy className="h-4 w-4 shrink-0 text-[var(--ink)]" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-6 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--reward)] text-[var(--reward-ink)]"
+            >
+              <Trophy className="h-3.5 w-3.5" />
+            </span>
             <span className="truncate">Misi Bulan Ini</span>
           </CardTitle>
           <Link
             href="/profile"
-            className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
+            className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--reward-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
           >
-            Level {data.levelInfo.level}
+            Lencana
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1"
               aria-hidden="true"
@@ -87,31 +95,42 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
 
         <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-        <div className="flex flex-col gap-2.5 border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary">
-                Lv {data.levelInfo.level} &middot; {data.levelInfo.title}
-              </Badge>
-              <span className="font-mono text-xs font-bold text-[var(--ink)]">
-                {data.levelInfo.totalPoints} Poin
-              </span>
-              {data.claimableCount > 0 ? (
-                <Badge variant="income">{data.claimableCount} Siap Diklaim</Badge>
-              ) : null}
+        <div className="flex flex-col gap-3 border-2 border-[var(--border-ink)] bg-[var(--reward-soft)] p-3.5 shadow-[3px_3px_0_var(--shadow-ink)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--reward)] text-[var(--reward-ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
+            >
+              <Coins className="h-6 w-6" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-money text-2xl font-extrabold leading-none text-[var(--ink)] sm:text-3xl">
+                  {formattedTotalPoints}{" "}
+                  <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[var(--reward-text)] sm:text-sm">
+                    Poin
+                  </span>
+                </p>
+                <span className="font-display inline-flex items-center border-2 border-[var(--border-ink)] bg-[var(--reward)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[var(--reward-ink)]">
+                  Lv {data.levelInfo.level} &middot; {data.levelInfo.title}
+                </span>
+                {data.claimableCount > 0 ? (
+                  <Badge variant="income">{data.claimableCount} Siap Diklaim</Badge>
+                ) : null}
+              </div>
+              <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+                {data.levelInfo.nextLevelMin !== null
+                  ? `${data.levelInfo.pointsToNext} poin lagi menuju Lv ${data.levelInfo.level + 1} (${data.levelInfo.nextLevelTitle}).`
+                  : "Mantap! Kamu sudah mencapai level tertinggi DomTrack."}
+              </p>
             </div>
-            <p className="text-xs text-[var(--ink-muted)]">
-              {data.levelInfo.nextLevelMin !== null
-                ? `${data.levelInfo.pointsToNext} poin lagi menuju Lv ${data.levelInfo.level + 1} (${data.levelInfo.nextLevelTitle}).`
-                : "Mantap! Kamu sudah mencapai level tertinggi DomTrack."}
-            </p>
           </div>
 
-          <div className="shrink-0 sm:text-right">
+          <div className="flex shrink-0 items-center justify-between border-t-2 border-[var(--border-ink)]/15 pt-2.5 sm:block sm:border-t-0 sm:pt-0 sm:text-right">
             <p className="font-mono text-xs font-bold text-[var(--ink)]">
               {data.claimedCount}/{data.quests.length} misi diklaim
             </p>
-            <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+            <p className="font-mono text-xs font-bold text-[var(--reward-text)]">
               +{data.monthEarnedPoints} / {data.monthMaxPoints} poin bulan ini
             </p>
           </div>
@@ -128,9 +147,9 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
                 key={quest.id}
                 className={`flex flex-col justify-between gap-2.5 border-2 border-[var(--border-ink)] p-3 sm:p-3.5 ${
                   quest.isClaimed
-                    ? "bg-[var(--success-soft)]/50"
+                    ? "border-l-4 border-l-[var(--alert-positive-border)] bg-[var(--success-soft)]/55"
                     : quest.isCompleted
-                      ? "bg-[var(--primary-soft)]/60"
+                      ? "border-l-4 border-l-[var(--reward-border)] bg-[var(--reward-soft)]/80 shadow-[2px_2px_0_var(--shadow-ink)]"
                       : "bg-[var(--surface)]"
                 }`}
               >
@@ -147,12 +166,15 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
                         </Badge>
                       ) : null}
                     </div>
-                    <Badge
-                      variant={quest.isClaimed ? "income" : quest.isCompleted ? "primary" : "default"}
-                      className="shrink-0"
+                    <span
+                      className={`font-display inline-flex shrink-0 items-center gap-1 border-2 border-[var(--border-ink)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] ${
+                        quest.isClaimed
+                          ? "bg-[var(--success)] text-[var(--success-ink)]"
+                          : "bg-[var(--reward)] text-[var(--reward-ink)]"
+                      }`}
                     >
-                      +{quest.points} Poin
-                    </Badge>
+                      <Coins className="h-3 w-3" aria-hidden="true" />+{quest.points} Poin
+                    </span>
                   </div>
 
                   <p className="text-xs leading-snug text-[var(--ink-muted)]">
@@ -183,8 +205,8 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
                         backgroundColor: quest.isClaimed
                           ? "var(--success)"
                           : quest.isCompleted
-                            ? "var(--primary)"
-                            : "var(--info)",
+                            ? "var(--reward)"
+                            : "var(--primary)",
                         borderRightWidth: pct >= 100 || pct === 0 ? 0 : 2,
                       }}
                     />
@@ -202,7 +224,7 @@ export function MonthlyQuestsCard({ data }: MonthlyQuestsCardProps) {
                         size="sm"
                         disabled={isPending || data.migrationMissing}
                         onClick={() => handleClaim(quest.id)}
-                        className="w-full sm:w-auto"
+                        className="w-full bg-[var(--reward)] text-[var(--reward-ink)] hover:bg-[var(--reward-hover)] sm:w-auto"
                       >
                         <Award className="h-3.5 w-3.5" aria-hidden="true" />
                         {isClaimingThis ? "Mengklaim..." : `Klaim +${quest.points} Poin`}

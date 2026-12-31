@@ -39,6 +39,15 @@ export default async function ProfilePage() {
         email={user.email ?? ""}
         currency={profile?.currency ?? "IDR"}
         createdAt={profile?.created_at ?? user.created_at ?? new Date().toISOString()}
+        gamificationBadge={
+          gamification
+            ? {
+                totalPoints: gamification.levelInfo.totalPoints,
+                level: gamification.levelInfo.level,
+                levelTitle: gamification.levelInfo.title,
+              }
+            : null
+        }
       />
       {gamification ? <ProfileGamificationCard data={gamification} /> : null}
     </div>

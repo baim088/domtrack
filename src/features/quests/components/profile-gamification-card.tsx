@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Coins,
   Lock,
   PiggyBank,
   ShieldCheck,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import type { BadgeKey } from "@/features/quests/constants";
 import type { ProfileGamificationData } from "@/features/quests/queries";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ProfileGamificationCardProps {
@@ -36,18 +36,24 @@ function getBadgeIcon(key: BadgeKey) {
 
 export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) {
   const { levelInfo } = data;
+  const formattedPoints = levelInfo.totalPoints.toLocaleString("id-ID");
 
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex min-w-0 items-center gap-2">
-            <Trophy className="h-4 w-4 shrink-0 text-[var(--ink)]" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-6 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--reward)] text-[var(--reward-ink)]"
+            >
+              <Trophy className="h-3.5 w-3.5" />
+            </span>
             <span className="truncate">Level &amp; Lencana</span>
           </CardTitle>
           <Link
             href="/insights"
-            className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
+            className="group font-display -my-2 -mr-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 border-2 border-transparent px-2 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--ink)] transition-[background-color,border-color,box-shadow] duration-150 ease-out hover:border-[var(--border-ink)] hover:bg-[var(--reward-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:-my-1 lg:min-h-[36px]"
           >
             Lihat Misi
             <ArrowRight
@@ -80,16 +86,37 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
         ) : null}
 
         <div className="grid gap-3 md:grid-cols-12">
-          <div className="space-y-2.5 border-2 border-[var(--border-ink)] bg-[var(--primary-soft)] p-3.5 md:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="primary">Level {levelInfo.level}</Badge>
-              <span className="font-mono text-xs font-bold text-[var(--ink)]">
-                {levelInfo.totalPoints} Poin
+          <div className="space-y-3 border-2 border-[var(--border-ink)] bg-[var(--reward-soft)] p-3.5 shadow-[3px_3px_0_var(--shadow-ink)] sm:p-4 md:col-span-7">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--reward)] text-[var(--reward-ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
+                >
+                  <Coins className="h-6 w-6" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--reward-text)]">
+                    Total Poin Kamu
+                  </p>
+                  <p className="font-money text-2xl font-extrabold leading-tight text-[var(--ink)] sm:text-3xl">
+                    {formattedPoints}{" "}
+                    <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[var(--reward-text)] sm:text-sm">
+                      Poin
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <span className="font-display inline-flex shrink-0 items-center border-2 border-[var(--border-ink)] bg-[var(--reward)] px-2.5 py-1 text-xs font-bold uppercase tracking-[0.05em] text-[var(--reward-ink)] shadow-[2px_2px_0_var(--shadow-ink)]">
+                Lv {levelInfo.level}
               </span>
             </div>
 
             <div>
-              <p className="font-display text-lg font-bold text-[var(--ink)]">{levelInfo.title}</p>
+              <p className="font-display text-base font-bold text-[var(--ink)]">
+                {levelInfo.title}
+              </p>
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 {levelInfo.nextLevelMin !== null
                   ? `Butuh ${levelInfo.pointsToNext} poin lagi untuk naik ke Lv ${levelInfo.level + 1} (${levelInfo.nextLevelTitle}).`
@@ -111,7 +138,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
                 className="h-3 w-full border-2 border-[var(--border-ink)] bg-[var(--surface)]"
               >
                 <div
-                  className="h-full border-r-2 border-[var(--border-ink)] bg-[var(--primary)]"
+                  className="h-full border-r-2 border-[var(--border-ink)] bg-[var(--reward)]"
                   style={{
                     width: `${levelInfo.progressPercent}%`,
                     borderRightWidth:
@@ -138,7 +165,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
             <div className="flex flex-col justify-between border-2 border-[var(--border-ink)] bg-[var(--canvas)] p-3.5">
               <p className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">Lencana</p>
               <div className="mt-2">
-                <p className="font-money text-2xl font-extrabold text-[var(--ink)]">
+                <p className="font-money text-2xl font-extrabold text-[var(--reward-text)]">
                   {data.unlockedBadgesCount}{" "}
                   <span className="text-sm font-bold text-[var(--ink-muted)]">
                     / {data.badges.length}
@@ -162,7 +189,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
                   key={item.key}
                   className={`flex items-start gap-2.5 border-2 border-[var(--border-ink)] p-3 ${
                     item.unlocked
-                      ? "bg-[var(--surface)] shadow-[2px_2px_0_var(--shadow-ink)]"
+                      ? "bg-[var(--reward-soft)]/60 shadow-[2px_2px_0_var(--shadow-ink)]"
                       : "bg-[var(--surface-subtle)] opacity-75"
                   }`}
                 >
@@ -170,7 +197,7 @@ export function ProfileGamificationCard({ data }: ProfileGamificationCardProps) 
                     aria-hidden="true"
                     className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] ${
                       item.unlocked
-                        ? "bg-[var(--success)] text-[var(--ink)]"
+                        ? "bg-[var(--reward)] text-[var(--reward-ink)]"
                         : "bg-[var(--canvas)] text-[var(--ink-muted)]"
                     }`}
                   >
