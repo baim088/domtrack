@@ -21,6 +21,8 @@ export interface AiQuickAddResult {
 }
 
 const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"] as const;
+const HAS_AMOUNT_HINT_REGEX =
+  /\d|\b(goceng|ceban|cepek|seceng|gopek|seribu|sejuta|seratus|ribu|juta|ratus)\b/i;
 
 const aiRawSchema = z.object({
   type: z.enum(["income", "expense"]),
@@ -94,6 +96,14 @@ export async function parseTransactionWithGemini(params: {
   pruneOldUsageKeys(today);
   const usageKey = getUsageKey(params.userId, today);
   const usedToday = dailyUsageMap.get(usageKey) ?? 0;
+
+  if (!HAS_AMOUNT_HINT_REGEX.test(text)) {
+    return {
+      remainingToday: Math.max(0, AI_DAILY_LIMIT - usedToday),
+      error:
+        "Nominal uang belum tertulis nih. Sertakan angkanya dulu, contoh: beli kopi 28rb gopay.",
+    };
+  }
 
   if (usedToday >= AI_DAILY_LIMIT) {
     return {
