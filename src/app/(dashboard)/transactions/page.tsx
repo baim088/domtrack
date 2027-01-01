@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { getAccountBalances } from "@/features/accounts/queries";
 import { getCategoryOptions } from "@/features/categories/queries";
+import {
+  AI_DAILY_LIMIT,
+  getAiRemainingToday,
+  isAiQuickAddEnabled,
+} from "@/features/transactions/ai-quick-add";
 import { getTransactionsPage } from "@/features/transactions/queries";
 import { currentMonthISO } from "@/lib/format";
+import { getCachedUser } from "@/lib/supabase/auth-cache";
 import { TransactionsManager } from "@/features/transactions/components/transactions-manager";
 
 export const metadata: Metadata = {
@@ -36,11 +42,15 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
     page,
   };
 
-  const [txPage, accounts, categories] = await Promise.all([
+  const [txPage, accounts, categories, user] = await Promise.all([
     getTransactionsPage(filters),
     getAccountBalances(true),
     getCategoryOptions(true),
+    getCachedUser(),
   ]);
+
+  const aiEnabled = isAiQuickAddEnabled();
+  const aiRemainingToday = user ? getAiRemainingToday(user.id) : AI_DAILY_LIMIT;
 
   return (
     <TransactionsManager
@@ -64,6 +74,8 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
       }}
       autoOpenNew={params.new === "1"}
       prefillAccountId={params.prefillAccountId}
+      aiEnabled={aiEnabled}
+      aiRemainingToday={aiRemainingToday}
     />
   );
 }
