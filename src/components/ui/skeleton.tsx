@@ -11,14 +11,13 @@ export function PageSkeleton() {
     <div className="space-y-6" aria-busy="true" aria-label="Memuat halaman">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-4 w-80 max-w-full" />
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="h-8 w-52 max-w-full" />
+          <Skeleton className="h-4 w-72 max-w-full" />
         </div>
         <div className="flex flex-wrap gap-2">
-          <Skeleton className="h-11 w-44" />
+          <Skeleton className="h-11 w-36" />
           <Skeleton className="h-11 w-28" />
-          <Skeleton className="h-11 w-40" />
         </div>
       </div>
       <Skeleton className="h-40 w-full" />
@@ -32,6 +31,94 @@ export function PageSkeleton() {
         <Skeleton className="h-80 w-full" />
       </div>
       <Skeleton className="h-52 w-full" />
+    </div>
+  );
+}
+
+export function ListPageSkeleton() {
+  return (
+    <div className="space-y-5" aria-busy="true" aria-label="Memuat daftar data">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-8 w-52 max-w-full" />
+        </div>
+        <Skeleton className="h-11 w-44" />
+      </div>
+      <Skeleton className="h-32 w-full sm:h-36" />
+      <div className="space-y-3">
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-20 w-full" />
+      </div>
+    </div>
+  );
+}
+
+export function GridPageSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat daftar kartu">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-8 w-52 max-w-full" />
+        </div>
+        <Skeleton className="h-11 w-44" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton className="h-44 w-full" />
+        <Skeleton className="h-44 w-full" />
+        <Skeleton className="h-44 w-full" />
+        <Skeleton className="h-44 w-full" />
+        <Skeleton className="h-44 w-full" />
+        <Skeleton className="h-44 w-full" />
+      </div>
+    </div>
+  );
+}
+
+export function CalendarPageSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat kalender keuangan">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-8 w-56 max-w-full" />
+        </div>
+        <Skeleton className="h-11 w-48" />
+      </div>
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        {Array.from({ length: 35 }).map((_, idx) => (
+          <Skeleton key={idx} className="h-14 w-full sm:h-24" />
+        ))}
+      </div>
+      <Skeleton className="h-40 w-full" />
+    </div>
+  );
+}
+
+export function FormPageSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat pengaturan">
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-52 max-w-full" />
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Skeleton className="h-11 w-28" />
+        <Skeleton className="h-11 w-32" />
+        <Skeleton className="h-11 w-28" />
+      </div>
+      <Skeleton className="h-64 w-full" />
+      <Skeleton className="h-44 w-full" />
     </div>
   );
 }
