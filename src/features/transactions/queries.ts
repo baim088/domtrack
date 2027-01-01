@@ -55,7 +55,12 @@ function applyTransactionFilters<T>(query: T, filters: TransactionFilters): T {
   }
 
   if (filters.search && filters.search.trim().length > 0) {
-    const sanitized = filters.search.trim().replace(/[,%()]/g, "");
+    const sanitized = filters.search
+      .trim()
+      .slice(0, 100)
+      .replace(/[,%()*\\.\n\r]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
     if (sanitized.length > 0) {
       q = q.or(`title.ilike.%${sanitized}%,note.ilike.%${sanitized}%`) as typeof q;
     }

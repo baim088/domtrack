@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeHttpUrl } from "@/lib/utils";
 
 export const preferencesSchema = z.object({
   theme: z.enum(["light", "dark", "system"]),
@@ -175,7 +176,11 @@ export const backupPayloadSchema = z.object({
           name: z.string().min(1),
           estimated_price: numAmount.positive(),
           priority: z.enum(["low", "medium", "high"]).default("medium"),
-          product_url: z.string().nullable().optional(),
+          product_url: z
+            .string()
+            .nullable()
+            .optional()
+            .transform((val) => (val && isSafeHttpUrl(val) ? val.trim() : null)),
           target_date: isoDateStr.nullable().optional(),
           savings_goal_id: uuidStr.nullable().optional(),
           is_purchased: z.boolean().default(false),

@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { WishlistPriority } from "@/types/database.types";
+import { isSafeHttpUrl } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import type { WishlistItemWithGoal, WishlistSummary } from "@/features/wishlist/queries";
 import {
@@ -340,7 +341,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
                       </p>
                     </div>
 
-                    {item.product_url ? (
+                    {item.product_url && isSafeHttpUrl(item.product_url) ? (
                       <Button asChild variant="secondary" size="sm">
                         <a href={item.product_url} target="_blank" rel="noopener noreferrer">
                           Tautan Produk

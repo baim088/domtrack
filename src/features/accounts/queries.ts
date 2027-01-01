@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { getServerSupabase } from "@/lib/supabase/auth-cache";
-import { toNumber } from "@/lib/utils";
+import { isUuid, toNumber } from "@/lib/utils";
 import type {
   AccountBalanceRow,
   TransactionWithRelations,
@@ -89,6 +89,10 @@ export const getAccountDetail = cache(
     transactions: TransactionWithRelations[];
     transfers: TransferWithAccounts[];
   }> => {
+    if (!isUuid(accountId)) {
+      return { account: null, transactions: [], transfers: [] };
+    }
+
     const supabase = await getServerSupabase();
 
     const { data: accountData, error: accountError } = await supabase

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
+import { friendlyError, isUuid, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import { accountSchema } from "./schemas";
 
 export interface ActionResult {
@@ -102,6 +102,7 @@ export async function deleteOrArchiveAccountAction(id: string): Promise<ActionRe
   } = await supabase.auth.getUser();
 
   if (!user) return { error: SESSION_EXPIRED_MESSAGE };
+  if (!isUuid(id)) return { error: "Dompet tidak valid." };
 
   const [{ count: txCount }, { count: trCount }] = await Promise.all([
     supabase
