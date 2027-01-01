@@ -34,7 +34,8 @@ const QUICK_STEPS = [
   {
     step: "02",
     title: "Catat Transaksi",
-    description: "Masukkan pemasukan atau pengeluaran harianmu dan lampirkan struk bila perlu.",
+    description:
+      "Catat manual atau pakai Catat Cepat dengan AI cukup ketik kalimat santai, lengkap dengan struk bila perlu.",
     href: "/transactions",
     actionLabel: "Buka Transaksi",
     icon: ReceiptText,
@@ -61,6 +62,11 @@ const QUICK_STEPS = [
 ] as const;
 
 const FAQ_ITEMS = [
+  {
+    question: "Bagaimana cara kerja Catat Cepat dengan AI?",
+    answer:
+      "Di bagian atas halaman Transaksi, kamu cukup mengetik kalimat santai lengkap dengan nominal (misalnya: 'beli es kopi susu 28rb pake gopay' atau 'gaji masuk 5jt bca') lalu klik Isi Otomatis. AI akan menyiapkan isian form transaksi agar kamu tinjau dulu sebelum menekan Simpan Transaksi. Kuota harian dibatasi 20x per hari (reset harian WIB), dan kalimat yang lupa menyertakan nominal otomatis ditolak tanpa mengurangi kuota.",
+  },
   {
     question: "Kenapa transfer antardompet tidak masuk ke pengeluaran?",
     answer:
@@ -89,7 +95,7 @@ const FAQ_ITEMS = [
   {
     question: "Apakah data keuanganku aman?",
     answer:
-      "Semua catatan keuangan, dompet, dan foto strukmu disimpan terpisah per akun dengan perlindungan akses tingkat baris (Row Level Security). Hanya akunmu yang dapat melihat dan mengubah data tersebut.",
+      "Semua catatan keuangan, dompet, dan foto strukmu disimpan terpisah per akun dengan perlindungan akses tingkat baris (Row Level Security). Hanya akunmu yang dapat melihat dan mengubah data tersebut. Saat memakai Catat Cepat dengan AI, hanya kalimat singkat serta daftar nama dompet dan kategori aktif yang diproses, tanpa pernah mengirim email, kata sandi, ataupun saldo rekeningmu.",
   },
 ] as const;
 
