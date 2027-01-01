@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { friendlyError, SESSION_EXPIRED_MESSAGE } from "@/lib/utils";
 import type { ActionResult } from "@/features/accounts/actions";
 import { syncNotificationsSafe } from "@/features/notifications/queries";
+import { parseTransactionWithGemini, type AiQuickAddResult } from "./ai-quick-add";
 import { RECEIPT_ALLOWED_TYPES, RECEIPT_MAX_BYTES, transactionSchema } from "./schemas";
 
 function getExtensionFromMime(mime: string): string {
@@ -256,4 +257,47 @@ export async function deleteTransactionAction(id: string): Promise<ActionResult>
   revalidatePath(`/accounts/${existing.account_id}`);
   revalidatePath("/reports");
   return { success: "Sip! Transaksi sudah dihapus dan saldo dompetmu disesuaikan." };
+}
+
+export async function parseQuickTransactionAction(rawText: string): Promise<AiQuickAddResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { error: SESSION_EXPIRED_MESSAGE };
+
+  const [accountsRes, categoriesRes] = await Promise.all([
+    supabase
+      .from("accounts")
+      .select("id, name, type")
+      .eq("user_id", user.id)
+      .eq("is_archived", false)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("categories")
+      .select("id, name, type")
+      .eq("user_id", user.id)
+      .eq("is_archived", false)
+      .order("name", { ascending: true }),
+  ]);
+
+  if (accountsRes.error || categoriesRes.error) {
+    return { error: "Yah, data dompet dan kategori gagal dimuat. Coba lagi sebentar, ya." };
+  }
+
+  return parseTransactionWithGemini({
+    text: rawText,
+    userId: user.id,
+    accounts: (accountsRes.data ?? []).map((a) => ({
+      id: a.id,
+      name: a.name,
+      type: a.type,
+    })),
+    categories: (categoriesRes.data ?? []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      type: c.type as "income" | "expense",
+    })),
+  });
 }

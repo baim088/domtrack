@@ -11,6 +11,7 @@ import {
   Plus,
   ReceiptText,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,8 +25,10 @@ import type { ActionResult } from "@/features/accounts/actions";
 import {
   createTransactionAction,
   deleteTransactionAction,
+  parseQuickTransactionAction,
   updateTransactionAction,
 } from "@/features/transactions/actions";
+import type { AiTransactionDraft } from "@/features/transactions/ai-quick-add";
 import { currentMonthISO, formatIDR, formatSignedIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
@@ -74,6 +77,8 @@ interface TransactionsManagerProps {
   pagination?: TransactionsPagination;
   autoOpenNew?: boolean;
   prefillAccountId?: string;
+  aiEnabled?: boolean;
+  aiRemainingToday?: number;
 }
 
 export function TransactionsManager({
@@ -84,11 +89,19 @@ export function TransactionsManager({
   pagination,
   autoOpenNew = false,
   prefillAccountId,
+  aiEnabled = false,
+  aiRemainingToday = 20,
 }: TransactionsManagerProps) {
   const router = useRouter();
   const { formatDate } = useDateFormat();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TransactionWithRelations | null>(null);
+  const [aiDraft, setAiDraft] = React.useState<AiTransactionDraft | null>(null);
+  const [formKey, setFormKey] = React.useState(0);
+  const [aiInput, setAiInput] = React.useState("");
+  const [aiError, setAiError] = React.useState<string | null>(null);
+  const [aiRemaining, setAiRemaining] = React.useState(aiRemainingToday);
+  const [isAiPending, startAiTransition] = React.useTransition();
   const [deleteTarget, setDeleteTarget] = React.useState<TransactionWithRelations | null>(null);
   const [txType, setTxType] = React.useState<TransactionType>("expense");
   const [defaultAccountId, setDefaultAccountId] = React.useState<string | undefined>(
@@ -279,19 +292,54 @@ export function TransactionsManager({
 
   const openCreate = (defaultType: TransactionType = "expense") => {
     setEditing(null);
+    setAiDraft(null);
     setTxType(defaultType);
     setDefaultAccountId(undefined);
     setRemoveReceipt(false);
     setFeedback(null);
+    setFormKey((k) => k + 1);
     setDialogOpen(true);
   };
 
   const openEdit = (tx: TransactionWithRelations) => {
     setEditing(tx);
+    setAiDraft(null);
     setTxType(tx.type);
     setRemoveReceipt(false);
     setFeedback(null);
+    setFormKey((k) => k + 1);
     setDialogOpen(true);
+  };
+
+  const handleAiQuickAdd = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const text = aiInput.trim();
+    if (!text) {
+      setAiError("Ketik kalimat transaksi singkat dulu, ya. Contoh: beli kopi 28rb gopay.");
+      return;
+    }
+
+    setAiError(null);
+    startAiTransition(async () => {
+      const res = await parseQuickTransactionAction(text);
+      if (typeof res.remainingToday === "number") {
+        setAiRemaining(res.remainingToday);
+      }
+      if (res.error || !res.draft) {
+        setAiError(res.error ?? "Kalimat belum bisa dibaca AI. Coba tulis lebih jelas, ya.");
+        return;
+      }
+
+      setEditing(null);
+      setAiDraft(res.draft);
+      setTxType(res.draft.type);
+      setDefaultAccountId(res.draft.account_id);
+      setRemoveReceipt(false);
+      setFeedback(null);
+      setFormKey((k) => k + 1);
+      setAiInput("");
+      setDialogOpen(true);
+    });
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -308,6 +356,7 @@ export function TransactionsManager({
         : await createTransactionAction(formData);
       setFeedback(res);
       if (res.success) {
+        setAiDraft(null);
         setDialogOpen(false);
       }
     });
@@ -339,6 +388,67 @@ export function TransactionsManager({
       </div>
 
       <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
+
+      {aiEnabled && activeAccounts.length > 0 && categories.length > 0 ? (
+        <Card className="bg-[var(--primary-soft)]">
+          <CardContent className="p-3.5 sm:p-4">
+            <form onSubmit={handleAiQuickAdd} className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--primary)] text-[var(--primary-ink)]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                  </span>
+                  <Label htmlFor="ai-quick-add" className="mb-0">
+                    Catat Cepat dengan AI
+                  </Label>
+                </div>
+                <span className="font-mono border-2 border-[var(--border-ink)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-bold uppercase text-[var(--ink)]">
+                  Sisa {aiRemaining}x hari ini
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  id="ai-quick-add"
+                  type="text"
+                  maxLength={240}
+                  value={aiInput}
+                  onChange={(e) => {
+                    setAiInput(e.target.value);
+                    if (aiError) setAiError(null);
+                  }}
+                  disabled={isAiPending || aiRemaining <= 0}
+                  placeholder="Contoh: beli es kopi susu 28rb pake gopay"
+                  className="min-w-0 flex-1 bg-[var(--surface)]"
+                  hasError={Boolean(aiError)}
+                />
+                <Button
+                  type="submit"
+                  disabled={isAiPending || aiRemaining <= 0 || !aiInput.trim()}
+                  className="shrink-0"
+                >
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  {isAiPending ? "Menganalisis..." : "Isi Otomatis"}
+                </Button>
+              </div>
+
+              {aiError ? (
+                <p role="alert" className="text-xs font-semibold text-[var(--expense-text)]">
+                  {aiError}
+                </p>
+              ) : (
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Tulis kalimat santai lengkap dengan nominal; form transaksi akan terisi otomatis
+                  untuk kamu tinjau sebelum disimpan.
+                </p>
+              )}
+            </form>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card elevation="flat">
         <CardContent className="p-3.5 sm:p-4">
@@ -745,7 +855,23 @@ export function TransactionsManager({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form key={formKey} onSubmit={handleSubmit} className="space-y-4">
+            {aiDraft && !editing ? (
+              <div
+                role="status"
+                className="flex items-start gap-2 border-2 border-[var(--border-ink)] bg-[var(--success-soft)] px-3 py-2 text-xs font-semibold text-[var(--ink)]"
+              >
+                <Sparkles
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--income-text)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Sip! Form sudah terisi otomatis dari kalimatmu. Cek sekilas lalu klik Simpan
+                  Transaksi, ya.
+                </span>
+              </div>
+            ) : null}
+
             <div>
               <Label>Jenis Transaksi</Label>
               <div className="grid grid-cols-2 gap-2">
@@ -782,7 +908,7 @@ export function TransactionsManager({
                 id="tx-title"
                 name="title"
                 required
-                defaultValue={editing?.title ?? ""}
+                defaultValue={editing?.title ?? aiDraft?.title ?? ""}
                 placeholder={
                   txType === "income" ? "Contoh: Gaji Bulan Desember" : "Contoh: Makan Siang"
                 }
@@ -802,7 +928,7 @@ export function TransactionsManager({
                   min="1"
                   step="1"
                   required
-                  defaultValue={editing?.amount ?? ""}
+                  defaultValue={editing?.amount ?? aiDraft?.amount ?? ""}
                   placeholder="50000"
                   className="font-money"
                   hasError={Boolean(feedback?.fieldErrors?.amount)}
@@ -817,7 +943,7 @@ export function TransactionsManager({
                   name="transaction_date"
                   type="date"
                   required
-                  defaultValue={editing?.transaction_date ?? todayISO()}
+                  defaultValue={editing?.transaction_date ?? aiDraft?.transaction_date ?? todayISO()}
                   hasError={Boolean(feedback?.fieldErrors?.transaction_date)}
                 />
                 <FieldError message={feedback?.fieldErrors?.transaction_date?.[0]} />
@@ -828,10 +954,15 @@ export function TransactionsManager({
               <div>
                 <Label htmlFor="tx-account">Dompet</Label>
                 <Select
-                  key={editing?.id ?? defaultAccountId ?? "default"}
+                  key={`${formKey}-${editing?.id ?? aiDraft?.account_id ?? defaultAccountId ?? "default"}`}
                   name="account_id"
                   required
-                  defaultValue={editing?.account_id ?? defaultAccountId ?? activeAccounts[0]?.id}
+                  defaultValue={
+                    editing?.account_id ??
+                    aiDraft?.account_id ??
+                    defaultAccountId ??
+                    activeAccounts[0]?.id
+                  }
                 >
                   <SelectTrigger
                     id="tx-account"
@@ -871,13 +1002,15 @@ export function TransactionsManager({
                   Kategori {txType === "income" ? "Pemasukan" : "Pengeluaran"}
                 </Label>
                 <Select
-                  key={txType}
+                  key={`${formKey}-${txType}`}
                   name="category_id"
                   required
                   defaultValue={
                     editing && editing.type === txType
                       ? editing.category_id
-                      : matchingCategories[0]?.id
+                      : aiDraft && aiDraft.type === txType
+                        ? aiDraft.category_id
+                        : matchingCategories[0]?.id
                   }
                 >
                   <SelectTrigger
@@ -918,7 +1051,7 @@ export function TransactionsManager({
               <Textarea
                 id="tx-note"
                 name="note"
-                defaultValue={editing?.note ?? ""}
+                defaultValue={editing?.note ?? aiDraft?.note ?? ""}
                 placeholder="Tambahkan detail transaksi bila perlu..."
               />
             </div>
