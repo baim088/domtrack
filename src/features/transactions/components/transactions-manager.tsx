@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   FileText,
@@ -110,6 +111,7 @@ export function TransactionsManager({
     prefillAccountId
   );
   const [removeReceipt, setRemoveReceipt] = React.useState(false);
+  const [showOptionalFields, setShowOptionalFields] = React.useState(false);
   const [previewTx, setPreviewTx] = React.useState<TransactionWithRelations | null>(null);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
@@ -203,6 +205,7 @@ export function TransactionsManager({
         : undefined
     );
     setRemoveReceipt(false);
+    setShowOptionalFields(false);
     setFeedback(null);
     setDialogOpen(true);
     router.replace(buildFilterUrl(initialFilters), { scroll: false });
@@ -304,6 +307,7 @@ export function TransactionsManager({
     setTxType(defaultType);
     setDefaultAccountId(undefined);
     setRemoveReceipt(false);
+    setShowOptionalFields(false);
     setFeedback(null);
     setFormKey((k) => k + 1);
     setDialogOpen(true);
@@ -314,6 +318,7 @@ export function TransactionsManager({
     setAiDraft(null);
     setTxType(tx.type);
     setRemoveReceipt(false);
+    setShowOptionalFields(Boolean(tx.note || tx.receipt_path));
     setFeedback(null);
     setFormKey((k) => k + 1);
     setDialogOpen(true);
@@ -343,6 +348,7 @@ export function TransactionsManager({
       setTxType(res.draft.type);
       setDefaultAccountId(res.draft.account_id);
       setRemoveReceipt(false);
+      setShowOptionalFields(Boolean(res.draft.note));
       setFeedback(null);
       setFormKey((k) => k + 1);
       setAiInput("");
@@ -890,7 +896,7 @@ export function TransactionsManager({
             </DialogDescription>
           </DialogHeader>
 
-          <form key={formKey} onSubmit={handleSubmit} className="space-y-4">
+          <form key={formKey} onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
             {aiDraft && !editing ? (
               <div
                 role="status"
@@ -914,10 +920,10 @@ export function TransactionsManager({
                   type="button"
                   aria-pressed={txType === "expense"}
                   onClick={() => setTxType("expense")}
-                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     txType === "expense"
-                      ? "bg-[var(--danger)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--danger)] text-[var(--danger-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Pengeluaran
@@ -926,10 +932,10 @@ export function TransactionsManager({
                   type="button"
                   aria-pressed={txType === "income"}
                   onClick={() => setTxType("income")}
-                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     txType === "income"
-                      ? "bg-[var(--success)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--success)] text-[var(--success-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Pemasukan
@@ -937,7 +943,7 @@ export function TransactionsManager({
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="tx-title">Judul Transaksi</Label>
               <Input
                 id="tx-title"
@@ -952,41 +958,26 @@ export function TransactionsManager({
               <FieldError message={feedback?.fieldErrors?.title?.[0]} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="tx-amount">Nominal (IDR)</Label>
-                <Input
-                  id="tx-amount"
-                  name="amount"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  step="1"
-                  required
-                  defaultValue={editing?.amount ?? aiDraft?.amount ?? ""}
-                  placeholder="50000"
-                  className="font-money"
-                  hasError={Boolean(feedback?.fieldErrors?.amount)}
-                />
-                <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
-              </div>
-
-              <div>
-                <Label htmlFor="tx-date">Tanggal Transaksi</Label>
-                <Input
-                  id="tx-date"
-                  name="transaction_date"
-                  type="date"
-                  required
-                  defaultValue={editing?.transaction_date ?? aiDraft?.transaction_date ?? todayISO()}
-                  hasError={Boolean(feedback?.fieldErrors?.transaction_date)}
-                />
-                <FieldError message={feedback?.fieldErrors?.transaction_date?.[0]} />
-              </div>
+            <div className="min-w-0">
+              <Label htmlFor="tx-amount">Nominal (IDR)</Label>
+              <Input
+                id="tx-amount"
+                name="amount"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                step="1"
+                required
+                defaultValue={editing?.amount ?? aiDraft?.amount ?? ""}
+                placeholder="50000"
+                className="font-money"
+                hasError={Boolean(feedback?.fieldErrors?.amount)}
+              />
+              <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+              <div className="min-w-0">
                 <Label htmlFor="tx-account">Dompet</Label>
                 <Select
                   key={`${formKey}-${editing?.id ?? aiDraft?.account_id ?? defaultAccountId ?? "default"}`}
@@ -1032,10 +1023,8 @@ export function TransactionsManager({
                 <FieldError message={feedback?.fieldErrors?.account_id?.[0]} />
               </div>
 
-              <div>
-                <Label htmlFor="tx-category">
-                  Kategori {txType === "income" ? "Pemasukan" : "Pengeluaran"}
-                </Label>
+              <div className="min-w-0">
+                <Label htmlFor="tx-category">Kategori</Label>
                 <Select
                   key={`${formKey}-${txType}`}
                   name="category_id"
@@ -1081,51 +1070,92 @@ export function TransactionsManager({
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="tx-note">Catatan (Opsional)</Label>
-              <Textarea
-                id="tx-note"
-                name="note"
-                defaultValue={editing?.note ?? aiDraft?.note ?? ""}
-                placeholder="Tambahkan detail transaksi bila perlu..."
-              />
+            <div className="grid grid-cols-2 items-end gap-2.5 sm:gap-4">
+              <div className="min-w-0">
+                <Label htmlFor="tx-date">Tanggal</Label>
+                <Input
+                  id="tx-date"
+                  name="transaction_date"
+                  type="date"
+                  required
+                  defaultValue={editing?.transaction_date ?? aiDraft?.transaction_date ?? todayISO()}
+                  hasError={Boolean(feedback?.fieldErrors?.transaction_date)}
+                />
+                <FieldError message={feedback?.fieldErrors?.transaction_date?.[0]} />
+              </div>
+
+              <div className="min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={showOptionalFields}
+                  aria-controls="tx-optional-fields"
+                  onClick={() => setShowOptionalFields((prev) => !prev)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                >
+                  <span className="truncate">
+                    {showOptionalFields ? "Tutup Detail" : "+ Catatan & Struk"}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-transform duration-150",
+                      showOptionalFields && "rotate-180"
+                    )}
+                  />
+                </button>
+              </div>
             </div>
 
-            <div>
-              <Label htmlFor="tx-receipt">Lampiran Struk (Opsional)</Label>
-              <Input
-                id="tx-receipt"
-                name="receipt"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf"
-                className="h-auto py-2"
-                hasError={Boolean(feedback?.fieldErrors?.receipt)}
-              />
-              <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Format JPG, PNG, WebP, atau PDF (maks. 5 MB). Tersimpan aman khusus untuk akunmu.
-              </p>
-              <FieldError message={feedback?.fieldErrors?.receipt?.[0]} />
+            <div
+              id="tx-optional-fields"
+              className={showOptionalFields ? "space-y-3 border-t-2 border-dashed border-[var(--border-ink)]/30 pt-3" : "hidden"}
+            >
+              <div>
+                <Label htmlFor="tx-note">Catatan (Opsional)</Label>
+                <Textarea
+                  id="tx-note"
+                  name="note"
+                  defaultValue={editing?.note ?? aiDraft?.note ?? ""}
+                  placeholder="Tambahkan detail transaksi bila perlu..."
+                />
+              </div>
 
-              {editing?.receipt_path && !removeReceipt ? (
-                <div className="mt-2 flex items-center justify-between border-2 border-black bg-[var(--info-soft)] px-3 py-2 text-xs">
-                  <span className="font-bold">Struk sudah terlampir</span>
-                  <button
-                    type="button"
-                    onClick={() => setRemoveReceipt(true)}
-                    className="font-bold text-[var(--expense-text)] underline underline-offset-2"
-                  >
-                    Hapus struk
-                  </button>
-                </div>
-              ) : null}
-              {removeReceipt ? (
-                <p className="mt-1 text-xs font-semibold text-[var(--expense-text)]">
-                  Struk lama akan dihapus saat perubahan disimpan.
+              <div>
+                <Label htmlFor="tx-receipt">Lampiran Struk (Opsional)</Label>
+                <Input
+                  id="tx-receipt"
+                  name="receipt"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  className="h-auto py-2"
+                  hasError={Boolean(feedback?.fieldErrors?.receipt)}
+                />
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  Format JPG, PNG, WebP, atau PDF (maks. 5 MB). Tersimpan aman khusus untuk akunmu.
                 </p>
-              ) : null}
+                <FieldError message={feedback?.fieldErrors?.receipt?.[0]} />
+
+                {editing?.receipt_path && !removeReceipt ? (
+                  <div className="mt-2 flex items-center justify-between border-2 border-[var(--border-ink)] bg-[var(--info-soft)] px-3 py-2 text-xs">
+                    <span className="font-bold">Struk sudah terlampir</span>
+                    <button
+                      type="button"
+                      onClick={() => setRemoveReceipt(true)}
+                      className="font-bold text-[var(--expense-text)] underline underline-offset-2"
+                    >
+                      Hapus struk
+                    </button>
+                  </div>
+                ) : null}
+                {removeReceipt ? (
+                  <p className="mt-1 text-xs font-semibold text-[var(--expense-text)]">
+                    Struk lama akan dihapus saat perubahan disimpan.
+                  </p>
+                ) : null}
+              </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-black pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
                 Batal
               </Button>

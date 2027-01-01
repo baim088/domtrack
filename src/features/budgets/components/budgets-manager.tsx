@@ -435,8 +435,8 @@ export function BudgetsManager({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+            <div className="min-w-0">
               <Label htmlFor="budget-category">Kategori Pengeluaran</Label>
               <Select
                 name="category_id"
@@ -467,8 +467,8 @@ export function BudgetsManager({
               <FieldError message={feedback?.fieldErrors?.category_id?.[0]} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-12 items-end gap-2.5 sm:gap-4">
+              <div className="col-span-8 min-w-0 sm:col-span-7">
                 <Label htmlFor="budget-amount">Batas Anggaran (IDR)</Label>
                 <Input
                   id="budget-amount"
@@ -486,8 +486,8 @@ export function BudgetsManager({
                 <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
               </div>
 
-              <div>
-                <Label htmlFor="budget-threshold">Ambang Peringatan (%)</Label>
+              <div className="col-span-4 min-w-0 sm:col-span-5">
+                <Label htmlFor="budget-threshold">Peringatan (%)</Label>
                 <Input
                   id="budget-threshold"
                   name="warning_threshold"
@@ -505,7 +505,7 @@ export function BudgetsManager({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-[var(--border-ink)] pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
                 Batal
               </Button>

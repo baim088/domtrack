@@ -23,7 +23,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     suppressHydrationWarning
     className={cn(
-      "group flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-left text-base lg:text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] data-[state=open]:bg-[var(--primary-soft)] data-[state=open]:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60 disabled:hover:shadow-none [&>span]:line-clamp-1",
+      "group flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface)] px-3 py-2 text-left text-base lg:text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-[box-shadow,background-color] duration-150 ease-out hover:bg-[var(--primary-soft)] hover:shadow-[2px_2px_0_var(--shadow-ink)] data-[state=open]:bg-[var(--primary-soft)] data-[state=open]:shadow-[3px_3px_0_var(--shadow-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:opacity-60 disabled:hover:shadow-none [&>span]:min-w-0 [&>span]:truncate",
       hasError && "border-[var(--expense-text)] focus-visible:outline-[var(--expense-text)]",
       className
     )}
@@ -84,8 +84,8 @@ const SelectContent = React.forwardRef<
       position={position}
       sideOffset={4}
       className={cn(
-        "relative z-[400] max-h-72 min-w-[8rem] overflow-hidden border-2 border-[var(--border-ink)] bg-[var(--surface)] text-[var(--ink)] shadow-[4px_4px_0_var(--shadow-ink)]",
-        position === "popper" && "w-[var(--radix-select-trigger-width)]",
+        "relative z-[400] max-h-72 min-w-[8rem] max-w-[calc(100vw-1.5rem)] overflow-hidden border-2 border-[var(--border-ink)] bg-[var(--surface)] text-[var(--ink)] shadow-[4px_4px_0_var(--shadow-ink)]",
+        position === "popper" && "min-w-[var(--radix-select-trigger-width)]",
         className
       )}
       {...props}

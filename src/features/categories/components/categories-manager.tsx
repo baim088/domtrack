@@ -302,8 +302,8 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+            <div className="min-w-0">
               <Label htmlFor="cat-name">Nama Kategori</Label>
               <Input
                 id="cat-name"
@@ -316,7 +316,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
               <FieldError message={feedback?.fieldErrors?.name?.[0]} />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="cat-type">Jenis Kategori</Label>
               <Select
                 name="type"
@@ -353,9 +353,9 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                     aria-label={swatch.label}
                     aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
-                    className={`h-11 w-11 sm:h-9 sm:w-9 border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                    className={`h-11 w-11 border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:h-9 sm:w-9 ${
                       selectedColor === swatch.value
-                        ? "shadow-[3px_3px_0_#000] ring-2 ring-black ring-offset-2"
+                        ? "shadow-[3px_3px_0_var(--shadow-ink)] ring-2 ring-[var(--border-ink)] ring-offset-2"
                         : ""
                     }`}
                     style={{ backgroundColor: swatch.value }}
@@ -385,16 +385,16 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                       aria-label={opt.label}
                       aria-pressed={active}
                       onClick={() => setSelectedIcon(opt.value)}
-                      className={`group relative flex h-11 items-center justify-center border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                      className={`group relative flex h-11 items-center justify-center border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                         active
-                          ? "bg-[var(--primary)] shadow-[2px_2px_0_#000]"
-                          : "bg-white hover:bg-[var(--surface-subtle)]"
+                          ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
+                          : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                       }`}
                     >
                       <IconComp className="h-4 w-4" aria-hidden="true" />
                       <span
                         role="tooltip"
-                        className="pointer-events-none absolute -top-9 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-ink)] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-bold text-white group-hover:block group-focus-visible:block"
+                        className="pointer-events-none absolute -top-9 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-ink)] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--surface)] group-hover:block group-focus-visible:block"
                       >
                         {opt.label}
                       </span>
@@ -404,7 +404,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-black pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
                 Batal
               </Button>

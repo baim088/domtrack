@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   Heart,
   Pencil,
@@ -72,6 +73,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
   const [editing, setEditing] = React.useState<WishlistItemWithGoal | null>(null);
   const [priority, setPriority] = React.useState<WishlistPriority>("medium");
   const [goalId, setGoalId] = React.useState<string>("none");
+  const [showOptionalFields, setShowOptionalFields] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<WishlistItemWithGoal | null>(null);
   const [feedback, setFeedback] = React.useState<ActionResult | null>(null);
   const [isPending, startTransition] = React.useTransition();
@@ -80,6 +82,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
     setEditing(null);
     setPriority("medium");
     setGoalId("none");
+    setShowOptionalFields(false);
     setFeedback(null);
     setDialogOpen(true);
   }, []);
@@ -96,6 +99,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
     setEditing(item);
     setPriority(item.priority);
     setGoalId(item.savings_goal_id ?? "none");
+    setShowOptionalFields(Boolean(item.product_url || item.note));
     setFeedback(null);
     setDialogOpen(true);
   };
@@ -429,8 +433,8 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+            <div className="min-w-0">
               <Label htmlFor="wish-name">Nama Barang atau Kebutuhan</Label>
               <Input
                 id="wish-name"
@@ -443,8 +447,8 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
               <FieldError message={feedback?.fieldErrors?.name?.[0]} />
             </div>
 
-            <div className="grid items-end gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-12 items-end gap-2.5 sm:gap-4">
+              <div className="col-span-7 min-w-0 sm:col-span-7">
                 <Label htmlFor="wish-price">Estimasi Harga (IDR)</Label>
                 <Input
                   id="wish-price"
@@ -462,7 +466,7 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
                 <FieldError message={feedback?.fieldErrors?.estimated_price?.[0]} />
               </div>
 
-              <div>
+              <div className="col-span-5 min-w-0 sm:col-span-5">
                 <Label htmlFor="wish-priority">Prioritas</Label>
                 <Select
                   name="priority"
@@ -481,9 +485,9 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
               </div>
             </div>
 
-            <div className="grid items-end gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="wish-date">Target Beli (Opsional)</Label>
+            <div className="grid grid-cols-2 items-end gap-2.5 sm:gap-4">
+              <div className="min-w-0">
+                <Label htmlFor="wish-date">Target Beli</Label>
                 <Input
                   id="wish-date"
                   name="target_date"
@@ -494,8 +498,8 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
                 <FieldError message={feedback?.fieldErrors?.target_date?.[0]} />
               </div>
 
-              <div>
-                <Label htmlFor="wish-goal">Hubungkan Tabungan</Label>
+              <div className="min-w-0">
+                <Label htmlFor="wish-goal">Tabungan</Label>
                 <Select name="savings_goal_id" value={goalId} onValueChange={setGoalId}>
                   <SelectTrigger id="wish-goal">
                     <SelectValue placeholder="Tidak dihubungkan" />
@@ -520,29 +524,60 @@ export function WishlistManager({ summary, autoOpenNew = false }: WishlistManage
             </div>
 
             <div>
-              <Label htmlFor="wish-url">Tautan Produk (Opsional)</Label>
-              <Input
-                id="wish-url"
-                name="product_url"
-                type="url"
-                defaultValue={editing?.product_url ?? ""}
-                placeholder="https://tokopedia.com/..."
-                hasError={Boolean(feedback?.fieldErrors?.product_url)}
-              />
-              <FieldError message={feedback?.fieldErrors?.product_url?.[0]} />
+              <button
+                type="button"
+                aria-expanded={showOptionalFields}
+                aria-controls="wish-optional-fields"
+                onClick={() => setShowOptionalFields((prev) => !prev)}
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] px-3 py-2 text-left text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <span>
+                  {showOptionalFields
+                    ? "Sembunyikan Tautan & Catatan"
+                    : "+ Tautan Produk & Catatan (Opsional)"}
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                    showOptionalFields ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              <div
+                id="wish-optional-fields"
+                className={
+                  showOptionalFields
+                    ? "mt-2.5 space-y-3 border-t-2 border-dashed border-[var(--border-ink)]/30 pt-2.5"
+                    : "hidden"
+                }
+              >
+                <div className="min-w-0">
+                  <Label htmlFor="wish-url">Tautan Produk (Opsional)</Label>
+                  <Input
+                    id="wish-url"
+                    name="product_url"
+                    type="url"
+                    defaultValue={editing?.product_url ?? ""}
+                    placeholder="https://tokopedia.com/..."
+                    hasError={Boolean(feedback?.fieldErrors?.product_url)}
+                  />
+                  <FieldError message={feedback?.fieldErrors?.product_url?.[0]} />
+                </div>
+
+                <div>
+                  <Label htmlFor="wish-note">Catatan (Opsional)</Label>
+                  <Textarea
+                    id="wish-note"
+                    name="note"
+                    defaultValue={editing?.note ?? ""}
+                    placeholder="Spesifikasi, varian, atau alasan pembelian..."
+                  />
+                </div>
+              </div>
             </div>
 
-            <div>
-              <Label htmlFor="wish-note">Catatan (Opsional)</Label>
-              <Textarea
-                id="wish-note"
-                name="note"
-                defaultValue={editing?.note ?? ""}
-                placeholder="Spesifikasi, varian, atau alasan pembelian..."
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 border-t-2 border-[var(--border-ink)] pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
                 Batal
               </Button>

@@ -343,8 +343,8 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+            <div className="min-w-0">
               <Label htmlFor="acc-name">Nama Dompet</Label>
               <Input
                 id="acc-name"
@@ -357,43 +357,45 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
               <FieldError message={feedback?.fieldErrors?.name?.[0]} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="acc-type">Jenis Dompet</Label>
-                <Select
-                  name="type"
-                  value={accountType}
-                  onValueChange={(value) => setAccountType(value as AccountType)}
-                >
-                  <SelectTrigger id="acc-type">
-                    <SelectValue placeholder="Pilih jenis dompet" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="cash">Tunai</SelectItem>
-                    <SelectItem value="bank">Rekening Bank</SelectItem>
-                    <SelectItem value="e_wallet">E-Wallet</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                  Ikon dompet otomatis menyesuaikan jenisnya.
-                </p>
-              </div>
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-12 items-start gap-2.5 sm:gap-4">
+                <div className="col-span-5 min-w-0 sm:col-span-6">
+                  <Label htmlFor="acc-type">Jenis</Label>
+                  <Select
+                    name="type"
+                    value={accountType}
+                    onValueChange={(value) => setAccountType(value as AccountType)}
+                  >
+                    <SelectTrigger id="acc-type">
+                      <SelectValue placeholder="Pilih jenis" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cash">Tunai</SelectItem>
+                      <SelectItem value="bank">Rekening Bank</SelectItem>
+                      <SelectItem value="e_wallet">E-Wallet</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-              <div>
-                <Label htmlFor="acc-balance">Saldo Awal (IDR)</Label>
-                <Input
-                  id="acc-balance"
-                  name="initial_balance"
-                  type="number"
-                  inputMode="numeric"
-                  step="1"
-                  required
-                  defaultValue={editing?.initial_balance ?? 0}
-                  className="font-money"
-                  hasError={Boolean(feedback?.fieldErrors?.initial_balance)}
-                />
-                <FieldError message={feedback?.fieldErrors?.initial_balance?.[0]} />
+                <div className="col-span-7 min-w-0 sm:col-span-6">
+                  <Label htmlFor="acc-balance">Saldo Awal (IDR)</Label>
+                  <Input
+                    id="acc-balance"
+                    name="initial_balance"
+                    type="number"
+                    inputMode="numeric"
+                    step="1"
+                    required
+                    defaultValue={editing?.initial_balance ?? 0}
+                    className="font-money"
+                    hasError={Boolean(feedback?.fieldErrors?.initial_balance)}
+                  />
+                  <FieldError message={feedback?.fieldErrors?.initial_balance?.[0]} />
+                </div>
               </div>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Ikon dompet otomatis menyesuaikan jenisnya.
+              </p>
             </div>
 
             <div>
@@ -407,9 +409,9 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
                     aria-label={swatch.label}
                     aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
-                    className={`h-11 w-11 sm:h-9 sm:w-9 border-2 border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)] ${
+                    className={`h-11 w-11 border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:h-9 sm:w-9 ${
                       selectedColor === swatch.value
-                        ? "shadow-[3px_3px_0_#000] ring-2 ring-black ring-offset-2"
+                        ? "shadow-[3px_3px_0_var(--shadow-ink)] ring-2 ring-[var(--border-ink)] ring-offset-2"
                         : ""
                     }`}
                     style={{ backgroundColor: swatch.value }}
@@ -418,7 +420,7 @@ export function AccountsManager({ accounts, autoOpenNew = false }: AccountsManag
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-black pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
                 Batal
               </Button>

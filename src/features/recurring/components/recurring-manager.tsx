@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarClock,
+  ChevronDown,
   History,
   Pause,
   Pencil,
@@ -74,6 +75,7 @@ export function RecurringManager({
   const [editing, setEditing] = React.useState<RecurringTransactionWithRelations | null>(null);
   const [txType, setTxType] = React.useState<TransactionType>("expense");
   const [frequency, setFrequency] = React.useState<RecurringFrequency>("monthly");
+  const [showOptionalFields, setShowOptionalFields] = React.useState(false);
   const [historyRule, setHistoryRule] = React.useState<RecurringTransactionWithRelations | null>(
     null
   );
@@ -90,6 +92,7 @@ export function RecurringManager({
     setEditing(null);
     setTxType("expense");
     setFrequency("monthly");
+    setShowOptionalFields(false);
     setFeedback(null);
     setDialogOpen(true);
   }, []);
@@ -106,6 +109,7 @@ export function RecurringManager({
     setEditing(rule);
     setTxType(rule.type);
     setFrequency(rule.frequency);
+    setShowOptionalFields(Boolean(rule.end_date || rule.note));
     setFeedback(null);
     setDialogOpen(true);
   };
@@ -440,7 +444,7 @@ export function RecurringManager({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
             <div>
               <Label>Jenis Transaksi</Label>
               <div className="grid grid-cols-2 gap-2">
@@ -448,10 +452,10 @@ export function RecurringManager({
                   type="button"
                   aria-pressed={txType === "expense"}
                   onClick={() => setTxType("expense")}
-                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     txType === "expense"
-                      ? "bg-[var(--danger)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--danger)] text-[var(--danger-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Pengeluaran
@@ -460,10 +464,10 @@ export function RecurringManager({
                   type="button"
                   aria-pressed={txType === "income"}
                   onClick={() => setTxType("income")}
-                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     txType === "income"
-                      ? "bg-[var(--success)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--success)] text-[var(--success-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Pemasukan
@@ -471,7 +475,7 @@ export function RecurringManager({
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="rec-title">Judul Jadwal</Label>
               <Input
                 id="rec-title"
@@ -486,26 +490,26 @@ export function RecurringManager({
               <FieldError message={feedback?.fieldErrors?.title?.[0]} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="rec-amount">Nominal (IDR)</Label>
-                <Input
-                  id="rec-amount"
-                  name="amount"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  step="1"
-                  required
-                  defaultValue={editing?.amount ?? ""}
-                  placeholder="350000"
-                  className="font-money"
-                  hasError={Boolean(feedback?.fieldErrors?.amount)}
-                />
-                <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
-              </div>
+            <div className="min-w-0">
+              <Label htmlFor="rec-amount">Nominal (IDR)</Label>
+              <Input
+                id="rec-amount"
+                name="amount"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                step="1"
+                required
+                defaultValue={editing?.amount ?? ""}
+                placeholder="350000"
+                className="font-money"
+                hasError={Boolean(feedback?.fieldErrors?.amount)}
+              />
+              <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
+            </div>
 
-              <div>
+            <div className="grid grid-cols-2 items-end gap-2.5 sm:gap-4">
+              <div className="min-w-0">
                 <Label htmlFor="rec-frequency">Frekuensi</Label>
                 <Select
                   name="frequency"
@@ -523,10 +527,23 @@ export function RecurringManager({
                   </SelectContent>
                 </Select>
               </div>
+
+              <div className="min-w-0">
+                <Label htmlFor="rec-start">Tanggal Mulai</Label>
+                <Input
+                  id="rec-start"
+                  name="start_date"
+                  type="date"
+                  required
+                  defaultValue={editing?.start_date ?? todayISO()}
+                  hasError={Boolean(feedback?.fieldErrors?.start_date)}
+                />
+                <FieldError message={feedback?.fieldErrors?.start_date?.[0]} />
+              </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+              <div className="min-w-0">
                 <Label htmlFor="rec-account">Dompet</Label>
                 <Select
                   name="account_id"
@@ -557,10 +574,8 @@ export function RecurringManager({
                 <FieldError message={feedback?.fieldErrors?.account_id?.[0]} />
               </div>
 
-              <div>
-                <Label htmlFor="rec-category">
-                  Kategori {txType === "income" ? "Pemasukan" : "Pengeluaran"}
-                </Label>
+              <div className="min-w-0">
+                <Label htmlFor="rec-category">Kategori</Label>
                 <Select
                   key={txType}
                   name="category_id"
@@ -596,44 +611,60 @@ export function RecurringManager({
               </div>
             </div>
 
-            <div className="grid items-end gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="rec-start">Tanggal Mulai</Label>
-                <Input
-                  id="rec-start"
-                  name="start_date"
-                  type="date"
-                  required
-                  defaultValue={editing?.start_date ?? todayISO()}
-                  hasError={Boolean(feedback?.fieldErrors?.start_date)}
-                />
-                <FieldError message={feedback?.fieldErrors?.start_date?.[0]} />
-              </div>
-
-              <div>
-                <Label htmlFor="rec-end">Berakhir (Opsional)</Label>
-                <Input
-                  id="rec-end"
-                  name="end_date"
-                  type="date"
-                  defaultValue={editing?.end_date ?? ""}
-                  hasError={Boolean(feedback?.fieldErrors?.end_date)}
-                />
-                <FieldError message={feedback?.fieldErrors?.end_date?.[0]} />
-              </div>
-            </div>
-
             <div>
-              <Label htmlFor="rec-note">Catatan (Opsional)</Label>
-              <Textarea
-                id="rec-note"
-                name="note"
-                defaultValue={editing?.note ?? ""}
-                placeholder="Contoh: Auto-debit setiap tanggal 25"
-              />
+              <button
+                type="button"
+                aria-expanded={showOptionalFields}
+                aria-controls="rec-optional-fields"
+                onClick={() => setShowOptionalFields((prev) => !prev)}
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] px-3 py-2 text-left text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <span>
+                  {showOptionalFields
+                    ? "Sembunyikan Detail Opsional"
+                    : "+ Tanggal Berakhir & Catatan (Opsional)"}
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                    showOptionalFields ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              <div
+                id="rec-optional-fields"
+                className={
+                  showOptionalFields
+                    ? "mt-2.5 space-y-3 border-t-2 border-dashed border-[var(--border-ink)]/30 pt-2.5"
+                    : "hidden"
+                }
+              >
+                <div className="min-w-0">
+                  <Label htmlFor="rec-end">Berakhir (Opsional)</Label>
+                  <Input
+                    id="rec-end"
+                    name="end_date"
+                    type="date"
+                    defaultValue={editing?.end_date ?? ""}
+                    hasError={Boolean(feedback?.fieldErrors?.end_date)}
+                  />
+                  <FieldError message={feedback?.fieldErrors?.end_date?.[0]} />
+                </div>
+
+                <div>
+                  <Label htmlFor="rec-note">Catatan (Opsional)</Label>
+                  <Textarea
+                    id="rec-note"
+                    name="note"
+                    defaultValue={editing?.note ?? ""}
+                    placeholder="Contoh: Auto-debit setiap tanggal 25"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-[var(--border-ink)] pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
                 Batal
               </Button>

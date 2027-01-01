@@ -31,7 +31,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-[300] max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto border-[3px] border-[var(--border-ink)] bg-[var(--surface)] p-5 shadow-[6px_6px_0_var(--shadow-ink)] sm:p-6",
+        "fixed left-1/2 top-1/2 z-[300] max-h-[92dvh] w-[calc(100%-1.25rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto overflow-x-hidden border-[3px] border-[var(--border-ink)] bg-[var(--surface)] p-4 shadow-[5px_5px_0_var(--shadow-ink)] sm:max-h-[90dvh] sm:w-[calc(100%-2rem)] sm:p-6 sm:shadow-[6px_6px_0_var(--shadow-ink)]",
         className
       )}
       {...props}
@@ -39,7 +39,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Tutup dialog"
-        className="absolute right-3 top-3 inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary)] hover:text-[var(--primary-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        className="absolute right-2.5 top-2.5 inline-flex h-11 w-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--primary)] hover:text-[var(--primary-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:right-3 sm:top-3 sm:h-9 sm:w-9"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </DialogPrimitive.Close>
@@ -51,7 +51,10 @@ DialogContent.displayName = DialogPrimitive.Content.displayName;
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("mb-4 border-b-2 border-[var(--border-ink)] pb-3 pr-12", className)}
+      className={cn(
+        "mb-3 border-b-2 border-[var(--border-ink)] pb-2.5 pr-12 sm:mb-4 sm:pb-3",
+        className
+      )}
       {...props}
     />
   );
@@ -63,7 +66,10 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("font-display text-lg font-bold tracking-tight text-[var(--ink)]", className)}
+    className={cn(
+      "font-display text-base font-bold tracking-tight text-[var(--ink)] sm:text-lg",
+      className
+    )}
     {...props}
   />
 ));
@@ -75,7 +81,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("mt-1 text-sm text-[var(--ink-muted)]", className)}
+    className={cn("mt-0.5 text-xs leading-snug text-[var(--ink-muted)] sm:mt-1 sm:text-sm", className)}
     {...props}
   />
 ));

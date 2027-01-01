@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   History,
   Pencil,
   PiggyBank,
@@ -58,6 +59,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
   const [editingGoal, setEditingGoal] = React.useState<SavingGoalWithContributions | null>(null);
   const [selectedIcon, setSelectedIcon] = React.useState("piggy-bank");
   const [selectedColor, setSelectedColor] = React.useState("#8CD1B3");
+  const [showGoalOptional, setShowGoalOptional] = React.useState(false);
 
   const [contribGoal, setContribGoal] = React.useState<SavingGoalWithContributions | null>(null);
   const [contribType, setContribType] = React.useState<ContributionType>("deposit");
@@ -80,6 +82,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
     setEditingGoal(null);
     setSelectedIcon("piggy-bank");
     setSelectedColor("#8CD1B3");
+    setShowGoalOptional(false);
     setFeedback(null);
     setGoalDialogOpen(true);
   }, []);
@@ -96,6 +99,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
     setEditingGoal(goal);
     setSelectedIcon(goal.icon);
     setSelectedColor(goal.color);
+    setShowGoalOptional(Boolean(goal.note));
     setFeedback(null);
     setGoalDialogOpen(true);
   };
@@ -400,8 +404,8 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleGoalSubmit} className="space-y-4">
-            <div>
+          <form onSubmit={handleGoalSubmit} className="space-y-3 sm:space-y-4">
+            <div className="min-w-0">
               <Label htmlFor="goal-name">Nama Target</Label>
               <Input
                 id="goal-name"
@@ -414,26 +418,26 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               <FieldError message={feedback?.fieldErrors?.name?.[0]} />
             </div>
 
-            <div className="grid items-end gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="goal-target">Nominal Target (IDR)</Label>
-                <Input
-                  id="goal-target"
-                  name="target_amount"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  step="1"
-                  required
-                  defaultValue={editingGoal?.target_amount ?? ""}
-                  placeholder="10000000"
-                  className="font-money"
-                  hasError={Boolean(feedback?.fieldErrors?.target_amount)}
-                />
-                <FieldError message={feedback?.fieldErrors?.target_amount?.[0]} />
-              </div>
+            <div className="min-w-0">
+              <Label htmlFor="goal-target">Nominal Target (IDR)</Label>
+              <Input
+                id="goal-target"
+                name="target_amount"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                step="1"
+                required
+                defaultValue={editingGoal?.target_amount ?? ""}
+                placeholder="10000000"
+                className="font-money"
+                hasError={Boolean(feedback?.fieldErrors?.target_amount)}
+              />
+              <FieldError message={feedback?.fieldErrors?.target_amount?.[0]} />
+            </div>
 
-              <div>
+            <div className="grid grid-cols-2 items-end gap-2.5 sm:gap-4">
+              <div className="min-w-0">
                 <Label htmlFor="goal-date">Tenggat (Opsional)</Label>
                 <Input
                   id="goal-date"
@@ -444,9 +448,29 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                 />
                 <FieldError message={feedback?.fieldErrors?.target_date?.[0]} />
               </div>
+
+              <div className="min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={showGoalOptional}
+                  aria-controls="goal-optional-fields"
+                  onClick={() => setShowGoalOptional((prev) => !prev)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                >
+                  <span className="truncate">
+                    {showGoalOptional ? "Tutup Catatan" : "+ Catatan"}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                      showGoalOptional ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
 
-            <div>
+            <div id="goal-optional-fields" className={showGoalOptional ? "" : "hidden"}>
               <Label htmlFor="goal-note">Catatan (Opsional)</Label>
               <Textarea
                 id="goal-note"
@@ -467,7 +491,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                     aria-label={swatch.label}
                     aria-pressed={selectedColor === swatch.value}
                     onClick={() => setSelectedColor(swatch.value)}
-                    className={`h-11 w-11 sm:h-9 sm:w-9 border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                    className={`h-11 w-11 border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:h-9 sm:w-9 ${
                       selectedColor === swatch.value
                         ? "shadow-[3px_3px_0_var(--shadow-ink)] ring-2 ring-[var(--border-ink)] ring-offset-2"
                         : ""
@@ -499,14 +523,14 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                       onClick={() => setSelectedIcon(opt.value)}
                       className={`group relative flex h-11 items-center justify-center border-2 border-[var(--border-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                         active
-                          ? "bg-[var(--primary)] shadow-[2px_2px_0_var(--shadow-ink)]"
-                          : "bg-white hover:bg-[var(--surface-subtle)]"
+                          ? "bg-[var(--primary)] text-[var(--primary-ink)] shadow-[2px_2px_0_var(--shadow-ink)]"
+                          : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                       }`}
                     >
                       <IconComp className="h-4 w-4" aria-hidden="true" />
                       <span
                         role="tooltip"
-                        className="pointer-events-none absolute -top-9 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-ink)] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-bold text-white group-hover:block group-focus-visible:block"
+                        className="pointer-events-none absolute -top-9 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-ink)] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--surface)] group-hover:block group-focus-visible:block"
                       >
                         {opt.label}
                       </span>
@@ -516,7 +540,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-[var(--border-ink)] pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setGoalDialogOpen(false)}>
                 Batal
               </Button>
@@ -538,7 +562,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleContributionSubmit} className="space-y-4">
+          <form onSubmit={handleContributionSubmit} className="space-y-3 sm:space-y-4">
             <div>
               <Label>Jenis Mutasi</Label>
               <div className="grid grid-cols-2 gap-2">
@@ -546,10 +570,10 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                   type="button"
                   aria-pressed={contribType === "deposit"}
                   onClick={() => setContribType("deposit")}
-                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     contribType === "deposit"
-                      ? "bg-[var(--success)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--success)] text-[var(--success-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Setoran
@@ -559,10 +583,10 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                   aria-pressed={contribType === "withdraw"}
                   disabled={(contribGoal?.current_amount ?? 0) <= 0}
                   onClick={() => setContribType("withdraw")}
-                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2.5 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`font-display min-h-[44px] border-2 border-[var(--border-ink)] py-2 text-xs font-bold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 ${
                     contribType === "withdraw"
-                      ? "bg-[var(--danger)] text-[var(--ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
-                      : "bg-white text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                      ? "bg-[var(--danger)] text-[var(--danger-ink)] shadow-[3px_3px_0_var(--shadow-ink)]"
+                      : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   Penarikan
@@ -575,8 +599,8 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               ) : null}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="min-w-0">
                 <Label htmlFor="contrib-amount">Nominal (IDR)</Label>
                 <Input
                   id="contrib-amount"
@@ -594,7 +618,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
                 <FieldError message={feedback?.fieldErrors?.amount?.[0]} />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <Label htmlFor="contrib-date">Tanggal</Label>
                 <Input
                   id="contrib-date"
@@ -608,7 +632,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="contrib-note">Catatan (Opsional)</Label>
               <Input
                 id="contrib-note"
@@ -621,7 +645,7 @@ export function SavingsManager({ summary, autoOpenNew = false }: SavingsManagerP
               />
             </div>
 
-            <div className="flex justify-end gap-2 border-t-2 border-[var(--border-ink)] pt-4">
+            <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t-2 border-[var(--border-ink)] bg-[var(--surface)] px-4 py-3 sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4">
               <Button type="button" variant="secondary" onClick={() => setContribGoal(null)}>
                 Batal
               </Button>
