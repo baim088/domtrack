@@ -11,6 +11,7 @@ import {
   Plus,
   ReceiptText,
   Search,
+  SlidersHorizontal,
   Trash2,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import {
 } from "@/features/transactions/actions";
 import { currentMonthISO, formatIDR, formatSignedIDR, todayISO } from "@/lib/format";
 import { getContrastInk, getLucideIcon } from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import { useDateFormat } from "@/components/preferences/date-format-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -104,6 +106,12 @@ export function TransactionsManager({
   const [accountFilter, setAccountFilter] = React.useState(initialFilters.accountId);
   const [categoryFilter, setCategoryFilter] = React.useState(initialFilters.categoryId);
   const [monthFilter, setMonthFilter] = React.useState(initialFilters.month);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+
+  const activeAdvancedFilterCount =
+    (typeFilter !== "all" ? 1 : 0) +
+    (accountFilter !== "all" ? 1 : 0) +
+    (categoryFilter !== "all" ? 1 : 0);
 
   const activeAccounts = accounts.filter((a) => !a.is_archived);
   const matchingCategories = categories.filter((c) => !c.is_archived && c.type === txType);
@@ -346,19 +354,40 @@ export function TransactionsManager({
             <div className="grid gap-3 sm:grid-cols-12">
               <div className="sm:col-span-8">
                 <Label htmlFor="filter-search">Pencarian</Label>
-                <div className="relative">
-                  <Search
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
-                  />
-                  <Input
-                    id="filter-search"
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari makan siang, gaji, parkir..."
-                    className="pl-9"
-                  />
+                <div className="flex items-stretch gap-2">
+                  <div className="relative min-w-0 flex-1">
+                    <Search
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+                    />
+                    <Input
+                      id="filter-search"
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Cari makan siang, gaji, parkir..."
+                      className="pl-9"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant={
+                      mobileFiltersOpen || activeAdvancedFilterCount > 0 ? "primary" : "secondary"
+                    }
+                    size="sm"
+                    onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                    aria-expanded={mobileFiltersOpen}
+                    aria-controls="transactions-advanced-filters"
+                    className="shrink-0 sm:hidden"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    <span>Filter</span>
+                    {activeAdvancedFilterCount > 0 ? (
+                      <span className="font-mono inline-flex h-5 min-w-5 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--surface)] px-1 text-[11px] font-bold leading-none text-[var(--ink)]">
+                        {activeAdvancedFilterCount}
+                      </span>
+                    ) : null}
+                  </Button>
                 </div>
               </div>
 
@@ -373,8 +402,14 @@ export function TransactionsManager({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
+            <div
+              id="transactions-advanced-filters"
+              className={cn(
+                "gap-3 sm:grid sm:grid-cols-3",
+                mobileFiltersOpen ? "grid grid-cols-2" : "hidden"
+              )}
+            >
+              <div className="min-w-0">
                 <Label htmlFor="filter-type">Jenis</Label>
                 <Select value={typeFilter} onValueChange={handleTypeFilterChange}>
                   <SelectTrigger id="filter-type">
@@ -394,7 +429,7 @@ export function TransactionsManager({
                 </Select>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <Label htmlFor="filter-account">Dompet</Label>
                 <Select value={accountFilter} onValueChange={handleAccountFilterChange}>
                   <SelectTrigger id="filter-account">
@@ -422,7 +457,7 @@ export function TransactionsManager({
                 </Select>
               </div>
 
-              <div>
+              <div className="col-span-2 min-w-0 sm:col-span-1">
                 <Label htmlFor="filter-category">Kategori</Label>
                 <Select value={categoryFilter} onValueChange={handleCategoryFilterChange}>
                   <SelectTrigger id="filter-category">
@@ -452,7 +487,7 @@ export function TransactionsManager({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-black pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--border-ink)] pt-3">
               <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
                 <span>
                   Hasil: <span className="font-mono">{totalCount}</span> transaksi
