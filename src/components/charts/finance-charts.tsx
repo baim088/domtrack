@@ -100,7 +100,7 @@ export function IncomeExpenseBarChart({
   return (
     <div className="w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+        <BarChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
           <XAxis
             dataKey="label"
@@ -117,7 +117,7 @@ export function IncomeExpenseBarChart({
             }}
             axisLine={{ stroke: "var(--border-ink)", strokeWidth: 2 }}
             tickLine={{ stroke: "var(--border-ink)" }}
-            width={68}
+            width={64}
           />
           <Tooltip content={<BrutalistBarTooltip />} cursor={{ fill: "var(--chart-cursor)" }} />
           <Bar

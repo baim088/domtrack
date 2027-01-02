@@ -60,15 +60,15 @@ export function formatCompactIDR(amount: number): string {
 
   if (abs >= 1_000_000_000) {
     const val = (abs / 1_000_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
-    return `${sign}Rp${val} M`;
+    return `${sign}Rp${val}M`;
   }
   if (abs >= 1_000_000) {
     const val = (abs / 1_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
-    return `${sign}Rp${val} jt`;
+    return `${sign}Rp${val}jt`;
   }
   if (abs >= 1_000) {
     const val = (abs / 1_000).toFixed(1).replace(/\.0$/, "").replace(".", ",");
-    return `${sign}Rp${val} rb`;
+    return `${sign}Rp${val}rb`;
   }
   return `${sign}Rp${Math.round(abs)}`;
 }
